@@ -3,15 +3,15 @@ import { defineEnvVars } from "@sveltejs/kit/env";
 export const variables = defineEnvVars({
     // Upstash
 
-    UPSTASH_URL: {
+    UPSTASH_KV_REST_API_URL: {
         description: "Upstash REST endpoint, e.g. https://xxx.upstash.io",
         schema: (value) => value,
     },
-    UPSTASH_TOKEN: {
+    UPSTASH_KV_REST_API_TOKEN: {
         description: "Upstash REST bearer token (read-write)",
         schema: (value) => value,
     },
-    UPSTASH_READ_ONLY_TOKEN: {
+    UPSTASH_KV_REST_API_READ_ONLY_TOKEN: {
         description: "Upstash REST bearer token (read-only)",
         schema: (value) => value,
     },

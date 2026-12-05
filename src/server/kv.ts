@@ -4,10 +4,10 @@
  * a bearer token; the response is `{ result }` or `{ error }`.
  *
  * Env vars (already provisioned on Vercel under these names; `.env` in
- * dev): `UPSTASH_URL` / `UPSTASH_TOKEN`.
+ * dev): `UPSTASH_KV_REST_API_URL` / `UPSTASH_KV_REST_API_TOKEN`.
  */
 
-import { UPSTASH_TOKEN, UPSTASH_URL } from "$app/env/private";
+import { UPSTASH_KV_REST_API_TOKEN, UPSTASH_KV_REST_API_URL } from "$app/env/private";
 
 export interface KvConfig {
     url: string;
@@ -23,8 +23,8 @@ export interface KvConfig {
  * come from the project's environment settings.
  */
 export function kvConfig(): KvConfig | null {
-    const url = UPSTASH_URL ?? "";
-    const token = UPSTASH_TOKEN ?? "";
+    const url = UPSTASH_KV_REST_API_URL ?? "";
+    const token = UPSTASH_KV_REST_API_TOKEN ?? "";
     if (!url || !token) return null;
     return { url: url.replace(/\/+$/, ""), token };
 }
