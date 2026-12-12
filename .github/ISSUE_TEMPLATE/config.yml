@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+    - name: Questions & ideas
+      url: https://github.com/no-user-shoud-allow-dance/cards/discussions
+      about: Ask questions and float ideas here before filing a feature request or plan.
+    - name: Documentation
+      url: https://cards-three-beta-66.vercel.app/docs
+      about: The deployed documentation chapters (German).

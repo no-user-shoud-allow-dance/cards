@@ -1,0 +1,43 @@
+name: Feature request
+description: Propose a new feature or behavior change.
+labels: [enhancement]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Every user-facing concept in this app ships with a German and an English term — that is why the terminology proposal is a required field.
+              Bigger features become full design plans (see the „Plan" form).
+    - type: textarea
+      id: problem
+      attributes:
+          label: Problem / user story
+          description: Who needs this, and what can't they do today? As a …, I want …, so that ….
+      validations:
+          required: true
+    - type: textarea
+      id: solution
+      attributes:
+          label: Proposed solution
+          description: How should it work? Sketch is fine — the maintainers turn it into a design plan.
+      validations:
+          required: true
+    - type: input
+      id: terminology
+      attributes:
+          label: Terminology proposal
+          description: 'German term + English term — e.g. „Statistik" / statistics. UI wording is normative; synonyms per concept are not allowed.'
+          placeholder: '"<German term>" / <english term>'
+      validations:
+          required: true
+    - type: textarea
+      id: scope
+      attributes:
+          label: Scope & non-goals
+          description: Optional — what is explicitly NOT part of this request?
+    - type: textarea
+      id: acceptance
+      attributes:
+          label: Acceptance criteria
+          description: How do we know it's done? Checkable statements, one per line.
+      validations:
+          required: true
