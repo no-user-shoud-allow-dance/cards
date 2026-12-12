@@ -1,0 +1,67 @@
+name: Bug report
+description: Something isn't working — report a defect you hit while using the app.
+labels: [bug]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Thanks for taking the time to report a defect.
+              Plain language is fine — you don't need to know the codebase. The last field is optional and aimed at agent sessions working in this repo.
+    - type: textarea
+      id: what-happened
+      attributes:
+          label: What happened?
+          description: A clear description of the defect — what went wrong, and what you saw.
+      validations:
+          required: true
+    - type: textarea
+      id: steps
+      attributes:
+          label: Steps to reproduce
+          description: What did you do, in order? If it only happens sometimes, say when.
+          placeholder: |
+              1. Open …
+              2. Click …
+              3. …
+      validations:
+          required: true
+    - type: textarea
+      id: expected
+      attributes:
+          label: Expected behavior
+          description: What should have happened instead?
+      validations:
+          required: true
+    - type: dropdown
+      id: where
+      attributes:
+          label: Where did it happen?
+          options:
+              - Home
+              - Deck page
+              - Editor
+              - "Study (Lernrunde, Überblick)"
+              - Print
+              - Export & Share
+              - Sync
+              - Account
+              - "Docs & Legal"
+              - Other
+      validations:
+          required: true
+    - type: input
+      id: browser-os
+      attributes:
+          label: Browser & OS
+          description: e.g. Firefox 135 on Windows 11, Safari on iOS 18.
+    - type: textarea
+      id: screenshots
+      attributes:
+          label: Screenshots
+          description: Optional — paste images or link recordings that show the defect.
+    - type: textarea
+      id: reference
+      attributes:
+          label: Reference (agent-only)
+          description: |
+              Optional, for agent sessions: `file:line` references and/or the plan issue number (#N) this defect belongs to.

@@ -1,0 +1,83 @@
+name: Plan
+description: A full design plan — the house format for features, audits, and docs work (agent workflow).
+labels: [plan]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              ## The house plan format
+
+              A plan issue carries the **full design plan**. The house format (mirrored from the ten existing plans):
+
+              1. **Header** — title, status (`approved design, not yet implemented`), date, scope.
+              2. **Understanding summary** — what exists today, verified against the code.
+              3. **Terminology table** — de/en; links the normative table in `ARCHITECTURE.md` and lists only genuinely new rows.
+              4. **Assumptions & non-goals** — what the plan takes as given and explicitly does not do.
+              5. **Decision log** — numbered `D<n>` rows: decision, alternatives, rationale.
+              6. **Design** — per layer (core → storage → state → sync/ui → routes → messages), decisions reference the log.
+              7. **Testing** — what `bun test` covers and what is manual.
+              8. **Implementation steps** — written as a `- [ ]` task list, one checkbox per step, so GitHub tracks progress natively.
+              9. **Documentation impact** — which docs change when this plan is implemented (required).
+
+              Cross-reference other issues with `#N`; mark dependencies „Blocked by #N"; PRs close plans with `Fixes #N`.
+              Bodies are limited to 65,536 characters — if a plan overflows, keep the design in the issue and move the overflow into a follow-up comment.
+    - type: textarea
+      id: understanding
+      attributes:
+          label: Understanding summary
+          description: What exists today — verified against the code, not assumed.
+      validations:
+          required: true
+    - type: textarea
+      id: terminology
+      attributes:
+          label: Terminology table
+          description: 'de/en rows. Link the normative table in `ARCHITECTURE.md` („Messages & terminology") and list only genuinely new rows — no duplicates of existing concepts.'
+      validations:
+          required: true
+    - type: textarea
+      id: assumptions
+      attributes:
+          label: Assumptions & non-goals
+          description: What the plan takes as given (with how it was verified) and what it explicitly does not do.
+      validations:
+          required: true
+    - type: textarea
+      id: decisions
+      attributes:
+          label: Decision log
+          description: "Numbered `D<n>` rows: decision · alternatives considered · rationale."
+      validations:
+          required: true
+    - type: textarea
+      id: design
+      attributes:
+          label: Design
+          description: The concrete design, per layer (core → storage → state → sync/ui → routes → messages). Decisions reference the log, not the deliberation.
+      validations:
+          required: true
+    - type: textarea
+      id: testing
+      attributes:
+          label: Testing
+          description: What `bun test` covers; what needs a manual pass; the full verification line is `bun run lint && bun run check && bun test`.
+      validations:
+          required: true
+    - type: textarea
+      id: steps
+      attributes:
+          label: Implementation steps (task list)
+          description: One `- [ ]` checkbox per step, in implementation order — GitHub turns them into a tracked task list.
+          placeholder: |
+              - [ ] …
+              - [ ] …
+          render: markdown
+      validations:
+          required: true
+    - type: textarea
+      id: docs-impact
+      attributes:
+          label: Documentation impact
+          description: Which documentation ships with this plan's implementation — terminology rows, `ARCHITECTURE.md`, docs chapters, README — or „none" with a reason. Required per the Documentation-impact rule.
+      validations:
+          required: true
