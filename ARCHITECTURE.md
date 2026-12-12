@@ -197,7 +197,7 @@ Link kinds — the path letter is the only version tag; bodies are unversioned (
 
 ## Messages & terminology
 
-- Every user-facing string exists in exactly one place per locale: `src/messages/languages/de.ts` / `en.ts`, both typed as `Messages` (`src/messages/messages.ts`). `tests/messages.test.ts` deep-compares the locales, so a string added to one locale is a failing test until the other matches. Known gap: the audit in `plans/better-frontend.md` (item 10) lists dozens of hardcoded German literals that bypass this system — the sweep is planned there, not yet done.
+- Every user-facing string exists in exactly one place per locale: `src/messages/languages/de.ts` / `en.ts`, both typed as `Messages` (`src/messages/messages.ts`). `tests/messages.test.ts` deep-compares the locales, so a string added to one locale is a failing test until the other matches. Known gap: the audit in the „Better frontend" plan issue (#11, item 10) lists dozens of hardcoded German literals that bypass this system — the sweep is planned there, not yet done.
 - Import the reactive accessor `#messages/locale.svelte` (stable section facades like `UI`, `SYNC`, `SHARE` over a `$state` locale) — never a language file directly; static imports cannot react to a language switch.
 - Errors: exhaustive `Record<ErrorCode, string>` tables — a code without a message is a compile error. German sentences never live in core/sync logic; the UI catches once at the boundary and maps code → text.
 - The German UI terms are **normative** — no synonyms per concept:
