@@ -604,6 +604,11 @@ export const de: Messages = {
             "Verbindung zum Signalisierungs-Server fehlgeschlagen – bitte Netzwerk prüfen.",
         idTaken: "Diese Peer-ID ist bereits vergeben – bitte erneut versuchen.",
         connectionFailed: "Verbindung fehlgeschlagen.",
+        signalingRetry: (attempt, max) =>
+            `Signalisierungs-Server nicht erreichbar (Versuch ${attempt} von ${max}) – neuer Versuch…`,
+        signalingLost: "Signalisierungs-Verbindung verloren – stelle wieder her…",
+        signalingReconnected: "Signalisierungs-Verbindung wiederhergestellt.",
+        connectionClosed: "Verbindung beendet.",
         applied: (added, merged) => `applied: ${added} neue Stapel, ${merged} zusammengeführt`,
         doneOne: "Sync fertig – 1 neuer Stapel.",
         doneMany: (count) => `Sync fertig – ${count} neue Stapel.`,

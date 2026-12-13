@@ -32,11 +32,15 @@ class SyncStore {
 
     /** Tears down the peer connection and resets the sync state. */
     destroyPeer(): void {
-        this.peer?.destroy();
+        const peer = this.peer;
+        // Detach before destroy: peer.ts treats a peer that is still in the
+        // store as live — an intentional teardown must not look like a lost
+        // signaling connection to the disconnected handler.
         this.peer = null;
         this.peerId = null;
         this.status = "idle";
         this.error = null;
+        peer?.destroy();
         this.logs = [];
     }
 }

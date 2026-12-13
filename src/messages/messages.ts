@@ -600,6 +600,10 @@ export interface Messages {
         signalingFailed: string;
         idTaken: string;
         connectionFailed: string;
+        signalingRetry: (attempt: number, max: number) => string;
+        signalingLost: string;
+        signalingReconnected: string;
+        connectionClosed: string;
         applied: (added: number, merged: number) => string;
         doneOne: string;
         doneMany: (count: number) => string;
