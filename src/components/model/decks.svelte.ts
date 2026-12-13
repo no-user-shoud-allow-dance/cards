@@ -323,6 +323,16 @@ class DecksFacade {
         await learningStore.setPureMode(slug, value);
     }
 
+    /**
+     * Sets or removes the deck's learning-direction override in its
+     * kk-state record (`true` = learn reversed, back→front, `false` =
+     * normal front→back). The compiled deck flips `reverseEnabled`
+     * reactively.
+     */
+    async setReverse(slug: string, value: boolean): Promise<void> {
+        await learningStore.setReverse(slug, value);
+    }
+
     // ── Learning operations ─────────────────────────────────────────
 
     async answer(slug: string, cardId: CardId, correct: boolean): Promise<void> {

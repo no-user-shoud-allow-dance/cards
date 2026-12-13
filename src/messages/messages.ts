@@ -86,6 +86,10 @@ export interface Messages {
         draftName: (n: number) => string;
         pureMode: string;
         pureModeDefault: string;
+        /** Toggle: learn this deck reversed (back→front). */
+        reverseLearning: string;
+        /** Direction state line of a deck, e.g. „Richtung: umgekehrt". */
+        directionLabel: (reversed: boolean) => string;
         languageSection: string;
         languageDe: string;
         languageEn: string;

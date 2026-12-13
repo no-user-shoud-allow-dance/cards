@@ -2,6 +2,7 @@ import { SvelteMap } from "svelte/reactivity";
 import { decks } from "#components/model/decks.svelte";
 import type { CardId } from "#lib/core/deck/ids";
 import { displayFront, displayBack } from "#components/model/display";
+import { swappedSides } from "#components/model/deckView";
 import { handleStudyKeydown, useCardActions } from "#components/composables/useCardActions";
 import type { FlashCard } from "#components/model/deckView";
 import type { StudySource } from "#components/model/setView";
@@ -36,17 +37,23 @@ export function useOverviewSession(resolveSource: () => StudySource | null, getS
             : null
     );
 
-    // Overview always shows the original front and back — pure mode
-    // only applies to cram sessions, not to browsing. Display text strips
-    // image tokens (the images render separately above the text).
+    // Overview follows the card's member-deck learning direction (a deck
+    // property, like cram): front/back/image resolve through the swapped
+    // view when reversed. Pure mode still does not apply to browsing —
+    // display text strips image tokens (the images render separately
+    // above the text).
     const deckType = $derived(source?.deckType ?? "english");
 
-    const frontText = $derived(currentCard ? displayFront(currentCard, false, deckType) : "");
+    const displayCard = $derived(
+        currentCard ? (currentCard.reverseEnabled ? swappedSides(currentCard) : currentCard) : null
+    );
 
-    const backText = $derived(currentCard ? displayBack(currentCard, false) : "");
+    const frontText = $derived(displayCard ? displayFront(displayCard, false, deckType) : "");
+
+    const backText = $derived(displayCard ? displayBack(displayCard, false) : "");
 
     // Overview shows both sides at once; the card's image renders once.
-    const image = $derived(currentCard?.image);
+    const image = $derived(displayCard?.image);
 
     // Extras for the card view: context line, tags, moon state.
     const contextText = $derived(currentCard?.context ?? "");

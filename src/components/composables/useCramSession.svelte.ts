@@ -7,6 +7,7 @@ import {
     boxCountsOf,
     computeProgressRatio,
 } from "#components/model/display";
+import { swappedSides } from "#components/model/deckView";
 import { handleStudyKeydown, useCardActions } from "#components/composables/useCardActions";
 import { BOX_COUNT } from "#lib/core/learning/leitner";
 import type { CardId } from "#lib/core/deck/ids";
@@ -94,19 +95,26 @@ export function useCramSession(
 
     const deckType = $derived(source?.deckType ?? "english");
 
-    // Pure mode is per card: the member deck's compiled effective value
-    // (its kk-state override, else the global settings default).
+    // Reversed direction is compiled per card (the member deck's flag):
+    // front/back/image resolve through the swapped view; context, tags,
+    // moon, grading and undo keep using the original card (same ids,
+    // same writes). Pure mode is per card too: the member deck's compiled
+    // effective value (its kk-state override, else the global default).
+    const displayCard = $derived(
+        currentCard ? (currentCard.reverseEnabled ? swappedSides(currentCard) : currentCard) : null
+    );
+
     const frontText = $derived(
-        currentCard ? displayFront(currentCard, currentCard.pureModeEnabled, deckType) : ""
+        displayCard ? displayFront(displayCard, displayCard.pureModeEnabled, deckType) : ""
     );
 
     const backText = $derived(
-        currentCard ? displayBack(currentCard, currentCard.pureModeEnabled) : ""
+        displayCard ? displayBack(displayCard, displayCard.pureModeEnabled) : ""
     );
 
     // The card's image (trailing `![alt](url)` field) renders on both
     // faces of the flashcard.
-    const image = $derived(currentCard?.image);
+    const image = $derived(displayCard?.image);
 
     // Mooned cards (trailing `*`) are skipped by every review queue; an
     // active tag filter restricts the queue to that tag's cards.

@@ -125,6 +125,8 @@ export const en: Messages = {
         draftName: (n) => `Draft-${n}`,
         pureMode: "Pure mode",
         pureModeDefault: "Pure mode – default for new decks",
+        reverseLearning: "Learn reversed",
+        directionLabel: (reversed) => `Direction: ${reversed ? "reversed" : "normal"}`,
         languageSection: "Language",
         languageDe: "Deutsch",
         languageEn: "English",

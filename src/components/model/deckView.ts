@@ -52,6 +52,11 @@ export interface FlashCard {
      */
     pureModeEnabled: boolean;
     /**
+     * The member deck's learning direction (device-local kk-state
+     * `reverse`, absent = normal): sessions swap front/back per card.
+     */
+    reverseEnabled: boolean;
+    /**
      * Content-hash CardId of the card — stable across edits of other cards
      * and across devices. Used for learning state and share/sync payloads.
      */
@@ -126,6 +131,13 @@ export interface LoadedDeck {
      * consult settings themselves.
      */
     pureModeEnabled: boolean;
+    /**
+     * Compiled learning direction: the deck's device-local kk-state
+     * flag — `true` learns the deck reversed (back→front). Sessions
+     * display card sides through this; card lists, print and search
+     * stay unswapped.
+     */
+    reverseEnabled: boolean;
     title: string | null;
     meta: DeckMetaInfo;
     cards: FlashCard[];
@@ -178,13 +190,15 @@ export function cardToFlashCard(
     card: Card,
     state: CardState | null = null,
     deckSlug = "",
-    pureModeEnabled = false
+    pureModeEnabled = false,
+    reverseEnabled = false
 ): FlashCard {
     return {
         id: card.id,
         cardId: card.id,
         deckSlug,
         pureModeEnabled,
+        reverseEnabled,
         front: sideToString(card, "front"),
         back: sideToString(card, "back"),
         context: card.context ? serializeInlineSide(card.context) : undefined,
@@ -193,6 +207,17 @@ export function cardToFlashCard(
         image: card.image,
         state: state ? cardProgressOf(state) : null,
     };
+}
+
+/**
+ * The card with front/back exchanged — the reversed session's display
+ * view. Hints and inline image tokens live inside the side strings,
+ * so they travel with their side; ids, state, context, tags, hidden
+ * and the trailing image stay untouched. Sessions display the swapped
+ * card; every learning write keeps using the original.
+ */
+export function swappedSides(card: FlashCard): FlashCard {
+    return { ...card, front: card.back, back: card.front };
 }
 
 export function docMeta(doc: DeckDocument): DeckMetaInfo {
@@ -218,8 +243,15 @@ export interface DeckViewInput {
 export function entryToLoadedDeck(entry: DeckEntry, view: DeckViewInput): LoadedDeck {
     const offersPureMode = DECK_TYPES[entry.doc.type].pureMode;
     const pureModeEnabled = offersPureMode && (view.state?.pureMode ?? view.pureModeDefault);
+    const reverseEnabled = view.state?.reverse ?? false;
     const cards = entry.doc.cards.map((card, index) => ({
-        ...cardToFlashCard(card, view.state?.cards[card.id] ?? null, entry.slug, pureModeEnabled),
+        ...cardToFlashCard(
+            card,
+            view.state?.cards[card.id] ?? null,
+            entry.slug,
+            pureModeEnabled,
+            reverseEnabled
+        ),
         // UI identity is positional: `${slug}/${index}`.
         id: `${entry.slug}/${index}`,
     }));
@@ -230,6 +262,7 @@ export function entryToLoadedDeck(entry: DeckEntry, view: DeckViewInput): Loaded
         deckType: entry.doc.type,
         pureMode: offersPureMode,
         pureModeEnabled,
+        reverseEnabled: view.state?.reverse ?? false,
         title: entry.doc.title,
         meta: docMeta(entry.doc),
         cards,

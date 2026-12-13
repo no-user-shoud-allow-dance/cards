@@ -48,6 +48,7 @@
                   // and no learning state.
                   deckSlug: "",
                   pureModeEnabled: false,
+                  reverseEnabled: false,
                   state: null,
               }))
             : []
