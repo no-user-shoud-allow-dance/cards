@@ -1,6 +1,10 @@
 // ── UI model: view types, deck facade, display + study helpers ─────
 export { decks } from "#components/model/decks.svelte";
 export type { AddDeckResult } from "#components/model/decks.svelte";
+export { sets } from "#components/model/sets.svelte";
+export type { SetListItem, SetPickerRow } from "#components/model/sets.svelte";
+export { compileLoadedSet } from "#components/model/setView";
+export type { LoadedSet, SetDeckSummary, StudySource } from "#components/model/setView";
 // NOTE: the `FlashCard` type is not re-exported flat — it would clash with the
 // `FlashCard` component below. Import it from the ui/model subpath instead.
 export {
@@ -67,6 +71,10 @@ export { default as TagSection } from "#components/decks/TagSection.svelte";
 export { default as ContinueCard } from "#components/home/ContinueCard.svelte";
 export { default as DeckCard } from "#components/home/DeckCard.svelte";
 export { default as FolderSection } from "#components/home/FolderSection.svelte";
+export { default as SetCard } from "#components/home/SetCard.svelte";
+export { default as SetsSection } from "#components/home/SetsSection.svelte";
+export { default as SetDeckPicker } from "#components/sets/SetDeckPicker.svelte";
+export { default as SetManager } from "#components/sets/SetManager.svelte";
 export { default as AppFooter } from "#components/layout/AppFooter.svelte";
 export { default as AppHeader } from "#components/layout/AppHeader.svelte";
 export { default as Breadcrumbs } from "#components/layout/Breadcrumbs.svelte";

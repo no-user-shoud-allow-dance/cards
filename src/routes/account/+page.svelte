@@ -24,6 +24,7 @@
         STORAGE,
         foldersStore,
         isAppLocalKey,
+        setsStore,
         settingsStore,
         statsStore,
     } from "#lib";
@@ -51,14 +52,16 @@
     }
 
     // Wipes every piece of app data on this device: all decks, learning
-    // state, study times, the daily statistics history and the settings
-    // record (whichever engine holds them), plus the session draft. The
-    // reload re-hydrates every store from scratch (leer, keine Stapel).
+    // state, study times, the daily statistics history, the sets and
+    // the settings record (whichever engine holds them), plus the
+    // session draft. The reload re-hydrates every store from scratch
+    // (leer, keine Stapel).
     async function handleDeleteAll(): Promise<void> {
         for (const key of SESSION_KEYS) sessionStorage.removeItem(key);
         await decks.clearAll();
         await settingsStore.resetAll();
         await foldersStore.clear();
+        await setsStore.clear();
         await statsStore.clear();
         window.location.href = "/";
     }

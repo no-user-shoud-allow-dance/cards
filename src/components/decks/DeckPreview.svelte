@@ -44,7 +44,10 @@
                   tags: [...card.tags],
                   hidden: card.hidden,
                   image: card.image,
-                  // The preview shows unsaved content — no learning state.
+                  // The preview shows unsaved content — no deck dispatch
+                  // and no learning state.
+                  deckSlug: "",
+                  pureModeEnabled: false,
                   state: null,
               }))
             : []

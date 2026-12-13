@@ -205,7 +205,7 @@ One-liners with reasons — each cost a real session time:
     - `largeEngine()` — deck records (large, rarely written): IndexedDB → localStorage → sessionStorage → memory.
     - `smallEngine()` — per-answer records (learning state, settings): localStorage → IndexedDB → sessionStorage → memory.
     - Worst case is `memoryEngine()` — the UI then shows the explicit data-loss notice.
-- All keys live in the central `STORAGE` map (`src/lib/storage/keys.ts`): localStorage `kk-settings` / `kk-folders`, record prefixes `kk-deck:` / `kk-state:` / `kk-recovery:`, sessionStorage keys (draft + import hand-off), probe keys. Never write a key literal anywhere else; `isAppLocalKey()` enables targeted clears instead of `clear()`.
+- All keys live in the central `STORAGE` map (`src/lib/storage/keys.ts`): localStorage `kk-settings` / `kk-folders` / `kk-sets` / `kk-stats`, record prefixes `kk-deck:` / `kk-state:` / `kk-recovery:`, sessionStorage keys (draft + import hand-off), probe keys. Never write a key literal anywhere else; `isAppLocalKey()` enables targeted clears instead of `clear()`.
 - Deck records (`src/lib/storage/schema.ts`): `{ slug, createdAt, payload }` with `payload = base64url(gzip(markdown))` — L0 handled only inside storage.
 - Corrupt records are quarantined under `kk-recovery:<uuid>` (`stashForRecovery`) and the original key deleted: one bad record never breaks loading, and the data stays recoverable.
 - `src/lib/storage/impersistent.ts` detects incognito/blocked storage (via `detectincognitojs`) so the UI can warn about data loss.
@@ -218,8 +218,9 @@ Repositories (one per aggregate; interface convention `get / list / put / remove
 - `stateRepository` — per-deck `DeckState` on `smallEngine`: per-`CardId` `CardState` (box, lapses, lastReviewed, overviewDone), streak, study time (study time is local-only — it is not part of wire payloads).
 - `settingsRepository` — one versioned `kk-settings` record (locale, theme, print options, …).
 - `foldersRepository` — one versioned `kk-folders` record (home-page folder sections).
+- `setsRepository` — one versioned `kk-sets` record: the list of sets (name + ordered deck-slug list). Sets are device-local UI metadata; learning progress stays in the member decks' `kk-state` records.
 
-State stores are Svelte 5 runes modules (.svelte.ts): `deckStore`, `learningStore`, `settingsStore`, `foldersStore`, plus session-only `dialogStore` (one dialog at a time; `open()` resolves with confirm/cancel) and `toastStore` (maps `ErrorCode` → text). `deckStore`/`learningStore` are deliberately not re-exported by the barrel: the UI works on the `decks` facade and compiled deck views (`src/components/model/`), never on stores or records.
+State stores are Svelte 5 runes modules (.svelte.ts): `deckStore`, `learningStore`, `settingsStore`, `foldersStore`, `setsStore`, plus session-only `dialogStore` (one dialog at a time; `open()` resolves with confirm/cancel) and `toastStore` (maps `ErrorCode` → text). `deckStore`/`learningStore` are deliberately not re-exported by the barrel: the UI works on the `decks` facade and compiled deck views (`src/components/model/`), never on stores or records.
 
 Store-vs-facade conventions (the pattern `src/components/model/decks.svelte.ts` established):
 
@@ -281,7 +282,7 @@ Link kinds — the path letter is the only version tag; bodies are unversioned (
 | editor source / preview                         | Markdown / Vorschau                                                                                                                           | Markdown / Preview                                                                                                                     | shipped     |
 | format action                                   | Formatieren                                                                                                                                   | Format                                                                                                                                 | shipped     |
 | print fields                                    | Nr. / Karte / Vorderseite / Rückseite / Kontext / Bild / Lernfeld                                                                             | No. / Card / Front / Back / Context / Image / Learning space                                                                           | shipped     |
-| set (named collection of decks)                 | Set / Sets / Neues Set / Set erstellen / Set nicht gefunden. / Dieses Set enthält noch keine Stapel. / Ein Set enthält nur Stapel eines Typs. | set / sets / New set / Create set / Set not found. / This set does not contain any decks yet. / A set only contains decks of one type. | planned #4  |
+| set (named collection of decks)                 | Set / Sets / Neues Set / Set erstellen / Set nicht gefunden. / Dieses Set enthält noch keine Stapel. / Ein Set enthält nur Stapel eines Typs. | set / sets / New set / Create set / Set not found. / This set does not contain any decks yet. / A set only contains decks of one type. | shipped     |
 | study by tag (feature label)                    | Nach Tag lernen                                                                                                                               | Study by tag                                                                                                                           | planned #5  |
 | learning direction (normal / reversed)          | Lernrichtung / Normal / Umgekehrt / Umgekehrt lernen                                                                                          | learning direction / normal / reversed / Learn reversed                                                                                | planned #6  |
 | typing mode                                     | Tipp-Modus / Tippen / Fast richtig / Antwort eingeben                                                                                         | Typing mode / Type / Almost right / Type your answer                                                                                   | planned #7  |
@@ -302,6 +303,7 @@ Groups under `src/routes/` (layout groups, not URL segments):
 | `(docs)/`      | `/docs` (7 mdsvex chapters, German-only), `/legal/*` (impressum SSR from env, datenschutz, lizenzen), `/sitemap` — opts into SSR |
 | `(dynamic)/`   | favicon / apple-touch-icon / `site.webmanifest` endpoints generated on the fly (`src/lib/dynamic/`, sharp)                       |
 | `api/share/`   | the KV endpoints (see above)                                                                                                     |
+| `sets/`        | `/sets/[slug]` (+ `overview`/`cram` sub-pages) — set management and its two study modes; the layout guards set existence         |
 | top level      | `/account`, `/migrate`, `/offline`, `/stats`, `+error.svelte`                                                                    |
 
 `src/components/model/route.svelte.ts` is the single route classifier (`RouteKind`), derived from `$app/state` — everything that branches on the current route derives from it.

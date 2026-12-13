@@ -211,6 +211,31 @@ export interface Messages {
         newDeckName: string;
         newDeckFolder: string;
 
+        /* ── Sets (home section, set page, set sessions) ── */
+        /** Home section label. */
+        setsHeading: string;
+        /** Home section subtitle: what a set is for. */
+        setsSubtitle: string;
+        newSet: string;
+        /** Name input label of the create/rename forms. */
+        setNameLabel: string;
+        setCreateAction: string;
+        /** Type-lock hint: a set only takes decks of one type. */
+        setCreateTypeHint: string;
+        /** Plural-aware "n Stapel" member count. */
+        setDeckCount: (n: number) => string;
+        setEmpty: string;
+        setNotFound: string;
+        /** Section label: the member decks of a set. */
+        setCardsInSet: string;
+        /** Section label: the membership picker. */
+        setAddDecks: string;
+        /** Progress hero label of the set page. */
+        setLearnProgress: string;
+        setRenameAria: (name: string) => string;
+        /** Two-step delete confirm of the set page. */
+        setDeleteConfirm: string;
+
         /* ── Study controls & flashcard arias ── */
         flip: string;
         next: string;

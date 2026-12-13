@@ -1,0 +1,197 @@
+import { DRAFT_FOLDER, parseDeckTitle, type DeckTitle, type Slug } from "#lib/core/deck/identity";
+import type { DeckType } from "#lib/core/deck/document";
+import { BOX_COUNT } from "#lib/core/learning/leitner";
+import { nowEpochMs } from "#lib/core/primitives";
+import { newSetSlug, setsStore } from "#lib/state/sets.svelte";
+import type { SetRecord } from "#lib/repositories/setsRepository";
+import { decks } from "#components/model/decks.svelte";
+import { boxOfCard } from "#components/model/display";
+import type { Deck, LoadedDeck } from "#components/model/deckView";
+import { compileLoadedSet, type LoadedSet } from "#components/model/setView";
+
+/** One picker row: a pickable deck with its compiled stats. */
+export interface SetPickerRow {
+    slug: string;
+    name: string;
+    deckType: DeckType;
+    count: number;
+    learnedCount: number;
+    hasErrors: boolean;
+}
+
+/** One home-section list item — the compiled set reduced to card shape. */
+export interface SetListItem {
+    slug: string;
+    name: string;
+    deckCount: number;
+    cardCount: number;
+    learnedCount: number;
+    totalCount: number;
+    deckType: DeckType | undefined;
+}
+
+/**
+ * The UI-facing set facade — the sets counterpart of the `decks`
+ * facade. A set is device-local metadata (kk-sets), a pure view over
+ * existing decks: reads compile the record with its member decks (ghost
+ * slugs of deleted decks vanish at compile time — D14), writes go
+ * through the sets store, and every learning value stays with the decks
+ * themselves. The set type lock (D7, one DeckType per set) is enforced
+ * on every membership write; drafts (`#drafts`) can never be members.
+ * Convention: stores expose raw $state fields, facades expose getters.
+ */
+class SetsFacade {
+    #records = $derived(new Map(setsStore.list.map((r): [Slug, SetRecord] => [r.slug, r])));
+
+    // Derive-once join: the compiled set resolves each stored deck slug
+    // against the decks facade's compiled decks — unknown slugs (deleted
+    // decks) drop out here, never inside compileLoadedSet.
+    #compiled = $derived(
+        new Map(
+            setsStore.list.map((record): [Slug, LoadedSet] => [
+                record.slug,
+                compileLoadedSet(record, this.#membersOf(record)),
+            ])
+        )
+    );
+
+    async init(): Promise<void> {
+        // Both stores load here: compiled sets join set records with
+        // deck content, so the facade owns both inits.
+        await setsStore.init();
+        await decks.init();
+    }
+
+    /** Home-section list items, in stored (creation) order. */
+    get sets(): Record<string, SetListItem> {
+        const out: Record<string, SetListItem> = {};
+        for (const set of this.#compiled.values()) {
+            out[set.slug] = {
+                slug: set.slug,
+                name: set.name,
+                deckCount: set.decks.length,
+                cardCount: set.cards.length,
+                learnedCount: set.learnedCount,
+                totalCount: set.totalCount,
+                deckType: set.deckType,
+            };
+        }
+        return out;
+    }
+
+    /**
+     * The fully compiled set (record + existing member decks); null for
+     * unknown slugs. Reactive: any deck edit or answered card updates it.
+     */
+    load(slug: string): LoadedSet | null {
+        return this.#compiled.get(slug as Slug) ?? null;
+    }
+
+    /**
+     * Creates a set. The name is parsed like a deck title
+     * (`parseDeckTitle` — its errors bubble to the caller's toast);
+     * unknown decks, drafts or a type mix reject the write (null).
+     * The slug is fresh and stable — renames never touch it.
+     */
+    async create(name: string, deckSlugs: string[]): Promise<SetRecord | null> {
+        const members = this.#memberCandidates(deckSlugs);
+        if (!members) return null;
+        const parsedName: DeckTitle = parseDeckTitle(name);
+        const record: SetRecord = {
+            slug: newSetSlug(setsStore.list.map((r) => r.slug)),
+            name: parsedName,
+            deckSlugs: members.map((deck) => deck.slug as Slug),
+            createdAt: nowEpochMs(),
+        };
+        await setsStore.upsert(record);
+        return record;
+    }
+
+    /** Name-only update; the slug and the members stay untouched. */
+    async rename(slug: string, name: string): Promise<void> {
+        const record = this.#records.get(slug as Slug);
+        if (!record) return;
+        await setsStore.upsert({ ...record, name: parseDeckTitle(name) });
+    }
+
+    /** Deletes only the set record; member decks and progress stay. */
+    async remove(slug: string): Promise<void> {
+        await setsStore.removeRecord(slug);
+    }
+
+    /**
+     * The membership write. `false` on an unknown deck, a draft or a
+     * type mix — the UI shows the type-lock message then. Duplicates
+     * drop, pick order survives, and the stored `deckSlugs` become
+     * exactly the accepted list (D14's lazy prune).
+     */
+    async setDecks(slug: string, deckSlugs: string[]): Promise<boolean> {
+        const record = this.#records.get(slug as Slug);
+        if (!record) return false;
+        const members = this.#memberCandidates(deckSlugs);
+        if (!members) return false;
+        await setsStore.upsert({
+            ...record,
+            deckSlugs: members.map((deck) => deck.slug as Slug),
+        });
+        return true;
+    }
+
+    /** Every deck the picker may offer: drafts are never members. */
+    decksForPicker(): Deck[] {
+        return Object.values(decks.decks)
+            .filter((deck) => !deck.folders.includes(DRAFT_FOLDER))
+            .sort((a, b) => b.createdAt - a.createdAt);
+    }
+
+    /**
+     * The picker's compiled rows: every pickable deck with its card
+     * count, learned count and error marker — the set page's and the
+     * create form's pickers render the same list.
+     */
+    get pickerRows(): SetPickerRow[] {
+        return this.decksForPicker().map((deck) => {
+            const loaded = decks.load(deck.slug);
+            const cards = loaded?.cards ?? [];
+            return {
+                slug: deck.slug,
+                name: deck.name,
+                deckType: deck.deckType,
+                count: cards.length,
+                learnedCount: cards.filter((card) => boxOfCard(card) === BOX_COUNT).length,
+                hasErrors: (loaded?.errors.length ?? 0) > 0,
+            };
+        });
+    }
+
+    #membersOf(record: SetRecord): LoadedDeck[] {
+        const members: LoadedDeck[] = [];
+        for (const slug of record.deckSlugs) {
+            const deck = decks.load(slug);
+            if (deck && !deck.folders.includes(DRAFT_FOLDER)) members.push(deck);
+        }
+        return members;
+    }
+
+    /**
+     * Resolves a membership list into valid member decks: existing,
+     * non-draft, duplicates dropped, and all one deck type (the first
+     * valid deck fixes it). Returns null when any candidate violates
+     * the rules — callers surface that as the type-lock case.
+     */
+    #memberCandidates(deckSlugs: readonly string[]): LoadedDeck[] | null {
+        const members: LoadedDeck[] = [];
+        let type: DeckType | undefined;
+        for (const slug of deckSlugs) {
+            if (members.some((deck) => deck.slug === slug)) continue;
+            const deck = decks.load(slug);
+            if (!deck || deck.folders.includes(DRAFT_FOLDER)) return null;
+            if (type !== undefined && deck.deckType !== type) return null;
+            type ??= deck.deckType;
+            members.push(deck);
+        }
+        return members;
+    }
+}
+
+export const sets = new SetsFacade();

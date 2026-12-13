@@ -232,6 +232,22 @@ export const en: Messages = {
         newDeckName: "New name of the deck",
         newDeckFolder: "New folder of the deck",
 
+        /* ── Sets ── */
+        setsHeading: "Sets",
+        setsSubtitle: "Bundle several decks into a set and study them together.",
+        newSet: "New set",
+        setNameLabel: "Set name",
+        setCreateAction: "Create set",
+        setCreateTypeHint: "A set only contains decks of one type.",
+        setDeckCount: (n) => (n === 1 ? "1 deck" : `${n} decks`),
+        setEmpty: "This set does not contain any decks yet.",
+        setNotFound: "Set not found.",
+        setCardsInSet: "Decks in this set",
+        setAddDecks: "Add decks",
+        setLearnProgress: "Learning progress",
+        setRenameAria: (name) => `Rename set: ${name}`,
+        setDeleteConfirm: "Really delete this set?",
+
         /* ── Study controls & flashcard arias ── */
         flip: "Flip",
         next: "Next",

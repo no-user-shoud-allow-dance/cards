@@ -10,7 +10,8 @@ import {
 import { handleStudyKeydown, useCardActions } from "#components/composables/useCardActions";
 import { BOX_COUNT } from "#lib/core/learning/leitner";
 import type { CardId } from "#lib/core/deck/ids";
-import type { CardProgress, FlashCard, LoadedDeck } from "#components/model/deckView";
+import type { CardProgress, FlashCard } from "#components/model/deckView";
+import type { StudySource } from "#components/model/setView";
 
 const MAX_REVIEW_BOX = BOX_COUNT - 1;
 const HISTORY_LIMIT = 10;
@@ -21,6 +22,8 @@ interface UndoEntry {
     cardId: CardId;
     /** Positional id `${slug}/${index}` (UI key). */
     viewId: string;
+    /** The member deck that owns the card — the undo dispatch target. */
+    deckSlug: string;
     /** The card's progress before the answer; null when it had none. */
     prevState: CardProgress | null;
     prevHistory: string[];
@@ -50,10 +53,10 @@ export interface CramSessionOptions {
  * `useStudyTime.observe` can rely on it.
  */
 export function useCramSession(
-    resolveDeck: () => LoadedDeck | null,
+    resolveSource: () => StudySource | null,
     options: CramSessionOptions = {}
 ) {
-    const deck = $derived(resolveDeck());
+    const source = $derived(resolveSource());
 
     // Active tag filter: restricts the queue to the cards carrying the
     // tag. Read lazily so URL changes re-derive everything below.
@@ -62,13 +65,13 @@ export function useCramSession(
     // Shared card actions (moon, help/mnemonic search); the queue
     // advance after mooning is cram-specific and stays below.
     const actions = useCardActions(
-        () => deck,
-        () => deck?.slug ?? "",
+        () => source,
+        () => currentCard?.deckSlug ?? "",
         () => currentCard
     );
 
-    // The deck arrives fully compiled: per-card progress is on every
-    // FlashCard (`card.state`), deck-level values on the LoadedDeck.
+    // The source (deck or set) arrives fully compiled: per-card progress
+    // is on every FlashCard (`card.state`), deck-level values on the source.
     let currentCardId = $state<string | null>(null);
     let history = $state<string[]>([]);
     let undoStack = $state<UndoEntry[]>([]);
@@ -78,13 +81,9 @@ export function useCramSession(
     // Revealing the card is the only condition needed to enable grading.
     const revealed = $derived(flipped);
 
-    // Effective pure mode arrives compiled on the deck: the deck's
-    // kk-state override wins, else the global settings default applies.
-    const pureMode = $derived(deck ? deck.pureModeEnabled : false);
-
     // O(1) card lookup by positional id (the pattern of the decks facade).
     const cardsById = $derived(
-        deck ? new SvelteMap(deck.cards.map((c): [string, FlashCard] => [c.id, c])) : null
+        source ? new SvelteMap(source.cards.map((c): [string, FlashCard] => [c.id, c])) : null
     );
 
     const currentCard = $derived<FlashCard | null>(
@@ -93,11 +92,17 @@ export function useCramSession(
 
     const currentBox = $derived(currentCard ? boxOfCard(currentCard) : 1);
 
-    const deckType = $derived(deck?.deckType ?? "english");
+    const deckType = $derived(source?.deckType ?? "english");
 
-    const frontText = $derived(currentCard ? displayFront(currentCard, pureMode, deckType) : "");
+    // Pure mode is per card: the member deck's compiled effective value
+    // (its kk-state override, else the global settings default).
+    const frontText = $derived(
+        currentCard ? displayFront(currentCard, currentCard.pureModeEnabled, deckType) : ""
+    );
 
-    const backText = $derived(currentCard ? displayBack(currentCard, pureMode) : "");
+    const backText = $derived(
+        currentCard ? displayBack(currentCard, currentCard.pureModeEnabled) : ""
+    );
 
     // The card's image (trailing `![alt](url)` field) renders on both
     // faces of the flashcard.
@@ -106,7 +111,9 @@ export function useCramSession(
     // Mooned cards (trailing `*`) are skipped by every review queue; an
     // active tag filter restricts the queue to that tag's cards.
     const visibleCards = $derived(
-        deck ? deck.cards.filter((card) => !card.hidden && (!tag || card.tags.includes(tag))) : []
+        source
+            ? source.cards.filter((card) => !card.hidden && (!tag || card.tags.includes(tag)))
+            : []
     );
 
     const totalCards = $derived(visibleCards.length);
@@ -165,7 +172,7 @@ export function useCramSession(
     }
 
     function start(): void {
-        if (!deck) return;
+        if (!source) return;
         if (visibleCards.length === 0) {
             // An exhausted tag filter (unknown tag, or all of its cards
             // mooned) completes instantly — SessionComplete shows the
@@ -191,7 +198,7 @@ export function useCramSession(
     }
 
     function answer(correct: boolean): void {
-        if (!currentCardId || !deck || !currentCard) return;
+        if (!currentCardId || !source || !currentCard) return;
 
         const cardId = currentCard.cardId;
         // Snapshot from the compiled card view: the exact progress
@@ -200,9 +207,20 @@ export function useCramSession(
         const prevState = currentCard.state;
         const prevHistory = [...history];
 
-        void decks.answer(deck.slug, cardId, correct);
+        // Dispatch keyed by the card's own deck — set queues interleave
+        // members, so the source slug must never be the write target.
+        void decks.answer(currentCard.deckSlug, cardId, correct);
 
-        undoStack = [...undoStack, { cardId, viewId: currentCardId, prevState, prevHistory }];
+        undoStack = [
+            ...undoStack,
+            {
+                cardId,
+                viewId: currentCardId,
+                deckSlug: currentCard.deckSlug,
+                prevState,
+                prevHistory,
+            },
+        ];
 
         const excludedIds = new SvelteSet(history.slice(0, RECENT_CARD_COUNT));
         const nextCard = pickNext(excludedIds);
@@ -222,9 +240,9 @@ export function useCramSession(
 
     function undo(): void {
         const entry = undoStack.at(-1);
-        if (!entry || !deck) return;
+        if (!entry || !source) return;
 
-        void decks.restoreCard(deck.slug, entry.cardId, entry.prevState);
+        void decks.restoreCard(entry.deckSlug, entry.cardId, entry.prevState);
 
         currentCardId = entry.viewId;
         history = entry.prevHistory;
@@ -240,7 +258,7 @@ export function useCramSession(
      * queue without grading, because the card just left it.
      */
     async function moonCurrent(): Promise<void> {
-        if (!deck || !currentCardId) return;
+        if (!source || !currentCardId) return;
         await actions.moonCurrent();
 
         const excludedIds = new SvelteSet(history.slice(0, RECENT_CARD_COUNT));

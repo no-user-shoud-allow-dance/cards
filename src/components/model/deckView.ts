@@ -44,6 +44,13 @@ export interface FlashCard {
      * deck. Used as the UI key (lists, moon toggle, reset).
      */
     id: string;
+    /** The source deck's slug — explicit for dispatch from merged views (sets). */
+    deckSlug: string;
+    /**
+     * The member deck's compiled effective pure mode (per-deck override
+     * or global default) — sessions display through this per card.
+     */
+    pureModeEnabled: boolean;
     /**
      * Content-hash CardId of the card — stable across edits of other cards
      * and across devices. Used for learning state and share/sync payloads.
@@ -167,10 +174,17 @@ function cardProgressOf(state: CardState): CardProgress {
     };
 }
 
-export function cardToFlashCard(card: Card, state: CardState | null = null): FlashCard {
+export function cardToFlashCard(
+    card: Card,
+    state: CardState | null = null,
+    deckSlug = "",
+    pureModeEnabled = false
+): FlashCard {
     return {
         id: card.id,
         cardId: card.id,
+        deckSlug,
+        pureModeEnabled,
         front: sideToString(card, "front"),
         back: sideToString(card, "back"),
         context: card.context ? serializeInlineSide(card.context) : undefined,
@@ -202,22 +216,20 @@ export interface DeckViewInput {
 }
 
 export function entryToLoadedDeck(entry: DeckEntry, view: DeckViewInput): LoadedDeck {
-    const cards = entry.doc.cards.map((card, index) => {
-        const cardState = view.state?.cards[card.id] ?? null;
-        return {
-            ...cardToFlashCard(card, cardState),
-            // UI identity is positional: `${slug}/${index}`.
-            id: `${entry.slug}/${index}`,
-        };
-    });
     const offersPureMode = DECK_TYPES[entry.doc.type].pureMode;
+    const pureModeEnabled = offersPureMode && (view.state?.pureMode ?? view.pureModeDefault);
+    const cards = entry.doc.cards.map((card, index) => ({
+        ...cardToFlashCard(card, view.state?.cards[card.id] ?? null, entry.slug, pureModeEnabled),
+        // UI identity is positional: `${slug}/${index}`.
+        id: `${entry.slug}/${index}`,
+    }));
     return {
         slug: entry.slug,
         folders: [...view.folders],
         name: entry.doc.title,
         deckType: entry.doc.type,
         pureMode: offersPureMode,
-        pureModeEnabled: offersPureMode && (view.state?.pureMode ?? view.pureModeDefault),
+        pureModeEnabled,
         title: entry.doc.title,
         meta: docMeta(entry.doc),
         cards,

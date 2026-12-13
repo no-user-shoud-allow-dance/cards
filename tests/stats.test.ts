@@ -281,7 +281,17 @@ describe("deckRows", () => {
     }
 
     function card(id: string, state: CardProgress | null): FlashCard {
-        return { id, cardId: id as CardId, front: id, back: id, tags: [], hidden: false, state };
+        return {
+            id,
+            cardId: id as CardId,
+            deckSlug: "latein-a",
+            pureModeEnabled: false,
+            front: id,
+            back: id,
+            tags: [],
+            hidden: false,
+            state,
+        };
     }
 
     function loadedDeck(patch: Partial<LoadedDeck>): LoadedDeck {

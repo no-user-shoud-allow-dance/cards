@@ -4,7 +4,16 @@
     import Button from "#components/shared/ui/Button.svelte";
     import { UI } from "#messages/locale.svelte";
 
-    let { slug, totalCards }: { slug: string; totalCards: number } = $props();
+    let {
+        slug,
+        totalCards,
+        isSet = false,
+    }: {
+        slug: string;
+        totalCards: number;
+        /** Set sessions: the links lead to the set pages, not the deck's. */
+        isSet?: boolean;
+    } = $props();
 </script>
 
 <div class="overview-done" in:fade={{ duration: 250 }}>
@@ -16,11 +25,19 @@
         <Button
             variant="secondary"
             class="done-btn"
-            href={resolve("/(deck)/deck/[slug]", { slug })}
+            href={isSet
+                ? resolve("/sets/[slug]", { slug })
+                : resolve("/(deck)/deck/[slug]", { slug })}
         >
             {UI.backToDeck}
         </Button>
-        <Button variant="primary" class="done-btn" href={resolve("/(deck)/cram/[slug]", { slug })}>
+        <Button
+            variant="primary"
+            class="done-btn"
+            href={isSet
+                ? resolve("/sets/[slug]/cram", { slug })
+                : resolve("/(deck)/cram/[slug]", { slug })}
+        >
             {UI.startStudy}
             <span aria-hidden="true">→</span>
         </Button>
