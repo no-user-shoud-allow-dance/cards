@@ -29,6 +29,7 @@ export const en: Messages = {
         [ErrorCode.SPAN_INVALID]: "Invalid text formatting.",
         [ErrorCode.HINT_INVALID]: "Invalid hint section.",
         [ErrorCode.EPOCH_INVALID]: "Invalid timestamp.",
+        [ErrorCode.DAY_KEY_INVALID]: "Invalid date format.",
         [ErrorCode.BOX_OUT_OF_RANGE]: "Invalid box.",
         [ErrorCode.EMPTY_ARRAY]: "The list must not be empty.",
         [ErrorCode.LINK_UNKNOWN_KIND]: "Unknown link type.",
@@ -352,6 +353,20 @@ export const en: Messages = {
         deleteAll: "Delete all data",
         deleteAllConfirm:
             "Really delete all data? Decks, progress and settings are then gone for good – this cannot be undone.",
+
+        /* ── Statistics page (/stats) ── */
+        statsHeading: "Statistics",
+        statsSubtitle: "This device's learning history – activity, streak and per-deck overview.",
+        statsToday: "Today",
+        statsStreak: (n) => `Streak: ${n} days`,
+        statsActivity: "Activity",
+        statsPerDeck: "Per deck",
+        statsNoHistory: "No activity recorded yet.",
+        statsToStats: "To statistics",
+        statsDayCount: (correct, wrong) => {
+            const n = correct + wrong;
+            return `${n === 1 ? "1 answer" : `${n} answers`}: ${correct} right, ${wrong} wrong`;
+        },
 
         /* ── Deck editor ── */
         exportMarkdown: "Export as markdown",

@@ -27,6 +27,7 @@ export const de: Messages = {
         [ErrorCode.SPAN_INVALID]: "Ungültige Textformatierung.",
         [ErrorCode.HINT_INVALID]: "Ungültiger Hinweis-Bereich.",
         [ErrorCode.EPOCH_INVALID]: "Ungültiger Zeitstempel.",
+        [ErrorCode.DAY_KEY_INVALID]: "Ungültiges Datums-Format.",
         [ErrorCode.BOX_OUT_OF_RANGE]: "Ungültige Box.",
         [ErrorCode.EMPTY_ARRAY]: "Die Liste darf nicht leer sein.",
         [ErrorCode.LINK_UNKNOWN_KIND]: "Unbekannter Link-Typ.",
@@ -354,6 +355,20 @@ export const de: Messages = {
         deleteAll: "Alle Daten löschen",
         deleteAllConfirm:
             "Wirklich alle Daten löschen? Stapel, Fortschritt und Einstellungen sind danach unwiderruflich weg – das lässt sich nicht rückgängig machen.",
+
+        /* ── Statistik-Seite (/stats) ── */
+        statsHeading: "Statistik",
+        statsSubtitle: "Lernverlauf dieses Geräts – Aktivität, Lernserie und Stapel-Übersicht.",
+        statsToday: "Heute",
+        statsStreak: (n) => `Lernserie: ${n} Tage`,
+        statsActivity: "Aktivität",
+        statsPerDeck: "Pro Stapel",
+        statsNoHistory: "Noch keine Aktivität aufgezeichnet.",
+        statsToStats: "Zur Statistik",
+        statsDayCount: (correct, wrong) => {
+            const n = correct + wrong;
+            return `${n === 1 ? "1 Antwort" : `${n} Antworten`}: ${correct} richtig, ${wrong} falsch`;
+        },
 
         /* ── Deck editor ── */
         exportMarkdown: "Als Markdown exportieren",

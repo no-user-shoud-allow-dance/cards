@@ -29,6 +29,7 @@
                 <li><a href={resolve("/(io)/upload")}>Hochladen</a></li>
                 <li><a href={resolve("/(io)/import")}>Importieren</a></li>
                 <li><a href={resolve("/account")}>Konto</a></li>
+                <li><a href={resolve("/stats")}>Statistik</a></li>
                 <li><a href={resolve("/offline")}>Offline-Seite</a></li>
             </ul>
         </section>

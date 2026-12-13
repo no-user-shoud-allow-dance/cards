@@ -28,6 +28,7 @@ export const ErrorCode = {
     HINT_INVALID: "HINT_INVALID",
     // primitives
     EPOCH_INVALID: "EPOCH_INVALID",
+    DAY_KEY_INVALID: "DAY_KEY_INVALID",
     BOX_OUT_OF_RANGE: "BOX_OUT_OF_RANGE",
     EMPTY_ARRAY: "EMPTY_ARRAY",
     // share links / wire payloads

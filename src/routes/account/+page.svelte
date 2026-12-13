@@ -25,6 +25,7 @@
         foldersStore,
         isAppLocalKey,
         settingsStore,
+        statsStore,
     } from "#lib";
 
     // The stats card waits for all stores — until then it shows a
@@ -50,14 +51,15 @@
     }
 
     // Wipes every piece of app data on this device: all decks, learning
-    // state, study times and the settings record (whichever engine holds
-    // them), plus the session draft. The reload re-hydrates every store
-    // from scratch (leer, keine Stapel).
+    // state, study times, the daily statistics history and the settings
+    // record (whichever engine holds them), plus the session draft. The
+    // reload re-hydrates every store from scratch (leer, keine Stapel).
     async function handleDeleteAll(): Promise<void> {
         for (const key of SESSION_KEYS) sessionStorage.removeItem(key);
         await decks.clearAll();
         await settingsStore.resetAll();
         await foldersStore.clear();
+        await statsStore.clear();
         window.location.href = "/";
     }
 
@@ -267,6 +269,7 @@
                 {:else}
                     <p class="stats-loading"><Spinner size={24} /> {UI.loadingDecks}</p>
                 {/if}
+                <a class="to-stats" href={resolve("/stats")}>{UI.statsToStats}</a>
             </Card>
             <Card padding="lg" class="storage-card">
                 <h2 class="card-title">{UI.storageTitle}</h2>
@@ -448,6 +451,25 @@
         margin: 0;
         color: var(--text-muted);
         font-size: var(--fs-4);
+    }
+
+    /* Secondary link to the statistics page — the Lernstand card keeps
+       its live pie, the history lives on /stats. */
+    .to-stats {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+
+        margin-top: 1.1rem;
+
+        color: var(--primary);
+        font-size: var(--fs-4);
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
     }
 
     .charts {

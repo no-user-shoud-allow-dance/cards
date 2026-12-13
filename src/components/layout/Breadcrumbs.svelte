@@ -46,6 +46,8 @@
                 return UI.docsCardTitle;
             case "account":
                 return UI.accountTitle;
+            case "stats":
+                return UI.statsHeading;
             default:
                 return "";
         }
@@ -92,6 +94,11 @@
             <li>
                 <span class="separator" aria-hidden="true">/</span>
                 <span aria-current="page">{UI.accountTitle}</span>
+            </li>
+        {:else if route.kind === "stats"}
+            <li>
+                <span class="separator" aria-hidden="true">/</span>
+                <span aria-current="page">{UI.statsHeading}</span>
             </li>
         {/if}
     </ol>

@@ -333,6 +333,21 @@ export interface Messages {
         deleteAll: string;
         deleteAllConfirm: string;
 
+        /* ── Statistics page (/stats) ── */
+        statsHeading: string;
+        /** Page subtitle + meta description. */
+        statsSubtitle: string;
+        statsToday: string;
+        /** Daily streak phrase with the day count, e.g. „Lernserie: 3 Tage". */
+        statsStreak: (n: number) => string;
+        statsActivity: string;
+        statsPerDeck: string;
+        statsNoHistory: string;
+        /** Link label on the account page's Lernstand card. */
+        statsToStats: string;
+        /** Answers phrase (total + correct/wrong split), e.g. for day tooltips. */
+        statsDayCount: (correct: number, wrong: number) => string;
+
         /* ── Deck editor (DeckEditor / EditCardRow) ── */
         exportMarkdown: string;
         addFromMarkdown: string;
