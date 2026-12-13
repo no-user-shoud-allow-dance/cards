@@ -60,6 +60,7 @@ export { default as DeckManager } from "#components/decks/DeckManager.svelte";
 export { default as DeckMeta } from "#components/decks/DeckMeta.svelte";
 export { default as DeckPreview } from "#components/decks/DeckPreview.svelte";
 export { default as DeckSourceEditor } from "#components/decks/DeckSourceEditor.svelte";
+export { default as TagSection } from "#components/decks/TagSection.svelte";
 export { default as ContinueCard } from "#components/home/ContinueCard.svelte";
 export { default as DeckCard } from "#components/home/DeckCard.svelte";
 export { default as FolderSection } from "#components/home/FolderSection.svelte";

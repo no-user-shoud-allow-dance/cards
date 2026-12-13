@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
+    import { page } from "$app/state";
     import {
         BoxStrip,
         DeckEmpty,
@@ -23,7 +24,12 @@
     // The (deck) layout renders this page only when the deck exists.
     let deck = $derived(decks.load(data.slug) as LoadedDeck);
 
-    const session = useCramSession(() => decks.load(data.slug));
+    // A tag-filtered run (deep link `?tag=` from the deck page): the
+    // session restricts itself to that tag's cards; the URL stays the
+    // single source of the filter (back button works).
+    const session = useCramSession(() => decks.load(data.slug), {
+        tag: () => page.url.searchParams.get("tag"),
+    });
 
     // Active learning time: every learning action resets the inactivity
     // pause; the measured time is flushed through the facade.
@@ -73,6 +79,10 @@
 <StudyLayout fullHeight>
     {#snippet top()}
         {#if session.currentCard}
+            {#if session.tag}
+                <!-- The learner must see what the session is restricted to. -->
+                <div class="tag-banner">{messages.UI.tagSessionOf(session.tag)}</div>
+            {/if}
             {#if !isMobile.matches}
                 <BoxStrip
                     variant="labeled"
@@ -107,7 +117,12 @@
                 />
             {/key}
         {:else if session.finished}
-            <SessionComplete slug={data.slug} cardIds={deck.cards.map((c) => c.cardId)} />
+            <SessionComplete
+                slug={data.slug}
+                cardIds={deck.cards.map((c) => c.cardId)}
+                tag={session.tag}
+                empty={session.totalCards === 0}
+            />
         {:else}
             <DeckEmpty text={UI.emptyNoCards} />
         {/if}
@@ -135,3 +150,21 @@
         {/if}
     {/snippet}
 </StudyLayout>
+
+<style lang="postcss">
+    /* The active tag restriction, in the tag chips' folder tones. */
+    .tag-banner {
+        margin-bottom: 0.6rem;
+        padding: 0.5rem 0.85rem;
+
+        border: 1px solid var(--chip-folder-border);
+        border-radius: var(--radius-md);
+
+        background: var(--chip-folder-bg);
+        color: var(--chip-folder-fg);
+
+        font-size: var(--fs-3);
+        font-weight: 600;
+        text-align: center;
+    }
+</style>

@@ -11,6 +11,7 @@
         ResetButton,
         ResetProgress,
         SectionLabel,
+        TagSection,
         boxOfCard,
         computeProgressRatio,
         decks,
@@ -173,6 +174,13 @@
                 {/if}
             </div>
         </Card>
+
+        <!-- Tag-filtered sessions: one chip per tag starts the cram
+             session restricted to that tag's cards. Hidden entirely for
+             decks without tags. -->
+        {#if deck.tags.length > 0}
+            <TagSection slug={deck.slug} tags={deck.tags} />
+        {/if}
 
         <!-- Box overview: browse cards by Leitner box -->
         <section class="box-section" aria-label={messages.UI.browseCards}>
