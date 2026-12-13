@@ -235,6 +235,14 @@ export interface Messages {
         resetStudyTime: string;
         resetStudyTimeConfirm: string;
 
+        /* ── Tag-filtered sessions (deck page section + cram session UI) ── */
+        /** Section label: start a cram session restricted to one tag. */
+        studyByTag: string;
+        /** Context label of a tag-filtered run: "Lernrunde: #verbs". */
+        tagSessionOf: (tag: string) => string;
+        /** Hint on a chip whose every card is mooned. */
+        tagOnlyMooned: string;
+
         /* ── Overview mode page ── */
         overviewBanner: string;
         cardsViewed: (seen: number, total: number) => string;

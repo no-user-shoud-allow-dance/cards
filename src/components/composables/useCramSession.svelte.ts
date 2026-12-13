@@ -32,14 +32,32 @@ function pickRandom<T>(items: T[]): T | null {
     return items[Math.floor(Math.random() * items.length)] ?? null;
 }
 
+/** Optional session settings: the tag filter of a tag-filtered run. */
+export interface CramSessionOptions {
+    /**
+     * Lazy getter for the active tag filter (cram URL `?tag=`); null or
+     * an empty value means the session covers the whole deck. The URL
+     * is an edge, so the value stays a plain string — an unknown or
+     * oversized tag simply matches no card.
+     */
+    tag?: () => string | null;
+}
+
 /**
  * Session composables share one shape (the pattern): getter-ized
  * deriveds + action functions, with `handleKeydown` kept in the
  * returned object rather than bound inside — so consumers like
  * `useStudyTime.observe` can rely on it.
  */
-export function useCramSession(resolveDeck: () => LoadedDeck | null) {
+export function useCramSession(
+    resolveDeck: () => LoadedDeck | null,
+    options: CramSessionOptions = {}
+) {
     const deck = $derived(resolveDeck());
+
+    // Active tag filter: restricts the queue to the cards carrying the
+    // tag. Read lazily so URL changes re-derive everything below.
+    const tag = $derived(options.tag?.() || null);
 
     // Shared card actions (moon, help/mnemonic search); the queue
     // advance after mooning is cram-specific and stays below.
@@ -85,8 +103,11 @@ export function useCramSession(resolveDeck: () => LoadedDeck | null) {
     // faces of the flashcard.
     const image = $derived(currentCard?.image);
 
-    // Mooned cards (trailing `*`) are skipped by every review queue.
-    const visibleCards = $derived(deck ? deck.cards.filter((card) => !card.hidden) : []);
+    // Mooned cards (trailing `*`) are skipped by every review queue; an
+    // active tag filter restricts the queue to that tag's cards.
+    const visibleCards = $derived(
+        deck ? deck.cards.filter((card) => !card.hidden && (!tag || card.tags.includes(tag))) : []
+    );
 
     const totalCards = $derived(visibleCards.length);
 
@@ -144,7 +165,21 @@ export function useCramSession(resolveDeck: () => LoadedDeck | null) {
     }
 
     function start(): void {
-        if (!deck || visibleCards.length === 0) return;
+        if (!deck) return;
+        if (visibleCards.length === 0) {
+            // An exhausted tag filter (unknown tag, or all of its cards
+            // mooned) completes instantly — SessionComplete shows the
+            // empty variant. Unfiltered decks keep the early return;
+            // the page's empty state takes over.
+            if (tag) {
+                currentCardId = null;
+                history = [];
+                undoStack = [];
+                finished = true;
+                resetCardView();
+            }
+            return;
+        }
 
         const first = pickNext(new SvelteSet());
 
@@ -254,6 +289,10 @@ export function useCramSession(resolveDeck: () => LoadedDeck | null) {
             return finished;
         },
         // Derived
+        /** The active tag filter of the run; null = the whole deck. */
+        get tag() {
+            return tag;
+        },
         get revealed() {
             return revealed;
         },

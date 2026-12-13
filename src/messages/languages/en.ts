@@ -260,6 +260,11 @@ export const en: Messages = {
         resetStudyTime: "Reset study time",
         resetStudyTimeConfirm: "Reset the study time of this deck?",
 
+        /* ── Tag-filtered sessions ── */
+        studyByTag: "Study by tag",
+        tagSessionOf: (tag) => `Cram session: #${tag}`,
+        tagOnlyMooned: "All cards with this tag are asleep.",
+
         /* ── Overview mode page ── */
         overviewBanner: "Overview mode – cards are not graded",
         cardsViewed: (seen, total) => `${seen} / ${total} cards seen`,

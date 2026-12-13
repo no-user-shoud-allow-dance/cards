@@ -261,6 +261,11 @@ export const de: Messages = {
         resetStudyTime: "Lernzeit zurücksetzen",
         resetStudyTimeConfirm: "Lernzeit für diesen Stapel zurücksetzen?",
 
+        /* ── Tag-filtered sessions ── */
+        studyByTag: "Nach Tag lernen",
+        tagSessionOf: (tag) => `Lernrunde: #${tag}`,
+        tagOnlyMooned: "Alle Karten mit diesem Tag schlafen.",
+
         /* ── Overview mode page ── */
         overviewBanner: "Übersichtsmodus – Karten werden nicht bewertet",
         cardsViewed: (seen, total) => `${seen} / ${total} Karten angesehen`,

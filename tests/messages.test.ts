@@ -62,6 +62,7 @@ describe("messages locale parity", () => {
             ).toBeGreaterThan(0);
             expect(locale.UI.mnemonicSearchQuery("domus").length).toBeGreaterThan(0);
             expect(locale.UI.draftName(2).length).toBeGreaterThan(0);
+            expect(locale.UI.tagSessionOf("verb").length).toBeGreaterThan(0);
             expect(locale.SYNC.applied(1, 2).length).toBeGreaterThan(0);
             expect(locale.SYNC.doneMany(3).length).toBeGreaterThan(0);
             expect(locale.SHARE.serverError(500).length).toBeGreaterThan(0);

@@ -2,9 +2,10 @@
     import { resolve } from "$app/paths";
     import { fade } from "svelte/transition";
     import { BOX_COUNT } from "#lib/core/learning/leitner";
+    import { ErrorCode } from "#lib/core/errors";
     import type { CardId } from "#lib/core/deck/ids";
     import { decks } from "#components/model/decks.svelte";
-    import { UI } from "#messages/locale.svelte";
+    import { errorMessage, UI } from "#messages/locale.svelte";
     import BoxStrip from "#components/learning/BoxStrip.svelte";
     import ClockIcon from "#components/icons/ClockIcon.svelte";
     import Button from "#components/shared/ui/Button.svelte";
@@ -13,9 +14,15 @@
     let {
         slug,
         cardIds,
+        tag = null,
+        empty = false,
     }: {
         slug: string;
         cardIds: CardId[];
+        /** The run's active tag filter (`?tag=`); null = the whole deck. */
+        tag?: string | null;
+        /** The filter matched no card (unknown tag, or all its cards mooned). */
+        empty?: boolean;
     } = $props();
 
     const studyTimeMs = $derived(decks.load(slug)?.studyTimeMs ?? 0);
@@ -35,7 +42,12 @@
 
 <div class="done" in:fade={{ duration: 250 }}>
     <h2>{UI.doneTitle}</h2>
-    <p>{UI.doneAllLearned}</p>
+    {#if tag}
+        <p class="done-session">{UI.tagSessionOf(tag)}</p>
+    {/if}
+    <!-- The exhausted-filter variant reuses the SESSION_EMPTY sentence
+         for its status line (the error is never thrown here). -->
+    <p>{empty ? errorMessage(ErrorCode.SESSION_EMPTY) : UI.doneAllLearned}</p>
 
     <div class="done-strip">
         <BoxStrip counts={boxCounts} variant="labeled" animate />
@@ -77,6 +89,16 @@
             font-size: 1.6rem;
             font-weight: 600;
             letter-spacing: -0.01em;
+        }
+
+        /* Context line of a tag-filtered run: "Lernrunde: #verbs". */
+        & .done-session {
+            max-width: 32rem;
+            margin: 0 auto 0.6rem;
+
+            color: var(--text);
+            font-size: var(--fs-4);
+            font-weight: 600;
         }
 
         & p {

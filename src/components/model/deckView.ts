@@ -1,6 +1,8 @@
 import { isOverviewComplete, type CardState, type DeckState } from "#lib/core/learning/state";
+import { tagStats, type TagStats } from "#lib/core/learning/stats";
+import { makeTag } from "#lib/core/deck/parse";
 import { serializeInlineSide } from "#lib/core/deck/inline";
-import type { Card, CardImage, DeckDocument, DeckType } from "#lib/core/deck/document";
+import type { Card, CardImage, DeckDocument, DeckType, Tag } from "#lib/core/deck/document";
 import type { CardId } from "#lib/core/deck/ids";
 import type { DeckEntry } from "#lib/repositories/decksRepository";
 import { DECK_TYPES } from "#components/model/deckTypes";
@@ -70,6 +72,27 @@ export interface DeckMetaInfo {
     source?: string;
 }
 
+/** One tag of a deck with its aggregates — the core `tagStats` view. */
+export interface DeckTag {
+    tag: Tag;
+    stats: TagStats;
+}
+
+/**
+ * The deck's tag overview: one entry per tag, built from core `tagStats`
+ * over the deck's cards and loaded states, sorted by tag name for a
+ * stable chip row.
+ */
+export function tagsOf(doc: DeckDocument, states: DeckState["cards"]): DeckTag[] {
+    const stats = tagStats(doc, states);
+    return Object.keys(stats)
+        .sort()
+        .map((raw) => {
+            const tag = makeTag(raw);
+            return { tag, stats: stats[tag]! };
+        });
+}
+
 /**
  * Display label for a deck's folder list: the first simple folder, else
  * the first folder at all (a `#special` tag), else "".
@@ -100,6 +123,8 @@ export interface LoadedDeck {
     meta: DeckMetaInfo;
     cards: FlashCard[];
     errors: string[];
+    /** Per-tag aggregates over the deck's cards, sorted by tag name. */
+    tags: DeckTag[];
 
     // ── Compiled learning state (kk-state join) ──────────────────────
 
@@ -196,6 +221,7 @@ export function entryToLoadedDeck(entry: DeckEntry, view: DeckViewInput): Loaded
         title: entry.doc.title,
         meta: docMeta(entry.doc),
         cards,
+        tags: tagsOf(entry.doc, view.state?.cards ?? {}),
         errors: view.errors,
         streak: view.state?.streak ?? 0,
         studyTimeMs: view.state?.studyTime ?? 0,
