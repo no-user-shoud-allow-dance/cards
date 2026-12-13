@@ -599,6 +599,11 @@ export const en: Messages = {
         signalingFailed: "Connection to the signaling server failed – please check the network.",
         idTaken: "This peer ID is already taken – please try again.",
         connectionFailed: "Connection failed.",
+        signalingRetry: (attempt, max) =>
+            `Signaling server unreachable (attempt ${attempt} of ${max}) – retrying…`,
+        signalingLost: "Signaling connection lost – reconnecting…",
+        signalingReconnected: "Signaling connection re-established.",
+        connectionClosed: "Connection ended.",
         applied: (added, merged) => `applied: ${added} new decks, ${merged} merged`,
         doneOne: "Sync done – 1 new deck.",
         doneMany: (count) => `Sync done – ${count} new decks.`,

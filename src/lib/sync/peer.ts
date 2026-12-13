@@ -17,6 +17,12 @@ import { syncStore } from "#lib/sync/store.svelte";
  * crypto.getRandomValues (12 base-36 chars after the "nsc-" prefix) —
  * whoever holds the ID is the trust anchor. The pairing payload (the
  * bare peer ID, base64url-encoded) travels via the `s` route.
+ *
+ * Signaling (the WebSocket to the free PeerJS cloud) is the fragile leg
+ * of a session: the cloud is shared and intermittently slow, so every
+ * connection goes through openSignaling() — bounded attempts with a
+ * connect timeout — and a dropped signaling socket is reconnected with
+ * the same peer ID while the session is live (#28).
  */
 export type PeerId = string & { readonly __brand: "PeerId" };
 
@@ -56,6 +62,7 @@ function peerErrorMessage(type: string | undefined): string {
         case "peer-unavailable":
             return SYNC.peerUnreachable;
         case "network":
+        case "timeout":
         case "server-error":
         case "socket-error":
         case "socket-closed":
@@ -69,8 +76,38 @@ function peerErrorMessage(type: string | undefined): string {
 
 function handlePeerError(err: { type?: string }): void {
     log("peer error:", err.type ?? "unknown");
+    surfaceSignalingFailure(err.type ?? "unknown");
+}
+
+const SIGNALING_TIMEOUT_MS = 10_000;
+const SIGNALING_MAX_ATTEMPTS = 3;
+const SIGNALING_RETRY_DELAY_MS = 2_000;
+/** Minimum time between two automatic reconnects (flood bound). */
+const SIGNALING_RECONNECT_GRACE_MS = 30_000;
+
+/** Signaling failures a retry cannot fix — surfaced without retrying. */
+const FATAL_PEER_ERRORS: ReadonlySet<string> = new Set([
+    "unavailable-id",
+    "browser-incompatible",
+    "invalid-key",
+]);
+
+/** Monotonic session counter: superseded retry loops stop quietly. */
+let syncSession = 0;
+
+interface SignalingPlan {
+    /** Host room ID; null = server-assigned ID (join side). */
+    peerId: PeerId | null;
+    /** Role handlers registered on every attempt's peer (host: incoming connections). */
+    wire?: (peer: Peer) => void;
+    /** Runs once when signaling is first up (join: dial the host). */
+    onOpen?: (peer: Peer) => void;
+}
+
+/** Sets the user-facing failure state for a PeerJS error type. */
+function surfaceSignalingFailure(type: string): void {
     syncStore.status = "error";
-    syncStore.error = peerErrorMessage(err.type);
+    syncStore.error = peerErrorMessage(type);
 }
 
 async function localFullSync(): Promise<string> {
@@ -108,7 +145,7 @@ async function applyRemotePayload(data: string): Promise<void> {
     toastStore.success(result.added === 1 ? SYNC.doneOne : SYNC.doneMany(result.added));
 }
 
-function wireConnection(conn: DataConnection, _isHost: boolean): void {
+function wireConnection(conn: DataConnection): void {
     conn.on("data", (data) => {
         void applyRemotePayload(data as string).catch((e: unknown) => {
             log("apply failed:", isNscError(e) ? errorMessage(e.code) : String(e));
@@ -122,26 +159,140 @@ function wireConnection(conn: DataConnection, _isHost: boolean): void {
         void localFullSync().then((payload) => conn.send(payload));
     });
     conn.on("close", () => {
-        log("connection closed");
+        log(SYNC.connectionClosed);
+        // The join side dials exactly once per session: a closed channel
+        // ends it. The host keeps its room open for further joiners.
+        if (!syncStore.peerId && syncStore.status !== "error") syncStore.status = "idle";
     });
     conn.on("error", (err) => handlePeerError({ type: (err as { type?: string }).type }));
+}
+
+/**
+ * Tears an attempt peer down. Detaches from the store first: a peer
+ * still in the store is "live", and teardown must not look like a lost
+ * signaling connection to the disconnected handler.
+ */
+function disposePeer(peer: Peer): void {
+    if (syncStore.peer === peer) syncStore.peer = null;
+    peer.destroy(); // no-op when already destroyed
+}
+
+function sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Wires one peer's signaling lifecycle: resolves on the first `open`,
+ * rejects with the PeerJS error type before that. After open, a dropped
+ * signaling socket is reconnected with the same ID while the session is
+ * live; other post-open errors surface as before.
+ */
+function wireSignaling(peer: Peer, plan: SignalingPlan): Promise<void> {
+    return new Promise((resolve, reject) => {
+        let settled = false;
+        let lastReconnectAt = 0;
+        peer.on("open", () => {
+            if (!settled) {
+                settled = true;
+                resolve();
+                plan.onOpen?.(peer);
+            } else {
+                log(SYNC.signalingReconnected);
+            }
+        });
+        peer.on("error", (err: { type?: string }) => {
+            if (!settled) {
+                settled = true;
+                reject(err.type ?? "unknown");
+            } else if (syncStore.peer === peer && err.type !== "network") {
+                // `network` accompanies every signaling drop — the
+                // disconnected handler owns the recovery.
+                handlePeerError(err);
+            }
+        });
+        peer.on("disconnected", () => {
+            if (syncStore.peer !== peer || peer.destroyed) return; // intentional teardown
+            if (Date.now() - lastReconnectAt < SIGNALING_RECONNECT_GRACE_MS) {
+                surfaceSignalingFailure("network");
+                return;
+            }
+            lastReconnectAt = Date.now();
+            log(SYNC.signalingLost);
+            peer.reconnect();
+        });
+    });
+}
+
+/** Races the handshake against the connect timeout ("timeout" resolves last). */
+function raceSignaling(peer: Peer, open: Promise<void>): Promise<Peer | string> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<string>((resolve) => {
+        timer = setTimeout(() => resolve("timeout"), SIGNALING_TIMEOUT_MS);
+    });
+    return Promise.race([open.then(() => peer), timeout]).finally(() => clearTimeout(timer));
+}
+
+/** One signaling attempt: fresh peer, wired, raced against the timeout. */
+async function attemptSignaling(plan: SignalingPlan): Promise<Peer | string> {
+    const peer = plan.peerId ? new Peer(plan.peerId) : new Peer();
+    syncStore.peer = peer;
+    plan.wire?.(peer);
+    try {
+        const outcome = await raceSignaling(peer, wireSignaling(peer, plan));
+        if (outcome !== peer) disposePeer(peer);
+        return outcome;
+    } catch (failure) {
+        disposePeer(peer);
+        return typeof failure === "string" ? failure : "unknown";
+    }
+}
+
+/**
+ * Opens the signaling socket with a connect timeout and bounded retries.
+ * Returns the connected peer, or null after surfacing the failure;
+ * superseded or torn-down sessions stop quietly.
+ */
+async function openSignaling(plan: SignalingPlan, session: number): Promise<Peer | null> {
+    const expectedStatus = plan.peerId ? "hosting" : "connecting";
+    for (let attempt = 1; attempt <= SIGNALING_MAX_ATTEMPTS; attempt++) {
+        if (session !== syncSession || syncStore.status !== expectedStatus) return null;
+        if (syncStore.peerId !== plan.peerId) return null;
+        const outcome = await attemptSignaling(plan);
+        if (outcome instanceof Peer) return outcome;
+        if (FATAL_PEER_ERRORS.has(outcome)) {
+            surfaceSignalingFailure(outcome);
+            return null;
+        }
+        if (attempt === SIGNALING_MAX_ATTEMPTS) break;
+        log(SYNC.signalingRetry(attempt, SIGNALING_MAX_ATTEMPTS));
+        await sleep(SIGNALING_RETRY_DELAY_MS);
+        if (session !== syncSession || syncStore.status !== expectedStatus) return null;
+    }
+    surfaceSignalingFailure("network");
+    return null;
 }
 
 /** Opens the host side: the peer ID is the room; QR/paste carries it via the `s` route. */
 export function hostSync(): void {
     syncStore.destroyPeer();
     const peerId = generatePeerId();
-    const peer = new Peer(peerId);
-    syncStore.peer = peer;
+    const session = ++syncSession;
     syncStore.peerId = peerId;
     syncStore.status = "hosting";
     syncStore.error = null;
     log("hosting as", peerId);
-    peer.on("connection", (conn) => {
-        log("incoming connection");
-        wireConnection(conn, true);
-    });
-    peer.on("error", handlePeerError);
+    void openSignaling(
+        {
+            peerId,
+            wire: (peer) => {
+                peer.on("connection", (conn) => {
+                    log("incoming connection");
+                    wireConnection(conn);
+                });
+            },
+        },
+        session
+    );
 }
 
 /** Joins the host identified by the peer ID. */
@@ -155,14 +306,18 @@ export function joinSync(hostPeerId: string): void {
         syncStore.error = SYNC.invalidPeerId;
         return;
     }
-    const peer = new Peer();
-    syncStore.peer = peer;
+    const session = ++syncSession;
     syncStore.status = "connecting";
     syncStore.error = null;
     log("joining", target);
-    peer.on("open", () => {
-        const conn = peer.connect(target, { reliable: true });
-        wireConnection(conn, false);
-    });
-    peer.on("error", handlePeerError);
+    void openSignaling(
+        {
+            peerId: null,
+            onOpen: (peer) => {
+                const conn = peer.connect(target, { reliable: true });
+                wireConnection(conn);
+            },
+        },
+        session
+    );
 }
