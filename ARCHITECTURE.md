@@ -13,16 +13,16 @@ Two places in the code point at this file:
 
 ## Stack
 
-| Area         | Choice                                                                                          |
-| ------------ | ----------------------------------------------------------------------------------------------- |
-| Framework    | SvelteKit 3 + Svelte 5 (runes only)                                                             |
-| Language     | TypeScript, `strict`                                                                            |
-| Build        | Vite 8; Bun is the only package/runtime tool (`bun`, `bunx` — never `npm`/`npx`)                |
-| Deploy       | Vercel (`@sveltejs/adapter-vercel`)                                                             |
-| Server data  | Upstash Redis over plain `fetch` (share links only)                                             |
-| Docs         | mdsvex (`.svx` chapters; extensions .svelte.md, .md, .svx; German-only content)                 |
-| CSS          | PostCSS (nesting, simple-vars, each, color functions); design tokens in `src/app.pcss`          |
-| Runtime deps | `peerjs` (device sync), `qr-code-styling` (QR codes), `detectincognitojs` (private-mode detect) |
+| Area         | Choice                                                                                                                       |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Framework    | SvelteKit 3 + Svelte 5 (runes only)                                                                                          |
+| Language     | TypeScript, `strict`                                                                                                         |
+| Build        | Vite 8; Bun is the only package/runtime tool (`bun`, `bunx` — never `npm`/`npx`)                                             |
+| Deploy       | Vercel (`@sveltejs/adapter-vercel`)                                                                                          |
+| Server data  | Upstash Redis over plain `fetch` (share links only)                                                                          |
+| Docs         | mdsvex (`.svx` chapters; extensions .svelte.md, .md, .svx; German-only content)                                              |
+| CSS          | PostCSS (nesting, simple-vars, each, color functions); design tokens in `src/app.pcss`                                       |
+| Runtime deps | `peerjs` (device sync), `qr-code-styling` (QR codes), `jsqr` (QR scanning decode), `detectincognitojs` (private-mode detect) |
 
 There is **no** svelte.config.js: the SvelteKit options — adapter, mdsvex preprocessing, extensions, forced runes mode (except libraries in `node_modules`) — live in `vite.config.ts`.
 
