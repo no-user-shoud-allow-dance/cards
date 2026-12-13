@@ -426,20 +426,6 @@ export interface Messages {
         /** Title of the remediation session (/stats/problem). */
         problemSessionTitle: string;
 
-        /* ── AI prompt page (/prompt) ── */
-        /** Page heading (without the "– NSC" title suffix). */
-        promptHeading: string;
-        /** Page subtitle + meta description. */
-        promptSubtitle: string;
-        /** Note above the textarea: adapt, copy, import the AI's answer. */
-        promptHint: string;
-        /** aria-label of the prompt textarea. */
-        promptAriaLabel: string;
-        /** Copy button label (before the "Kopiert ✓" swap). */
-        promptCopy: string;
-        /** The prompt template itself; the user can edit it before copying. */
-        promptText: string;
-
         /* ── Deck editor (DeckEditor / EditCardRow) ── */
         exportMarkdown: string;
         addFromMarkdown: string;

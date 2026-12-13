@@ -1,7 +1,6 @@
 <script lang="ts">
     import { resolve } from "$app/paths";
     import { Page, PageHeader, chapterMeta, chapters, routeIdOf } from "#components";
-    import { UI } from "#messages/locale.svelte";
     import { canonicalUrl } from "#messages/seo";
 </script>
 
@@ -31,7 +30,6 @@
                 <li><a href={resolve("/(io)/import")}>Importieren</a></li>
                 <li><a href={resolve("/account")}>Konto</a></li>
                 <li><a href={resolve("/stats")}>Statistik</a></li>
-                <li><a href={resolve("/prompt")}>{UI.promptHeading}</a></li>
                 <li><a href={resolve("/offline")}>Offline-Seite</a></li>
             </ul>
         </section>
