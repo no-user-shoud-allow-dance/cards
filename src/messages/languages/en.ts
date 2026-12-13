@@ -19,7 +19,8 @@ export const en: Messages = {
         [ErrorCode.PARSE_MISSING_TITLE]: "No H1 heading found.",
         [ErrorCode.PARSE_MISSING_SEPARATOR]: "No “ - ” found – expected “front - back”.",
         [ErrorCode.PARSE_EMPTY_SIDE]: "Empty front or back side.",
-        [ErrorCode.PARSE_INVALID_IMAGE_URL]: "Invalid image URL – only https:// is allowed.",
+        [ErrorCode.PARSE_INVALID_IMAGE_URL]:
+            "Invalid image URL – only https:// and kkimg: are allowed, kkimg: with alt text.",
         [ErrorCode.PARSE_TOO_MANY_IMAGES]: "More than one image per card – only one allowed.",
         [ErrorCode.PARSE_UNTERMINATED_FRONTMATTER]:
             "The metadata block (“--- … ---”) is not terminated.",
@@ -190,6 +191,16 @@ export const en: Messages = {
         editorPreviewAria: "Preview",
         formatAction: "Format",
         formatTitle: "Format markdown (blank lines around the title, trailing spaces)",
+
+        /* ── Local images (kkimg:) ── */
+        localImages: "Local images",
+        imageInsert: "Image",
+        imageTooLarge: "The image is too large (2 MB max).",
+        imageUnsupported: "Unsupported image format.",
+        imageNotTransferred: "Contains local images, which are not transferred.",
+        imageFallbackAvailable: "On other devices the alt text is shown.",
+        imageStorageUnavailable: "Local images are unavailable in this browser.",
+
         updateAvailable: "New version available",
         updateAction: "Update",
 

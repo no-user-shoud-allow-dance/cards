@@ -14,7 +14,7 @@
         folderLabel,
     } from "#components";
     import type { Deck, LoadedDeck } from "#components";
-    import { SERVER_LINK_MIN_LENGTH, canNativeShare, core, nativeShare } from "#lib";
+    import { SERVER_LINK_MIN_LENGTH, canNativeShare, core, kkimgRefs, nativeShare } from "#lib";
     import { UI } from "#messages/locale.svelte";
     import { canonicalUrl } from "#messages/seo";
 
@@ -96,6 +96,11 @@
     ]);
 
     const activeMode = $derived(modes.find((m) => m.id === mode) ?? modes[2]);
+
+    // v1: local images (kkimg: refs) do not travel on any share wire —
+    // the receiving device shows the alt-text fallback. One hint covers
+    // every channel of this page (QR path link and server link).
+    const hasLocalImages = $derived(kkimgRefs(rawMarkdown).length > 0);
 
     /**
      * Maps the deck's compiled learning progress onto sparse tuples (only
@@ -254,6 +259,10 @@
         </p>
 
         <p class="mode-hint">{activeMode.hint}</p>
+
+        {#if hasLocalImages}
+            <p class="local-images-note">{UI.imageNotTransferred}</p>
+        {/if}
 
         {#if shareUrl || tooLarge}
             {@const qrTooBig = shareLength > core.SHARE_QR_WARN_LENGTH}
@@ -491,6 +500,16 @@
 
         color: var(--text-muted);
         font-size: var(--fs-3);
+        line-height: 1.6;
+    }
+
+    /* Transfer hint for decks with local images (muted, above the channels). */
+    .local-images-note {
+        margin: -0.6rem 0 1.25rem;
+
+        color: var(--text-muted);
+        font-size: var(--fs-3);
+        font-style: italic;
         line-height: 1.6;
     }
 

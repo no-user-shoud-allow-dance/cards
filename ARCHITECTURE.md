@@ -83,7 +83,7 @@ The `#lib` barrel deliberately does **not** re-export everything: `deckStore`/`l
 
 Three representations, strictly separated:
 
-- **L0 — raw deck markdown.** Frontmatter (`title`, `type`, `tags`, …), an H1 title, one `front - back` line per card, `https://`-only images, `[hint]` ranges, style delimiters. L0 lives only in storage records, wire payloads, and the editor textarea (`getRaw`/`putRaw` is the single sanctioned crossing). Round-trip invariant: `serialize(parse(x)) === x`, and the serializer always writes the canonical form.
+- **L0 — raw deck markdown.** Frontmatter (`title`, `type`, `tags`, …), an H1 title, one `front - back` line per card, images (`https://` URLs or local `kkimg:<hash>` refs), `[hint]` ranges, style delimiters. L0 lives only in storage records, wire payloads, and the editor textarea (`getRaw`/`putRaw` is the single sanctioned crossing). Round-trip invariant: `serialize(parse(x)) === x`, and the serializer always writes the canonical form.
 - **L1 — `DeckDocument`** (`src/lib/core/deck/document.ts`): the canonical JSON the whole app works on. Cards carry a stable `CardId` (content hash of front+back — inserting or deleting other cards never shifts it); sides are `StyledText` spans with `Hint` ranges.
 - **L2 — view models** (`src/components/model/deckView.ts`): `Deck`, `LoadedDeck`, `FlashCard` — plain string-based views. Routes and components never touch `DeckDocument` directly.
 

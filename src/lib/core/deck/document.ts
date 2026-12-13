@@ -36,10 +36,13 @@ export interface Span {
     end: number;
 }
 
-/** A remote image referenced from card markdown via `![alt](url)`. */
+/** An image referenced from card markdown via `![alt](url)`. */
 export interface CardImage {
     alt: string;
-    /** Absolute https URL, validated at parse time. */
+    /**
+     * Absolute https URL or a local `kkimg:<sha256hex>` reference
+     * (bytes in the browser's images store), validated at parse time.
+     */
     url: string;
 }
 
@@ -77,8 +80,9 @@ export interface Card {
     /** Anti-star (moon): skipped by every review/cram queue. */
     hidden: boolean;
     /**
-     * The card's image — the trailing `![alt](https://url)` field of the
-     * line. At most one per card; rendered on both sides.
+     * The card's image — the trailing `![alt](url)` field of the line
+     * (https URL or kkimg: reference). At most one per card; rendered
+     * on both sides.
      */
     image?: CardImage;
 }

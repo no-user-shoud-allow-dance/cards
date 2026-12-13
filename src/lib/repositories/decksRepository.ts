@@ -6,6 +6,7 @@ import { serialize, serializeCard } from "#lib/core/deck/serialize";
 import { makeEpochMs, nowEpochMs, type EpochMs } from "#lib/core/primitives";
 import { largeEngine } from "#lib/storage/detect";
 import { stashForRecovery, writeJson, type KeyValueEngine } from "#lib/storage/engine";
+import { kkimgRefs } from "#lib/storage/kkimg";
 import { deckRecordKey, STORAGE } from "#lib/storage/keys";
 import {
     isStorageRecord,
@@ -44,6 +45,12 @@ export interface DeckRepository {
      */
     getRaw(slug: Slug): Promise<RawMarkdown | null>;
     putRaw(slug: Slug, raw: RawMarkdown): Promise<void>;
+    /**
+     * Every `kkimg:<hash>` referenced by any deck's raw payload — the
+     * orphan-GC input. A storage-internal L0 scan (regex, no parse);
+     * returns hashes only, never markdown.
+     */
+    rawRefs(): Promise<string[]>;
 }
 
 /**
@@ -127,6 +134,24 @@ async function putRawAt(engine: KeyValueEngine, slug: Slug, raw: RawMarkdown): P
     });
 }
 
+/** Collects the kkimg hashes of every deck record's raw payload (no parse). */
+async function rawRefsAt(engine: KeyValueEngine): Promise<string[]> {
+    const refs = new Set<string>();
+    for (const key of await engine.keys()) {
+        if (!key.startsWith(STORAGE.recordPrefix.deck)) continue;
+        const slugText = key.slice(STORAGE.recordPrefix.deck.length);
+        if (!isSlug(slugText)) continue;
+        const record = await readRecordAt(engine, slugFromString(slugText));
+        if (!record) continue;
+        try {
+            for (const hash of kkimgRefs(await recordToRaw(record))) refs.add(hash);
+        } catch {
+            /* a record that cannot be decoded is quarantined by the readers */
+        }
+    }
+    return [...refs];
+}
+
 /** Decks are large payloads, so the repository picks a large engine itself. */
 export async function createDeckRepository(): Promise<DeckRepository> {
     const engine = await largeEngine();
@@ -151,6 +176,7 @@ export async function createDeckRepository(): Promise<DeckRepository> {
             }
         },
         putRaw: (slug, raw) => putRawAt(engine, slug, raw),
+        rawRefs: () => rawRefsAt(engine),
     };
 }
 

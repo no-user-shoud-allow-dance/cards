@@ -17,7 +17,8 @@ export const de: Messages = {
         [ErrorCode.PARSE_MISSING_SEPARATOR]:
             "Kein „ - “ gefunden – erwartet wird „Vorderseite - Rückseite“.",
         [ErrorCode.PARSE_EMPTY_SIDE]: "Leere Vorder- oder Rückseite.",
-        [ErrorCode.PARSE_INVALID_IMAGE_URL]: "Ungültige Bild-URL – nur https:// ist erlaubt.",
+        [ErrorCode.PARSE_INVALID_IMAGE_URL]:
+            "Ungültige Bild-URL – nur https:// und kkimg: sind erlaubt, bei kkimg: mit Alternativtext.",
         [ErrorCode.PARSE_TOO_MANY_IMAGES]: "Mehr als ein Bild pro Karte – nur eines erlaubt.",
         [ErrorCode.PARSE_UNTERMINATED_FRONTMATTER]:
             "Der Metadaten-Block („--- … ---“) ist nicht abgeschlossen.",
@@ -191,6 +192,16 @@ export const de: Messages = {
         editorPreviewAria: "Vorschau",
         formatAction: "Formatieren",
         formatTitle: "Markdown formatieren (Leerzeilen um den Titel, Leerzeichen am Zeilenende)",
+
+        /* ── Lokale Bilder (kkimg:) ── */
+        localImages: "Lokale Bilder",
+        imageInsert: "Bild",
+        imageTooLarge: "Das Bild ist zu groß (maximal 2 MB).",
+        imageUnsupported: "Dieses Bildformat wird nicht unterstützt.",
+        imageNotTransferred: "Enthält lokale Bilder, die nicht mit übertragen werden.",
+        imageFallbackAvailable: "Auf anderen Geräten wird der Alternativtext angezeigt.",
+        imageStorageUnavailable: "Lokale Bilder sind in diesem Browser nicht verfügbar.",
+
         updateAvailable: "Neue Version verfügbar",
         updateAction: "Aktualisieren",
 

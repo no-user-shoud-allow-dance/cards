@@ -2,6 +2,7 @@
     import { onMount } from "svelte";
     import { errorLinesOf, highlightDeckSource } from "#lib/core/deck/highlight";
     import type { NscError } from "#lib/core/errors";
+    import { storeImageToken } from "#components/model/imageInsert";
 
     /**
      * Raw deck-markdown editor with syntax highlighting and
@@ -29,6 +30,7 @@
         errors = [],
         highlightLine = null,
         onActiveLine,
+        onInsertReady,
     }: {
         value?: string;
         ariaLabel?: string;
@@ -38,6 +40,12 @@
         highlightLine?: number | null;
         /** Reports the active source line: caret line and pointer hover (source → preview). */
         onActiveLine?: (line: number | null) => void;
+        /**
+         * Registers this editor's insert-at-caret function — the
+         * toolbar's „Bild" button lives on the page and shares the
+         * paste/drop insert path through it.
+         */
+        onInsertReady?: (insert: (text: string) => void) => void;
     } = $props();
 
     // Token texts concatenate back to `value` exactly (round-trip
@@ -55,6 +63,7 @@
     onMount(() => {
         const input = inputEl;
         if (!input) return;
+        onInsertReady?.(insertAtCursor);
         const styles = getComputedStyle(input);
         const lineHeight = parseFloat(styles.lineHeight);
         lineHeightPx = Number.isFinite(lineHeight)
@@ -82,6 +91,66 @@
     function reportCaret(event: Event): void {
         if (!onActiveLine) return;
         onActiveLine(caretLine(event.currentTarget as HTMLTextAreaElement));
+    }
+
+    // ── Local images: paste/drop insert („Lokale Bilder"). ───────────
+
+    /**
+     * Inserts text at the caret, replacing the selection; the caret
+     * lands after it. The insert goes through execCommand so it joins
+     * the textarea's native undo stack (an undo reverts the token);
+     * the value-splice fallback covers browsers that refuse the
+     * command.
+     */
+    function insertAtCursor(text: string): void {
+        const input = inputEl;
+        if (!input) return;
+        input.focus();
+        if (document.execCommand("insertText", false, text)) {
+            onActiveLine?.(caretLine(input));
+            return;
+        }
+        const start = input.selectionStart ?? value.length;
+        const end = input.selectionEnd ?? start;
+        value = value.slice(0, start) + text + value.slice(end);
+        const caret = start + text.length;
+        requestAnimationFrame(() => {
+            input.focus();
+            input.setSelectionRange(caret, caret);
+            onActiveLine?.(caretLine(input));
+        });
+    }
+
+    /** The image files of a paste/drop; non-image files are left to the browser. */
+    function imageFilesOf(files: FileList | undefined | null): File[] {
+        return [...(files ?? [])].filter((file) => file.type.startsWith("image/"));
+    }
+
+    /** Stores each image file and inserts its `![alt](kkimg:hash)` token at the caret. */
+    async function insertImageFiles(files: File[]): Promise<void> {
+        for (const file of files) {
+            const token = await storeImageToken(file);
+            if (token !== null) insertAtCursor(token);
+        }
+    }
+
+    async function handlePaste(event: ClipboardEvent): Promise<void> {
+        const files = imageFilesOf(event.clipboardData?.files);
+        if (files.length === 0) return; // non-image paste: untouched
+        event.preventDefault();
+        await insertImageFiles(files);
+    }
+
+    /** File drops need the dragover default prevented to be droppable at all. */
+    function allowFileDrop(event: DragEvent): void {
+        if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+    }
+
+    async function handleDrop(event: DragEvent): Promise<void> {
+        const files = imageFilesOf(event.dataTransfer?.files);
+        if (files.length === 0) return;
+        event.preventDefault();
+        await insertImageFiles(files);
     }
 
     /** Pointer hover: exact math — `wrap="off"` gives every line one row. */
@@ -150,6 +219,9 @@
         onselect={reportCaret}
         onkeyup={reportCaret}
         onclick={reportCaret}
+        onpaste={handlePaste}
+        ondragover={allowFileDrop}
+        ondrop={handleDrop}
         onpointermove={onActiveLine ? reportPointerLine : undefined}
         onpointerleave={onActiveLine ? () => onActiveLine?.(null) : undefined}
         spellcheck="false"

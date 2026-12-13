@@ -159,6 +159,23 @@ export interface Messages {
         editorPreviewAria: string;
         formatAction: string;
         formatTitle: string;
+
+        /* ── Local images („Lokale Bilder", kkimg: refs) ── */
+        /** Feature label. */
+        localImages: string;
+        /** The editor's image-upload button. */
+        imageInsert: string;
+        /** Toast: the pasted/picked file exceeds the 2 MB cap. */
+        imageTooLarge: string;
+        /** Toast: the file's format is outside the allowlist. */
+        imageUnsupported: string;
+        /** Share/export hint: local images do not travel on the wire. */
+        imageNotTransferred: string;
+        /** Editor note: other devices show the alt-text fallback. */
+        imageFallbackAvailable: string;
+        /** Notice: no IndexedDB, the feature is unavailable. */
+        imageStorageUnavailable: string;
+
         /** Service-worker update toast (P1). */
         updateAvailable: string;
         updateAction: string;

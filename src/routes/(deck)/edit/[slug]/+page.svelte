@@ -7,14 +7,17 @@
         Chip,
         DeckPreview,
         DeckSourceEditor,
+        ImageIcon,
+        IMAGE_ACCEPT,
         Spinner,
         TextInput,
         decks,
         folderLabel,
+        storeImageToken,
     } from "#components";
     import type { LoadedDeck } from "#components";
     import type { FlashCard } from "#components/model/deckView";
-    import { core, messages, readDraftDeck } from "#lib";
+    import { core, imagesStore, kkimgRefs, messages, readDraftDeck } from "#lib";
     import { UI } from "#messages/locale.svelte";
     import { canonicalUrl } from "#messages/seo";
 
@@ -74,6 +77,25 @@
     // card index there); `activeLine` is the editor's caret/hover line.
     let hoveredCard = $state<number | null>(null);
     let activeLine = $state<number | null>(null);
+
+    // ── Local images („Lokale Bilder"): the toolbar's „Bild" button
+    // shares the editor's paste/drop insert path through the
+    // registered insert function; uploads need IndexedDB.
+    let fileInput = $state<HTMLInputElement | null>(null);
+    let insertAtCursor: ((text: string) => void) | null = null;
+    const imagesAvailable = $derived(imagesStore.available);
+    const hasLocalImages = $derived(kkimgRefs(raw).length > 0);
+
+    /** The „Bild" button: picked files go through the shared insert path. */
+    async function pickImages(event: Event): Promise<void> {
+        const input = event.currentTarget as HTMLInputElement;
+        const files = [...(input.files ?? [])];
+        input.value = ""; // allow picking the same file again
+        for (const file of files) {
+            const token = await storeImageToken(file);
+            if (token !== null) insertAtCursor?.(token);
+        }
+    }
 
     const cardLines = $derived(parsed.cardLines);
 
@@ -160,14 +182,36 @@
         <section class="pane editor-pane" aria-label={UI.editorSourceAria}>
             <div class="pane-head">
                 <h2 class="pane-label">{UI.editorSourceLabel}</h2>
-                <Button
-                    variant="secondary"
-                    class="format-btn"
-                    onclick={format}
-                    title={UI.formatTitle}
-                >
-                    {UI.formatAction}
-                </Button>
+                <div class="pane-actions">
+                    <Button
+                        variant="secondary"
+                        class="format-btn"
+                        onclick={format}
+                        title={UI.formatTitle}
+                    >
+                        {UI.formatAction}
+                    </Button>
+                    <!-- „Bild": the file picker for local images — the shared
+                         paste/drop insert path, disabled without IndexedDB. -->
+                    <Button
+                        variant="secondary"
+                        class="image-btn"
+                        onclick={() => fileInput?.click()}
+                        disabled={!imagesAvailable}
+                        title={imagesAvailable ? UI.imageInsert : UI.imageStorageUnavailable}
+                    >
+                        {#snippet leading()}<ImageIcon size={15} />{/snippet}
+                        {UI.imageInsert}
+                    </Button>
+                    <input
+                        bind:this={fileInput}
+                        class="image-input"
+                        type="file"
+                        accept={IMAGE_ACCEPT}
+                        multiple
+                        onchange={pickImages}
+                    />
+                </div>
             </div>
             {#if !initialized}
                 <div class="pane-loading">
@@ -180,7 +224,13 @@
                 ariaLabel={UI.editorSourceAria}
                 highlightLine={hoveredLine}
                 {onActiveLine}
+                onInsertReady={(insert) => (insertAtCursor = insert)}
             />
+            {#if hasLocalImages}
+                <p class="local-images-note">
+                    {UI.localImages}: {UI.imageFallbackAvailable}
+                </p>
+            {/if}
             {#if errors.length > 0}
                 <!-- H14: parse errors as a bottom strip of the editor pane,
                      with a count badge, auto-scrolled into view. -->
@@ -387,12 +437,34 @@
         min-height: 8rem;
     }
 
-    /* Compact format button next to the pane label. */
-    .pane-head :global(.btn.format-btn) {
+    /* Compact toolbar buttons next to the pane label (Formatieren, Bild). */
+    .pane-head :global(.btn.format-btn),
+    .pane-head :global(.btn.image-btn) {
         min-height: 1.9rem;
         padding: 0.3rem 0.8rem;
 
         font-size: var(--fs-3);
+    }
+
+    /* The pane-head's button row (Formatieren + Bild). */
+    .pane-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* The file picker is triggered by the „Bild" button only. */
+    .image-input {
+        display: none;
+    }
+
+    /* Muted one-liner when the source references local images. */
+    .local-images-note {
+        margin: 0.4rem 0 0;
+
+        color: var(--text-muted);
+        font-size: var(--fs-3);
+        line-height: 1.5;
     }
 
     /* H14: error strip at the bottom of the editor pane. */

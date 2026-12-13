@@ -21,6 +21,7 @@ export { provideSettingsReady, useSettingsReady } from "#components/model/settin
 export type { SettingsReady } from "#components/model/settingsReady.svelte";
 export * from "#components/model/studyActions";
 export { startDraft } from "#components/model/draftFlow";
+export { IMAGE_ACCEPT, storeImageToken } from "#components/model/imageInsert";
 export {
     goToAccount,
     goToImport,
@@ -128,6 +129,8 @@ export { default as ClockIcon } from "#components/icons/ClockIcon.svelte";
 export { default as CloseIcon } from "#components/icons/CloseIcon.svelte";
 
 export { default as FolderIcon } from "#components/icons/FolderIcon.svelte";
+
+export { default as ImageIcon } from "#components/icons/ImageIcon.svelte";
 
 export { default as InfoIcon } from "#components/icons/InfoIcon.svelte";
 
