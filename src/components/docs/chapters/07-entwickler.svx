@@ -20,7 +20,7 @@ bun run preview # Build lokal ansehen
 
 NSC ist **local-first**: Es gibt kein Backend. Alle Daten liegen im Browser – Stapel in der IndexedDB, Fortschritt/Einstellungen/Lernzeit im Local Storage.
 
-Stack: SvelteKit + Svelte 5 (Runes), TypeScript, Vite, adapter-vercel; Laufzeit-Bibliotheken: PeerJS (Sync), qr-code-styling (QR-Codes), detectincognitojs (Privatmodus-Erkennung).
+Stack: SvelteKit + Svelte 5 (Runes), TypeScript, Vite, adapter-vercel; Laufzeit-Bibliotheken: PeerJS (Sync), qr-code-styling (QR-Codes), jsQR (QR-Scan), detectincognitojs (Privatmodus-Erkennung).
 
 ```
 src/
