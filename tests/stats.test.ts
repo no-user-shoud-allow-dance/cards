@@ -292,6 +292,7 @@ describe("deckRows", () => {
             deckType: "latin",
             pureMode: true,
             pureModeEnabled: false,
+            reverseEnabled: false,
             title: "Latein A",
             meta: {},
             cards: [],

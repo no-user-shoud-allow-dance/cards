@@ -47,6 +47,14 @@ export interface DeckState {
      * sync or share wire.
      */
     pureMode?: boolean;
+    /**
+     * Device-local learning direction of the deck: absent = normal
+     * (front→back), `true` = reversed (back→front). Persisted in
+     * this very record (kk-state) because it is device-local,
+     * exactly like `pureMode` — it never travels on the sync or
+     * share wire.
+     */
+    reverse?: boolean;
     cards: Record<CardId, CardState>;
 }
 
@@ -135,10 +143,10 @@ function mergeCard(local: CardState | undefined, remote: CardState | undefined):
 /**
  * Per-card merge for sync: the deck-level fields follow the newer
  * `updatedAt` (newer-wins per field), CardStates merge per card by
- * lastReviewed. Folders and the pure-mode override are device-local:
- * wire bodies never carry them, so the merge always keeps the FIRST
- * argument's (local) values verbatim. Clock skew is bounded by the
- * per-card timestamps.
+ * lastReviewed. Folders and the pure-mode/reverse overrides are
+ * device-local: wire bodies never carry them, so the merge always
+ * keeps the FIRST argument's (local) values verbatim. Clock skew is
+ * bounded by the per-card timestamps.
  */
 export function mergeDeckStates(a: DeckState, b: DeckState): DeckState {
     const newer = a.updatedAt >= b.updatedAt ? a : b;
@@ -153,6 +161,7 @@ export function mergeDeckStates(a: DeckState, b: DeckState): DeckState {
         studyTime: Math.max(a.studyTime, b.studyTime),
         folders: a.folders,
         pureMode: a.pureMode,
+        reverse: a.reverse,
         cards,
     };
 }

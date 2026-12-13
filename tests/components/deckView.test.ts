@@ -2,9 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { makeBox } from "#lib/core/learning/leitner";
 import type { CardState } from "#lib/core/learning/state";
 import { makeRawMarkdown, parse } from "#lib/core/deck/parse";
+import { cardIdFromString } from "#lib/core/deck/ids";
 import type { CardId } from "#lib/core/deck/ids";
 import type { DeckDocument } from "#lib/core/deck/document";
-import { tagsOf } from "#components/model/deckView";
+import { swappedSides, tagsOf, type FlashCard } from "#components/model/deckView";
 
 function docOf(markdown: string): DeckDocument {
     return parse(makeRawMarkdown(markdown));
@@ -50,5 +51,53 @@ describe("tagsOf", () => {
 
     test("deck without tags yields an empty overview", () => {
         expect(tagsOf(docOf("# T\namo - lieben\n"), {})).toEqual([]);
+    });
+});
+
+describe("swappedSides", () => {
+    const card: FlashCard = {
+        id: "latein/0",
+        cardId: cardIdFromString("0000000000000001"),
+        front: "amo [ich liebe]",
+        back: "lieben",
+        context: ":: Amo Romam.",
+        tags: ["verb"],
+        hidden: false,
+        image: { alt: "Roma", url: "https://example.com/roma.png" },
+        state: { box: 2, lapses: 1, lastReviewed: 1234, overviewDone: true },
+    };
+
+    test("exchanges front and back; hints travel with their side", () => {
+        const swapped = swappedSides(card);
+        expect(swapped.front).toBe("lieben");
+        expect(swapped.back).toBe("amo [ich liebe]");
+    });
+
+    test("ids, state and the trailing image stay untouched", () => {
+        const swapped = swappedSides(card);
+        expect(swapped.id).toBe(card.id);
+        expect(swapped.cardId).toBe(card.cardId);
+        expect(swapped.state).toBe(card.state);
+        expect(swapped.image).toBe(card.image);
+        expect(swapped.context).toBe(card.context);
+        expect(swapped.tags).toBe(card.tags);
+        expect(swapped.hidden).toBe(false);
+    });
+
+    test("the original card is not mutated", () => {
+        swappedSides(card);
+        expect(card.front).toBe("amo [ich liebe]");
+        expect(card.back).toBe("lieben");
+    });
+
+    test("inline image tokens live in the side strings and travel along", () => {
+        const withToken: FlashCard = {
+            ...card,
+            front: "amo ![Roma](https://example.com/roma.png)",
+            back: "lieben",
+        };
+        const swapped = swappedSides(withToken);
+        expect(swapped.back).toContain("![Roma](https://example.com/roma.png)");
+        expect(swapped.front).toBe("lieben");
     });
 });

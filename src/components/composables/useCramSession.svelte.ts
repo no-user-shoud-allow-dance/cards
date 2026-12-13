@@ -7,6 +7,7 @@ import {
     boxCountsOf,
     computeProgressRatio,
 } from "#components/model/display";
+import { swappedSides } from "#components/model/deckView";
 import { handleStudyKeydown, useCardActions } from "#components/composables/useCardActions";
 import { BOX_COUNT } from "#lib/core/learning/leitner";
 import type { CardId } from "#lib/core/deck/ids";
@@ -95,13 +96,22 @@ export function useCramSession(
 
     const deckType = $derived(deck?.deckType ?? "english");
 
-    const frontText = $derived(currentCard ? displayFront(currentCard, pureMode, deckType) : "");
+    // Reversed direction arrives compiled on the deck: front/back/image
+    // resolve through the swapped view; context, tags, moon, grading
+    // and undo keep using the original card (same ids, same writes).
+    const reversed = $derived(deck?.reverseEnabled ?? false);
 
-    const backText = $derived(currentCard ? displayBack(currentCard, pureMode) : "");
+    const displayCard = $derived(
+        currentCard ? (reversed ? swappedSides(currentCard) : currentCard) : null
+    );
+
+    const frontText = $derived(displayCard ? displayFront(displayCard, pureMode, deckType) : "");
+
+    const backText = $derived(displayCard ? displayBack(displayCard, pureMode) : "");
 
     // The card's image (trailing `![alt](url)` field) renders on both
     // faces of the flashcard.
-    const image = $derived(currentCard?.image);
+    const image = $derived(displayCard?.image);
 
     // Mooned cards (trailing `*`) are skipped by every review queue; an
     // active tag filter restricts the queue to that tag's cards.

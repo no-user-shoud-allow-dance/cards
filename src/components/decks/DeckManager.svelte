@@ -122,6 +122,9 @@
     {/snippet}
 
     {#snippet subtitle()}
+        {#if !isDraft}
+            <p class="deck-direction">{UI.directionLabel(deck.reverseEnabled)}</p>
+        {/if}
         {#if deck.meta.author || deck.meta.description || deck.meta.source}
             <DeckMeta deckType={deck.deckType} cardCount={deck.cards.length} meta={deck.meta} />
         {/if}
@@ -191,6 +194,13 @@
                     onchange={(value) => void decks.setPureMode(deck.slug, value)}
                 />
             {/if}
+            {#if !isDraft}
+                <Toggle
+                    label={UI.reverseLearning}
+                    checked={deck.reverseEnabled}
+                    onchange={(value) => void decks.setReverse(deck.slug, value)}
+                />
+            {/if}
             {#key confirmDelete}
                 <div class="delete-action" in:fade={{ duration: 120 }}>
                     <Button
@@ -255,6 +265,16 @@
         color: var(--text-muted);
         font-weight: 400;
         user-select: none;
+    }
+
+    /* Direction state line under the title (UI.directionLabel); same
+       visual language as DeckMeta's dl below it. */
+    .deck-direction {
+        margin: 0.5rem 0 0;
+
+        color: var(--text-muted);
+        font-size: var(--fs-2);
+        font-weight: 500;
     }
 
     .deck-actions {

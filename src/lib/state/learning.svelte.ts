@@ -134,6 +134,24 @@ class LearningStore {
         await this.#save(slug, next);
     }
 
+    /**
+     * Writes or removes the deck's learning-direction override in its
+     * kk-state record (part of the learning state, like pureMode).
+     * `true` learns the deck reversed (back→front), `false` restores
+     * the normal direction. Keeps `updatedAt` untouched: a direction
+     * change is no progress change and must not win remote state
+     * merges by timestamp.
+     */
+    async setReverse(slug: string, value: boolean): Promise<void> {
+        const state = await this.#stateFor(slug);
+        if (!state) return;
+        if (state.reverse === (value || undefined)) return;
+        const next: DeckState = { ...state };
+        if (value) next.reverse = true;
+        else delete next.reverse;
+        await this.#save(slug, next);
+    }
+
     isOverviewComplete(slug: string, cardCount: number): boolean {
         const state = this.states[slug];
         return state ? isOverviewComplete(state, cardCount) : false;

@@ -119,6 +119,13 @@ export interface LoadedDeck {
      * consult settings themselves.
      */
     pureModeEnabled: boolean;
+    /**
+     * Compiled learning direction: the deck's device-local kk-state
+     * flag — `true` learns the deck reversed (back→front). Sessions
+     * display card sides through this; card lists, print and search
+     * stay unswapped.
+     */
+    reverseEnabled: boolean;
     title: string | null;
     meta: DeckMetaInfo;
     cards: FlashCard[];
@@ -181,6 +188,17 @@ export function cardToFlashCard(card: Card, state: CardState | null = null): Fla
     };
 }
 
+/**
+ * The card with front/back exchanged — the reversed session's display
+ * view. Hints and inline image tokens live inside the side strings,
+ * so they travel with their side; ids, state, context, tags, hidden
+ * and the trailing image stay untouched. Sessions display the swapped
+ * card; every learning write keeps using the original.
+ */
+export function swappedSides(card: FlashCard): FlashCard {
+    return { ...card, front: card.back, back: card.front };
+}
+
 export function docMeta(doc: DeckDocument): DeckMetaInfo {
     return {
         author: doc.meta.author,
@@ -218,6 +236,7 @@ export function entryToLoadedDeck(entry: DeckEntry, view: DeckViewInput): Loaded
         deckType: entry.doc.type,
         pureMode: offersPureMode,
         pureModeEnabled: offersPureMode && (view.state?.pureMode ?? view.pureModeDefault),
+        reverseEnabled: view.state?.reverse ?? false,
         title: entry.doc.title,
         meta: docMeta(entry.doc),
         cards,

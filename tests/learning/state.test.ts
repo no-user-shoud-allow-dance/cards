@@ -181,4 +181,13 @@ describe("mergeDeckStates", () => {
         // no local override → none is invented from the remote side
         expect(mergeDeckStates(plain, { ...plain, pureMode: true }).pureMode).toBeUndefined();
     });
+
+    test("reverse direction is device-local and survives merges both ways", () => {
+        const on: DeckState = { ...newDeckState(hash, t0), reverse: true };
+        const plain: DeckState = { ...newDeckState(hash, makeEpochMs(9999)) };
+        // local direction wins even against a newer remote record
+        expect(mergeDeckStates(on, plain).reverse).toBe(true);
+        // no local direction → none is invented from the remote side
+        expect(mergeDeckStates(plain, { ...plain, reverse: true }).reverse).toBeUndefined();
+    });
 });
