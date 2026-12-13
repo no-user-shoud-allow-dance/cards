@@ -2,6 +2,8 @@
     import { SvelteSet } from "svelte/reactivity";
     import type { HTMLAttributes } from "svelte/elements";
     import type { CardImage } from "#lib/core/deck/document";
+    import { kkimgHashOf } from "#lib/core/deck/inline";
+    import { imagesStore } from "#lib/state/images.svelte";
     import { UI } from "#messages/locale.svelte";
 
     // `class` arrives via rest and is merged into the class expression.
@@ -23,18 +25,43 @@
     function markFailed(url: string): void {
         failed.add(url);
     }
+
+    // Local kkimg: refs resolve to cached object URLs; ensure() loads
+    // each blob once. A missing blob (deck from another device) stays
+    // unresolved and renders the alt-text fallback. The resolve() read
+    // makes the effect re-run when a cached URL was dropped (GC
+    // refresh), so the blob reloads instead of sticking to the fallback.
+    $effect(() => {
+        for (const image of images) {
+            const hash = kkimgHashOf(image.url);
+            if (hash !== null && imagesStore.resolve(hash) === null) {
+                void imagesStore.ensure(hash);
+            }
+        }
+    });
+
+    /**
+     * The render src of one image: the object URL of a kkimg ref, or
+     * the https URL itself; null while a local ref is unresolved.
+     */
+    function srcOf(image: CardImage): string | null {
+        const hash = kkimgHashOf(image.url);
+        return hash === null ? image.url : imagesStore.resolve(hash);
+    }
 </script>
 
 {#if images.length > 0}
     <div {...rest} class={["card-images", rest.class]} class:thumb={variant === "thumb"}>
         {#each images as image, i (i)}
-            {#if failed.has(image.url)}
+            {@const src = srcOf(image)}
+            {#if src === null || failed.has(image.url)}
+                <!-- Unresolved kkimg: ref or failed load — the alt fallback. -->
                 <span class="image-fallback">{image.alt || UI.imageUnavailable}</span>
             {:else}
                 <!-- Real img element — never {@html}; Svelte escapes src/alt. -->
                 <img
                     class="card-image"
-                    src={image.url}
+                    {src}
                     alt={image.alt}
                     loading="lazy"
                     onerror={() => markFailed(image.url)}

@@ -18,6 +18,19 @@ export interface KeyValueEngine {
     keys(): Promise<string[]>;
 }
 
+/**
+ * Blob capability for locally stored card images: blobs keyed by their
+ * content hash (`kkimg:<sha256hex>` references). IndexedDB-only in
+ * practice — the string-only KeyValueEngine stays untouched; whether a
+ * backend exists at all is decided in ./detect.ts.
+ */
+export interface BlobStore {
+    put(hash: string, blob: Blob): Promise<void>;
+    get(hash: string): Promise<Blob | null>;
+    delete(hash: string): Promise<void>;
+    keys(): Promise<string[]>;
+}
+
 /** Reads and JSON-parses one key; null when missing or invalid JSON. */
 export async function readJson(engine: KeyValueEngine, key: string): Promise<unknown | null> {
     const raw = await engine.get(key);

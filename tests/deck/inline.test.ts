@@ -5,6 +5,7 @@ import {
     escapeCardSide,
     imageTokensToAltText,
     isValidImageUrl,
+    kkimgHashOf,
     makeSpan,
     parseInlineSide,
     serializeInlineSide,
@@ -129,6 +130,25 @@ describe("isValidImageUrl", () => {
         expect(isValidImageUrl("http://x.de/a.png")).toBe(false);
         expect(isValidImageUrl("data:image/png;base64,x")).toBe(false);
         expect(isValidImageUrl("not a url")).toBe(false);
+    });
+
+    test("kkimg refs: 64 lowercase hex chars, exactly", () => {
+        const hash = "0123456789abcdef".repeat(4);
+        expect(isValidImageUrl(`kkimg:${hash}`)).toBe(true);
+        expect(isValidImageUrl(`kkimg:${hash.slice(0, 63)}`)).toBe(false);
+        expect(isValidImageUrl(`kkimg:${hash.toUpperCase()}`)).toBe(false);
+        expect(isValidImageUrl("kkimg:xyz")).toBe(false);
+        expect(isValidImageUrl("kkimg:")).toBe(false);
+    });
+});
+
+describe("kkimgHashOf", () => {
+    test("the hash of a kkimg ref, null for anything else", () => {
+        const hash = "ab".repeat(32);
+        expect(kkimgHashOf(`kkimg:${hash}`)).toBe(hash);
+        expect(kkimgHashOf("https://x.de/a.png")).toBeNull();
+        expect(kkimgHashOf(`kkimg:${hash.slice(0, 63)}`)).toBeNull();
+        expect(kkimgHashOf(`kkimg:${hash.toUpperCase()}`)).toBeNull();
     });
 });
 

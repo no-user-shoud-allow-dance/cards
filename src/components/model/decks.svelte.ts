@@ -20,6 +20,7 @@ import { makeEpochMs } from "#lib/core/primitives";
 import type { DeckType } from "#lib/core/deck/document";
 import { makeDeckEntry, type DeckEntry } from "#lib/repositories/decksRepository";
 import { deckStore } from "#lib/state/decks.svelte";
+import { imagesStore } from "#lib/state/images.svelte";
 import { learningStore } from "#lib/state/learning.svelte";
 import { settingsStore } from "#lib/state/settings.svelte";
 import { errorMessage, UI } from "#messages/locale.svelte";
@@ -57,6 +58,9 @@ class DecksFacade {
     /** Validation errors per slug (German sentences), surfaced by the deck page. */
     errors = $state<Record<string, string[]>>({});
 
+    /** The orphan-GC sweep runs once per app start (init re-runs per layout mount). */
+    #imagesSwept = false;
+
     #bySlug = $derived(new Map(deckStore.entries.map((e): [Slug, DeckEntry] => [e.slug, e])));
     #hashes = $derived(
         new Map(deckStore.entries.map((e): [Slug, DeckHash] => [e.slug, this.hashOfEntry(e)]))
@@ -88,6 +92,18 @@ class DecksFacade {
         // goes, so this is a no-op after the first visit.
         for (const entry of deckStore.entries) {
             await learningStore.adoptLegacyState(entry.slug);
+        }
+        // Orphan GC for local images: blobs no deck's raw source
+        // references are deleted once per app start (deck deletion
+        // needs no special handling — the next sweep reclaims them).
+        // A failing sweep must never block deck loading.
+        if (!this.#imagesSwept) {
+            this.#imagesSwept = true;
+            try {
+                await imagesStore.collect(await deckStore.rawRefs());
+            } catch {
+                /* retries on the next app start */
+            }
         }
     }
 

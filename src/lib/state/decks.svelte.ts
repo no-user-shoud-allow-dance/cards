@@ -69,6 +69,12 @@ class DecksStore {
     async putRaw(slug: Slug, raw: RawMarkdown): Promise<void> {
         await this.#run((repo) => repo.putRaw(slug, raw));
     }
+
+    /** The kkimg hashes referenced by any deck's raw source (orphan-GC input). */
+    async rawRefs(): Promise<string[]> {
+        await this.init();
+        return this.#repository().rawRefs();
+    }
 }
 
 export const deckStore = new DecksStore();

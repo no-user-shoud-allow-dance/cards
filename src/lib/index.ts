@@ -36,6 +36,8 @@ export {
 } from "#lib/storage/keys";
 export { readDraftDeck, stashDraftDeck } from "#lib/storage/draftDeck";
 export type { DraftDeck } from "#lib/storage/draftDeck";
+// kkimg ref scan over raw payloads (share/export hints; routes never parse).
+export { kkimgRefs } from "#lib/storage/kkimg";
 
 // ── Repositories (one per aggregate, self-contained) ───────────────
 // Interface convention: get / list / put / remove (+ passthroughs).
@@ -86,6 +88,9 @@ export type {
 // stores or records. The barrel is routes' ONLY lib import surface.
 export { settingsStore } from "#lib/state/settings.svelte";
 export { foldersStore } from "#lib/state/folders.svelte";
+// Object-URL resolver for local card images (kkimg: refs) — one place
+// creates and revokes the object URLs.
+export { imagesStore } from "#lib/state/images.svelte";
 // NOTE: the `Toast`/`Dialog` types are not re-exported flat — they would clash
 // with the components of the same name in `#components`. Import them from the
 // state subpaths instead.

@@ -35,6 +35,14 @@ describe("serialize(parse(x)) === x on the canonical form", () => {
         expect(serialize(parse(raw))).toBe(raw);
     });
 
+    test("a local kkimg image round-trips like an https one", () => {
+        const hash = "ab".repeat(32);
+        const raw = makeRawMarkdown(
+            `---\ntype: english\n---\n# T\nKatze - die Katze ![Katze](kkimg:${hash}) *\n`
+        );
+        expect(serialize(parse(raw))).toBe(raw);
+    });
+
     test("an inline image token in a side round-trips verbatim (not promoted to the trailing field)", () => {
         const raw = makeRawMarkdown(
             "---\ntype: english\n---\n# T\n![Katze](https://x.de/k.jpg) Katze - die Katze\n"

@@ -58,4 +58,13 @@ Am **Zeilenende** der Karte steht optional ein Bild – wie Kontext und Tags ein
 amo - ich liebe ![Herz](https://…) *
 ```
 
-Es wird auf **beiden Seiten** der Karte angezeigt – nur `https://`-Adressen sind erlaubt, maximal **eines pro Karte**. Steht am Zeilenende auch der Mond (`*`), steht das Bild **davor**.
+Es wird auf **beiden Seiten** der Karte angezeigt, maximal **eines pro Karte**. Steht am Zeilenende auch der Mond (`*`), steht das Bild **davor**.
+
+Zwei Adressformen sind erlaubt:
+
+| Adresse                   | Bedeutung                                                                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `https://…`               | Ein Bild im Netz (nur online erreichbar).                                                                                                             |
+| `kkimg:<Hash>`            | Ein **lokales Bild** („Lokale Bilder“): Die Bilddaten liegen im Browser (IndexedDB), der Hash ist der SHA-256-Inhaltshash. Gleiche Bilddaten werden nur einmal gespeichert. |
+
+Lokale Bilder fügst du im **Quelltext-Editor** ein: Bild in den Editor **einfügen oder hineinziehen** oder den **Bild**-Button oben verwenden (PNG, JPEG, WebP oder GIF, maximal 2 MB; wird automatisch als WebP neu komprimiert). Der Alternativtext in `![…]` ist Pflicht – er erscheint auf Geräten, die die Bilddaten nicht haben. Beim **Teilen und Synchronisieren** werden lokale Bilder **nicht** mit übertragen: Andere Geräte zeigen den Alternativtext.

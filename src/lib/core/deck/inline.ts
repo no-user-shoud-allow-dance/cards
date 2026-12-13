@@ -66,13 +66,46 @@ const IMAGE_TOKEN_EXACT = new RegExp(
 // atomic while scanning for delimiters).
 const IMAGE_TOKEN = new RegExp(IMAGE_TOKEN_SOURCE, "y");
 
-/** Security boundary: only absolute https URLs may become `<img src>`. */
+/**
+ * Reference scheme of a locally stored image: `kkimg:<sha256hex>`. The
+ * bytes live in the browser's images object store keyed by their content
+ * hash; the deck markdown references them like any other image.
+ */
+export const KKIMG_SCHEME = "kkimg:";
+
+/** A well-formed local image reference: `kkimg:` + 64 lowercase hex chars. */
+export const KKIMG_PATTERN = /^kkimg:[0-9a-f]{64}$/;
+
+/** The content hash of a `kkimg:` reference, or null for any other URL. */
+export function kkimgHashOf(url: string): string | null {
+    return KKIMG_PATTERN.test(url) ? url.slice(KKIMG_SCHEME.length) : null;
+}
+
+/**
+ * Security boundary: only absolute https URLs and well-formed `kkimg:`
+ * references may become `<img src>` (the latter resolve to object URLs
+ * of locally stored blobs at render time).
+ */
 export function isValidImageUrl(url: string): boolean {
+    if (KKIMG_PATTERN.test(url)) return true;
     try {
         return new URL(url).protocol === "https:";
     } catch {
         return false;
     }
+}
+
+/**
+ * Validates one parsed token (alt + URL) into a CardImage, or throws
+ * PARSE_INVALID_IMAGE_URL. A `kkimg:` reference requires a non-empty
+ * alt text — on devices without the blob it is the only thing shown.
+ */
+function validatedImage(alt: string, url: string): CardImage {
+    const isLocal = kkimgHashOf(url) !== null;
+    if (!isValidImageUrl(url) || (isLocal && alt.trim().length === 0)) {
+        throw new NscError(ErrorCode.PARSE_INVALID_IMAGE_URL, { url });
+    }
+    return { alt, url };
 }
 
 interface Token {
@@ -190,17 +223,14 @@ export function imageToken(image: CardImage): string {
 }
 
 /**
- * Parses one raw image token into alt + URL, validating the https
+ * Parses one raw image token into alt + URL, validating the image
  * boundary. Throws PARSE_INVALID_IMAGE_URL for malformed tokens or
- * non-https URLs.
+ * URLs outside the https:// and kkimg: schemes.
  */
 export function imageFromToken(token: string): CardImage {
     const m = IMAGE_TOKEN_EXACT.exec(token);
-    const url = m?.[2] ?? "";
-    if (!m || !isValidImageUrl(url)) {
-        throw new NscError(ErrorCode.PARSE_INVALID_IMAGE_URL, { url });
-    }
-    return { alt: m[1] ?? "", url };
+    if (!m) throw new NscError(ErrorCode.PARSE_INVALID_IMAGE_URL, { url: "" });
+    return validatedImage(m[1] ?? "", m[2] ?? "");
 }
 
 /** Removes all image tokens from a plain text. */
@@ -213,16 +243,14 @@ export function imageTokensToAltText(text: string): string {
     return text.replace(IMAGE_PATTERN, (_match, alt: string) => alt);
 }
 
-/** Valid https image tokens of a plain text as alt + URL. */
+/**
+ * Valid image tokens of a plain text as alt + URL (https:// or kkimg:);
+ * more than one image per side is an error.
+ */
 export function extractImages(plain: string): CardImage[] {
     const images: CardImage[] = [];
     for (const match of plain.matchAll(IMAGE_PATTERN)) {
-        const alt = match[1] ?? "";
-        const url = match[2] ?? "";
-        if (!isValidImageUrl(url)) {
-            throw new NscError(ErrorCode.PARSE_INVALID_IMAGE_URL, { url });
-        }
-        images.push({ alt, url });
+        images.push(validatedImage(match[1] ?? "", match[2] ?? ""));
         if (images.length > 1) {
             throw new NscError(ErrorCode.PARSE_TOO_MANY_IMAGES, {
                 side: "front-or-back",

@@ -7,11 +7,16 @@
  */
 
 export const STORAGE = {
-    /** IndexedDB: one database, one object store for the deck records. */
+    /** IndexedDB: one database; deck records and image blobs have their own store. */
     indexeddb: {
         dbName: "kk",
-        dbVersion: 1,
-        stores: { decks: "decks" },
+        /**
+         * 2: adds the `images` object store (local card images).
+         * The guarded onupgradeneeded creates it only when missing, so
+         * the upgrade is a no-op for existing users beyond that.
+         */
+        dbVersion: 2,
+        stores: { decks: "decks", images: "images" },
     },
     /** localStorage keys (used when the "small"/"large" engine picks localStorage). */
     localStorage: {

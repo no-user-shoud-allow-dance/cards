@@ -1,6 +1,6 @@
-import { indexedDbEngine } from "#lib/storage/indexeddb";
+import { indexedDbBlobStore, indexedDbEngine } from "#lib/storage/indexeddb";
 import { webStorageEngine } from "#lib/storage/webstorage";
-import { memoryEngine, type KeyValueEngine } from "#lib/storage/engine";
+import { memoryEngine, type BlobStore, type KeyValueEngine } from "#lib/storage/engine";
 import { STORAGE } from "#lib/storage/keys";
 
 /**
@@ -12,10 +12,14 @@ import { STORAGE } from "#lib/storage/keys";
  * route can tell which backend answered.
  */
 
+/** Every object store of the one IndexedDB database (migrations create them all). */
+const IDB_STORES: readonly string[] = Object.values(STORAGE.indexeddb.stores);
+
 function makeIdbEngine(): KeyValueEngine {
     return indexedDbEngine(
         STORAGE.indexeddb.dbName,
         STORAGE.indexeddb.dbVersion,
+        IDB_STORES,
         STORAGE.indexeddb.stores.decks
     );
 }
@@ -35,6 +39,25 @@ function idbWorks(): Promise<boolean> {
             return false;
         }
     })());
+}
+
+/** True when IndexedDB works right now (the images capability requires it). */
+export function indexedDbAvailable(): Promise<boolean> {
+    return idbWorks();
+}
+
+/**
+ * The blob store for local card images — IndexedDB only: blobs are
+ * meaningless in a memory/localStorage fallback (they would vanish or
+ * bloat the records engine), so the UI disables the feature without it.
+ */
+export async function idbBlobStore(): Promise<BlobStore> {
+    return indexedDbBlobStore(
+        STORAGE.indexeddb.dbName,
+        STORAGE.indexeddb.dbVersion,
+        IDB_STORES,
+        STORAGE.indexeddb.stores.images
+    );
 }
 
 /** True when the given WebStorage accepts a write right now. */

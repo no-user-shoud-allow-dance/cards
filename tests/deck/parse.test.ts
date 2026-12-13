@@ -187,6 +187,57 @@ describe("parse: cardLines (source line of each card)", () => {
     });
 });
 
+describe("parse: local image refs (kkimg:)", () => {
+    const HASH = "a".repeat(64);
+    const codes = (raw: string) => validate(makeRawMarkdown(raw)).map((e) => e.code);
+
+    test("a trailing kkimg ref is the card image", () => {
+        const raw = `# T\nKatze - die Katze ![Katze](kkimg:${HASH})\n`;
+        expect(codes(raw)).toEqual([]);
+        const card = parse(makeRawMarkdown(raw)).cards[0]!;
+        expect(card.image).toEqual({ alt: "Katze", url: `kkimg:${HASH}` });
+        expect(card.front.plain).toBe("Katze");
+    });
+
+    test("kkimg refs require alt text (the fallback on other devices)", () => {
+        expect(codes(`# T\nKatze - die Katze ![](kkimg:${HASH})\n`)).toEqual([
+            ErrorCode.PARSE_INVALID_IMAGE_URL,
+        ]);
+        expect(codes(`# T\nKatze - die Katze ![ ](kkimg:${HASH})\n`)).toEqual([
+            ErrorCode.PARSE_INVALID_IMAGE_URL,
+        ]);
+    });
+
+    test("invalid kkimg hashes are rejected (length, uppercase, non-hex)", () => {
+        for (const bad of ["a".repeat(63), "A".repeat(64), `zz${"a".repeat(62)}`]) {
+            expect(codes(`# T\nKatze - die Katze ![x](kkimg:${bad})\n`)).toEqual([
+                ErrorCode.PARSE_INVALID_IMAGE_URL,
+            ]);
+        }
+    });
+
+    test("an inline kkimg token stays literal text; only the trailing field is the card image", () => {
+        const raw = `# T\n![Katze](kkimg:${HASH}) Katze - die Katze\n`;
+        expect(codes(raw)).toEqual([]);
+        const card = parse(makeRawMarkdown(raw)).cards[0]!;
+        expect(card.front.plain).toBe(`![Katze](kkimg:${HASH}) Katze`);
+        expect(card.image).toBeUndefined();
+    });
+
+    test("the one-image-per-card rule is preserved (https + kkimg, kkimg + kkimg)", () => {
+        expect(codes(`# T\na - b ![x](https://x.de/1.png) ![y](kkimg:${HASH})\n`)).toEqual([
+            ErrorCode.PARSE_TOO_MANY_IMAGES,
+        ]);
+        expect(codes(`# T\na - b ![x](kkimg:${HASH}) ![y](kkimg:${"b".repeat(64)})\n`)).toEqual([
+            ErrorCode.PARSE_TOO_MANY_IMAGES,
+        ]);
+    });
+
+    test("https images keep their optional empty alt (unchanged)", () => {
+        expect(codes("# T\na - b ![](https://x.de/a.png)\n")).toEqual([]);
+    });
+});
+
 describe("makeTag", () => {
     test("trims and lowercases", () => {
         expect(makeTag("  Verb ")).toBe("verb");
