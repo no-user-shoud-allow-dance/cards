@@ -401,6 +401,11 @@ export const en: Messages = {
             const n = correct + wrong;
             return `${n === 1 ? "1 answer" : `${n} answers`}: ${correct} right, ${wrong} wrong`;
         },
+        problemCardsHeading: "Problem cards",
+        problemCardsEmpty: "No problem cards – keep it up!",
+        problemCardsPractice: "Practice problem cards",
+        problemLapses: (n) => `wrong ${n}×`,
+        problemSessionTitle: "Remedial session",
 
         /* ── Deck editor ── */
         exportMarkdown: "Export as markdown",

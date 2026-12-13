@@ -403,6 +403,11 @@ export const de: Messages = {
             const n = correct + wrong;
             return `${n === 1 ? "1 Antwort" : `${n} Antworten`}: ${correct} richtig, ${wrong} falsch`;
         },
+        problemCardsHeading: "Problemkarten",
+        problemCardsEmpty: "Keine Problemkarten – weiter so!",
+        problemCardsPractice: "Problemkarten üben",
+        problemLapses: (n) => `${n} × falsch`,
+        problemSessionTitle: "Problemrunde",
 
         /* ── Deck editor ── */
         exportMarkdown: "Als Markdown exportieren",

@@ -6,6 +6,7 @@
     import type { CardId } from "#lib/core/deck/ids";
     import { decks } from "#components/model/decks.svelte";
     import { sets } from "#components/model/sets.svelte";
+    import type { FlashCard } from "#components/model/deckView";
     import { errorMessage, UI } from "#messages/locale.svelte";
     import BoxStrip from "#components/learning/BoxStrip.svelte";
     import ClockIcon from "#components/icons/ClockIcon.svelte";
@@ -17,6 +18,7 @@
         slug,
         cardIds,
         cardIdsByDeck = null,
+        problemCards = null,
         tag = null,
         empty = false,
     }: {
@@ -28,6 +30,12 @@
          * the progress reset dispatches once per member deck.
          */
         cardIdsByDeck?: Record<string, CardId[]> | null;
+        /**
+         * Problem sessions (the „Problemrunde") pass their own cards,
+         * compiled live: the synthesized "problem" slug resolves to no
+         * deck or set, so the completion values come from here.
+         */
+        problemCards?: FlashCard[] | null;
         /** The run's active tag filter (`?tag=`); null = the whole deck. */
         tag?: string | null;
         /** The filter matched no card (unknown tag, or all its cards mooned). */
@@ -35,13 +43,23 @@
     } = $props();
 
     const isSet = $derived(cardIdsByDeck !== null);
+    const isProblem = $derived(problemCards !== null);
 
     // Deck sessions read their deck, set sessions their compiled set —
-    // both arrive through the facades, fully compiled.
-    const cards = $derived((isSet ? sets.load(slug)?.cards : decks.load(slug)?.cards) ?? []);
+    // both arrive through the facades, fully compiled. Problem sessions
+    // receive their own cards, compiled live.
+    const sessionCards = $derived(
+        isProblem
+            ? (problemCards ?? [])
+            : ((isSet ? sets.load(slug)?.cards : decks.load(slug)?.cards) ?? [])
+    );
 
+    // The problem session's study time is credited per deck (per-slug
+    // buckets) — there is no single total to show here.
     const studyTimeMs = $derived(
-        (isSet ? sets.load(slug)?.studyTimeMs : decks.load(slug)?.studyTimeMs) ?? 0
+        isProblem
+            ? 0
+            : ((isSet ? sets.load(slug)?.studyTimeMs : decks.load(slug)?.studyTimeMs) ?? 0)
     );
 
     // H6: the celebration is the box strip filling up to "Gelernt" — it
@@ -51,7 +69,7 @@
             ? new Set(Object.values(cardIdsByDeck ?? {}).flat())
             : new Set(cardIds);
         const counts = Array.from({ length: BOX_COUNT }, () => 0);
-        for (const card of cards) {
+        for (const card of sessionCards) {
             if (!included.has(card.cardId)) continue;
             const box = card.state?.box ?? 1;
             if (box >= 1 && box <= BOX_COUNT) counts[box - 1]!++;
@@ -91,11 +109,13 @@
         <Button
             variant="secondary"
             class="done-btn"
-            href={isSet
-                ? resolve("/sets/[slug]", { slug })
-                : resolve("/(deck)/deck/[slug]", { slug })}
+            href={isProblem
+                ? resolve("/stats")
+                : isSet
+                  ? resolve("/sets/[slug]", { slug })
+                  : resolve("/(deck)/deck/[slug]", { slug })}
         >
-            {UI.backToDeck}
+            {isProblem ? UI.statsToStats : UI.backToDeck}
         </Button>
         {#if isSet}
             <ResetButton
@@ -104,7 +124,9 @@
                 confirmText={UI.resetProgressConfirm}
                 onReset={resetSetProgress}
             />
-        {:else}
+        {:else if !isProblem}
+            <!-- The remediation session never resets: the cards stay
+                 what they are (plan #9). -->
             <ResetProgress {cardIds} {slug} class="done-btn" />
         {/if}
     </div>

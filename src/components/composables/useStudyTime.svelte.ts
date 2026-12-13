@@ -122,7 +122,10 @@ export function useStudyTime(getSlug: () => string) {
 
         lastTickAt = t;
 
-        if (counted > 0) {
+        // An empty slug has no bucket (a remediation session without a
+        // current card credits no deck) — the stretch is simply dropped
+        // instead of writing an orphan kk-state record.
+        if (counted > 0 && slug !== "") {
             const bucket = (pendingMs.get(slug) ?? 0) + counted;
             pendingMs.set(slug, bucket);
             if (bucket >= FLUSH_EVERY_MS) flush();

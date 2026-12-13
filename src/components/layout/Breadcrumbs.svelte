@@ -59,6 +59,8 @@
                 return UI.accountTitle;
             case "stats":
                 return UI.statsHeading;
+            case "statsProblem":
+                return UI.problemSessionTitle;
             default:
                 return "";
         }
@@ -132,6 +134,15 @@
             <li>
                 <span class="separator" aria-hidden="true">/</span>
                 <span aria-current="page">{UI.statsHeading}</span>
+            </li>
+        {:else if route.kind === "statsProblem"}
+            <li>
+                <span class="separator" aria-hidden="true">/</span>
+                <a href={resolve("/stats")}>{UI.statsHeading}</a>
+            </li>
+            <li>
+                <span class="separator" aria-hidden="true">/</span>
+                <span aria-current="page">{UI.problemSessionTitle}</span>
             </li>
         {/if}
     </ol>

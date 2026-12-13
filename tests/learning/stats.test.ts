@@ -7,8 +7,10 @@ import { newDeckState, type CardState } from "#lib/core/learning/state";
 import {
     boxDistribution,
     overviewProgress,
+    problemCards,
     progressRatio,
     tagStats,
+    type FlashCardLike,
 } from "#lib/core/learning/stats";
 import { makeRawMarkdown, makeTag, parse } from "#lib/core/deck/parse";
 import type { Card } from "#lib/core/deck/document";
@@ -85,5 +87,79 @@ describe("overviewProgress", () => {
         };
         expect(overviewProgress(s, 5)).toEqual({ seen: 2, total: 5 });
         expect(overviewProgress(s, 1)).toEqual({ seen: 1, total: 1 });
+    });
+});
+
+const c4 = cardIdFromString("0000000000000004");
+const c5 = cardIdFromString("0000000000000005");
+
+/** One compiled card of the minimal structural input (plan #9 §5.1). */
+function seen(
+    viewId: string,
+    cardId: typeof c1,
+    box: number,
+    lapses: number,
+    lastReviewed: number | null
+): FlashCardLike {
+    return { id: viewId, cardId, state: { box, lapses, lastReviewed } };
+}
+
+describe("problemCards", () => {
+    test("qualifies only unlearned cards with at least two lapses", () => {
+        const decks = [
+            {
+                slug: "a",
+                cards: [
+                    seen("a/0", c1, 2, 2, 100),
+                    seen("a/1", c2, 1, 1, 100), // one lapse: noise, not a problem
+                    seen("a/2", c3, 6, 9, 100), // learned: not a problem anymore
+                    seen("a/3", c4, 1, 0, null), // never answered
+                ],
+            },
+        ];
+        expect(problemCards(decks)).toEqual([
+            {
+                deckSlug: "a",
+                cardId: c1,
+                viewId: "a/0",
+                lapses: 2,
+                box: makeBox(2),
+                lastReviewed: makeEpochMs(100),
+            },
+        ]);
+    });
+
+    test("orders by lapses desc, recency of the last review as the tie-break", () => {
+        const decks = [
+            { slug: "a", cards: [seen("a/0", c1, 1, 3, 100), seen("a/1", c2, 1, 5, 50)] },
+            {
+                slug: "b",
+                cards: [
+                    seen("b/0", c3, 2, 5, 200),
+                    seen("b/1", c4, 1, 3, 300),
+                    seen("b/2", c5, 1, 3, null), // never reviewed sorts oldest
+                ],
+            },
+        ];
+        expect(problemCards(decks).map((card) => card.viewId)).toEqual([
+            "b/0",
+            "a/1",
+            "b/1",
+            "a/0",
+            "b/2",
+        ]);
+    });
+
+    test("caps at 20 by default, a custom cap is respected", () => {
+        const cards = Array.from({ length: 25 }, (_, i) =>
+            seen(`a/${i}`, cardIdFromString(i.toString(16).padStart(16, "0")), 1, 2, 0)
+        );
+        expect(problemCards([{ slug: "a", cards }])).toHaveLength(20);
+        expect(problemCards([{ slug: "a", cards }], 3)).toHaveLength(3);
+    });
+
+    test("empty input and cards without state", () => {
+        expect(problemCards([])).toEqual([]);
+        expect(problemCards([{ slug: "a", cards: [seen("a/0", c1, 1, 0, null)] }])).toEqual([]);
     });
 });

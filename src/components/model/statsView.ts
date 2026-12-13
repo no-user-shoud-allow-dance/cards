@@ -1,7 +1,10 @@
 import { BOX_COUNT } from "#lib/core/learning/leitner";
+import { problemCards } from "#lib/core/learning/stats";
 import { dayKeyAdd, dayKeyWeekday, type DayKey } from "#lib/core/primitives";
 import type { DailyStat } from "#lib/repositories/statsRepository";
-import type { LoadedDeck } from "#components/model/deckView";
+import { boxOfCard } from "#components/model/display";
+import type { FlashCard, LoadedDeck } from "#components/model/deckView";
+import type { LoadedSet, SetDeckSummary } from "#components/model/setView";
 
 /**
  * Pure derivations for the /stats route (bun-testable, no Svelte): the
@@ -150,4 +153,70 @@ export function deckRows(decks: readonly LoadedDeck[]): StatsDeckRow[] {
     return rows.sort(
         (a, b) => (b.lastReviewed ?? -1) - (a.lastReviewed ?? -1) || a.name.localeCompare(b.name)
     );
+}
+
+// ── Problem cards („Problemkarten", plan #9) ──────────────────────
+
+/** One row of the „Problemkarten" section: the qualified card with its deck. */
+export interface ProblemRow {
+    card: FlashCard;
+    deck: LoadedDeck;
+}
+
+/**
+ * Joins the core `problemCards` selection (lapses desc, capped at 20)
+ * with the compiled decks for display — prompt/answer render through
+ * `cardPrompt`/`cardAnswer`, the deck chip links to the deck page.
+ * Reads the live compiled decks, so rows drop out reactively as cards
+ * graduate or decks vanish.
+ */
+export function problemRows(decks: readonly LoadedDeck[]): ProblemRow[] {
+    const bySlug = new Map(decks.map((deck): [string, LoadedDeck] => [deck.slug, deck]));
+    const rows: ProblemRow[] = [];
+    const selection = problemCards(decks.map((deck) => ({ slug: deck.slug, cards: deck.cards })));
+    for (const problem of selection) {
+        const deck = bySlug.get(problem.deckSlug);
+        const card = deck?.cards.find((c) => c.id === problem.viewId);
+        if (deck && card) rows.push({ card, deck });
+    }
+    return rows;
+}
+
+/** Slug of the synthesized remediation-session source — never a real deck. */
+export const PROBLEM_SLUG = "problem";
+
+/**
+ * The remediation session's `StudySource` (plan #9 D3): a set-shaped
+ * source over the live problem rows. The selected cards keep their
+ * own `deckSlug`s, so every write (grading, undo, moon, study time)
+ * dispatches to the card's deck — the "problem" slug is only the
+ * source's name. The deck type is derived from the first row's deck,
+ * exactly like `compileLoadedSet` derives it from the first member.
+ */
+export function problemSessionSource(rows: readonly ProblemRow[], name: string): LoadedSet {
+    const cards = rows.map((row) => row.card);
+    const memberDecks = [
+        ...new Map(rows.map((row): [string, LoadedDeck] => [row.deck.slug, row.deck])).values(),
+    ];
+    const decks: SetDeckSummary[] = memberDecks.map((deck) => ({
+        slug: deck.slug,
+        name: deck.name,
+        count: deck.cards.length,
+        learnedCount: deck.cards.filter((card) => boxOfCard(card) === BOX_COUNT).length,
+        studyTimeMs: deck.studyTimeMs,
+        hasErrors: deck.errors.length > 0,
+    }));
+    return {
+        slug: PROBLEM_SLUG,
+        name,
+        deckType: memberDecks[0]?.deckType,
+        cards,
+        decks,
+        learnedCount: cards.filter((card) => boxOfCard(card) === BOX_COUNT).length,
+        totalCount: cards.length,
+        studyTimeMs: memberDecks.reduce((sum, deck) => sum + deck.studyTimeMs, 0),
+        // A remediation session is never "complete" in overview terms.
+        overviewComplete: false,
+        hasProgress: cards.some((card) => card.state !== null),
+    };
 }
