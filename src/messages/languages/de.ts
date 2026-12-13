@@ -417,6 +417,53 @@ export const de: Messages = {
         problemLapses: (n) => `${n} × falsch`,
         problemSessionTitle: "Problemrunde",
 
+        /* ── AI prompt page (/prompt) ── */
+        promptHeading: "KI-Prompt",
+        promptSubtitle:
+            "Ein fertiger Prompt für eine KI: einen Stapel im Format der App erstellen lassen – kopieren, ausfüllen, importieren.",
+        promptHint:
+            "Passe den Prompt an (Thema, Anzahl, Sprachen) und kopiere ihn in einen KI-Chat. Die Antwort der KI fügst du unter „Importieren“ als Markdown ein.",
+        promptAriaLabel: "Prompt für eine KI",
+        promptCopy: "Prompt kopieren",
+        promptText: `Erstelle eine Markdown-Datei (.md) mit Vokabelkarten für die Lern-App NSC (Karteikasten nach Leitner).
+
+Auftrag:
+- Thema des Stapels: [THEMA]
+- Anzahl Karten: [ANZAHL, z. B. 30]
+- Vorderseite in: [SPRACHE, z. B. Latein], Rückseite in: [SPRACHE, z. B. Deutsch]
+
+Format der Datei (genau einhalten):
+- Die erste Zeile mit # ist der Titel des Stapels. Keine weiteren Überschriften.
+- Danach ist jede Zeile eine Karte: „Vorderseite - Rückseite“. Getrennt wird beim ersten „ - “ (Leerzeichen, Bindestrich, Leerzeichen); die Rückseite darf selbst „ - “ enthalten.
+- Leerzeilen und Kommentarzeilen (beginnend mit //) sind erlaubt und werden ignoriert. Jede andere Zeile braucht „ - “ – sonst ist der Stapel fehlerhaft.
+- Optional am Dateianfang Frontmatter mit dem Stapeltyp:
+  ---
+  type: latin
+  ---
+  (statt latin auch greek oder english)
+- Optionaler Kontext (Beispielsatz) am Ende der Karte nach „ :: “.
+- Optionale Tags am Zeilenende, durch Leerzeichen getrennt: #verb #lektion22. Keine Leerzeichen, # oder * im Tag, höchstens 24 Zeichen.
+- Optionale Hinweise in eckigen Klammern, auch mehrere, auf beiden Seiten: amor [Liebe] - die Liebe.
+- Formatierung im Text: **fett**, *kursiv*, \`code\`, ++unterstrichen++, ~~durchgestrichen~~, ==markiert==, ^hochgestellt^, ~tiefgestellt~. Kein weiteres Markdown (keine Listen, Tabellen, Überschriften).
+- Einen Zeilenumbruch innerhalb einer Seite als \\n schreiben (als Text): poeta - der Dichter\\nGenitiv: poetae.
+- Nur auf ausdrücklichen Wunsch: ein Bild am Zeilenende mit https-Adresse und Alternativtext (nummus - die Münze ![Münze](https://…)) oder der Mond * am Zeilenende (die Karte schläft und erscheint in keiner Lernrunde).
+
+Beispiel:
+
+---
+type: latin
+---
+
+# Lektion 22: amo
+
+// Eine Karte pro Zeile: Vorderseite - Rückseite
+amo - ich liebe
+amo [amare] - ich liebe
+amas - du liebst :: Amo, amas, amat. #verb
+veni, vidi, vici - ich kam - ich sah - ich siegte
+
+Gib ausschließlich den Inhalt der Markdown-Datei aus – ohne Erklärung, ohne Code-Block.`,
+
         /* ── Deck editor ── */
         exportMarkdown: "Als Markdown exportieren",
         addFromMarkdown: "Aus Markdown hinzufügen",
