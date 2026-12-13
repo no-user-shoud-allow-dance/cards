@@ -302,7 +302,7 @@ Groups under `src/routes/` (layout groups, not URL segments):
 | `(docs)/`      | `/docs` (7 mdsvex chapters, German-only), `/legal/*` (impressum SSR from env, datenschutz, lizenzen), `/sitemap` — opts into SSR |
 | `(dynamic)/`   | favicon / apple-touch-icon / `site.webmanifest` endpoints generated on the fly (`src/lib/dynamic/`, sharp)                       |
 | `api/share/`   | the KV endpoints (see above)                                                                                                     |
-| top level      | `/account`, `/migrate`, `/offline`, `+error.svelte`                                                                              |
+| top level      | `/account`, `/migrate`, `/offline`, `/stats`, `+error.svelte`                                                                    |
 
 `src/components/model/route.svelte.ts` is the single route classifier (`RouteKind`), derived from `$app/state` — everything that branches on the current route derives from it.
 

@@ -296,6 +296,7 @@ describe("deckRows", () => {
             meta: {},
             cards: [],
             errors: [],
+            tags: [],
             streak: 0,
             studyTimeMs: 0,
             overviewComplete: false,
