@@ -8,6 +8,7 @@
         StatusBar,
         StudyControls,
         StudyLayout,
+        TypedReveal,
         sets,
         useCramSession,
         useMediaQuery,
@@ -54,11 +55,26 @@
     let flash = $state<"right" | "wrong" | null>(null);
     let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
-    function answer(right: boolean): void {
+    function flashGrade(right: boolean): void {
         flash = right ? "right" : "wrong";
         clearTimeout(flashTimer);
         flashTimer = setTimeout(() => (flash = null), 150);
+    }
+
+    function answer(right: boolean): void {
+        flashGrade(right);
         session.answer(right);
+    }
+
+    // Typing mode: the submit grades — the verdict drives the flash and
+    // toast; a wrong answer additionally keeps the reveal up (the session
+    // owns that state).
+    function submitTyped(): void {
+        const verdict = session.submitTyped();
+        if (verdict === null) return;
+        flashGrade(verdict !== "wrong");
+        if (verdict === "correct") toastStore.success(messages.UI.typedCorrect);
+        else if (verdict === "close") toastStore.success(messages.UI.typedClose);
     }
 
     // The session's card ids grouped per member deck — the completion
@@ -101,6 +117,10 @@
     {#snippet center()}
         {#if set.cards.length === 0}
             <DeckEmpty />
+        {:else if session.typing && session.typedReveal}
+            <!-- The wrong answer's reveal shows before everything else —
+                 even over the finished state (the last card's reveal). -->
+            <TypedReveal reveal={session.typedReveal} />
         {:else if session.currentCard}
             {#key session.currentCardId}
                 <FlashCard
@@ -129,7 +149,7 @@
     {/snippet}
 
     {#snippet bottom()}
-        {#if session.currentCard}
+        {#if session.currentCard || session.typedReveal}
             <StudyControls
                 revealed={session.revealed}
                 canGoBack={session.undoStack.length > 0}
@@ -139,6 +159,16 @@
                 onRight={() => answer(true)}
                 onHelp={session.openHelpSearch}
                 onMnemonic={session.openMnemonicSearch}
+                typing={{
+                    active: session.typing,
+                    value: session.typedValue,
+                    reveal: session.typedReveal !== null,
+                    onToggle: session.toggleTyping,
+                    onInput: session.setTyped,
+                    onSubmit: submitTyped,
+                    onClear: session.clearTyped,
+                    onAdvance: session.dismissTyped,
+                }}
             />
             {#if isMobile.matches}
                 <BoxStrip

@@ -265,6 +265,14 @@ export const de: Messages = {
         showFront: "Vorderseite anzeigen",
         nextCard: "Nächste Karte",
 
+        /* ── Typing mode (cram) ── */
+        typingMode: "Tipp-Modus",
+        typingToggle: "Tippen",
+        typedCorrect: "Richtig",
+        typedClose: "Fast richtig",
+        typedWrong: "Leider falsch",
+        typeAnswerLabel: "Antwort eingeben",
+
         /* ── Session completion ── */
         doneTitle: "Fertig!",
         doneAllLearned: "Alle Karten sind gelernt oder aktuell nicht verfügbar.",

@@ -13,7 +13,7 @@ export {
     entryToLoadedDeck,
     folderLabel,
 } from "#components/model/deckView";
-export type { Deck, DeckMetaInfo, LoadedDeck } from "#components/model/deckView";
+export type { Deck, DeckMetaInfo, LoadedDeck, TypedRevealData } from "#components/model/deckView";
 export { deckRows, heatmapWeeks, streakDays, totals } from "#components/model/statsView";
 export type { HeatCell, StatsDeckRow, StatsTotals } from "#components/model/statsView";
 export * from "#components/model/deckTypes";
@@ -87,6 +87,7 @@ export { default as StudyLayout } from "#components/learning/StudyLayout.svelte"
 export { default as FlashCard } from "#components/learning/FlashCard.svelte";
 export { default as SessionComplete } from "#components/learning/cram/SessionComplete.svelte";
 export { default as StatusBar } from "#components/learning/cram/StatusBar.svelte";
+export { default as TypedReveal } from "#components/learning/cram/TypedReveal.svelte";
 export { default as OverviewComplete } from "#components/learning/overview/OverviewComplete.svelte";
 export { default as PrintOptions } from "#components/print/PrintOptions.svelte";
 export { default as PrintTable } from "#components/print/PrintTable.svelte";

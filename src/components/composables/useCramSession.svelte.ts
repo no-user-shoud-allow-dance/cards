@@ -6,17 +6,23 @@ import {
     boxOfCard,
     boxCountsOf,
     computeProgressRatio,
+    typedAnswer,
 } from "#components/model/display";
 import { swappedSides } from "#components/model/deckView";
 import { handleStudyKeydown, useCardActions } from "#components/composables/useCardActions";
+import { isEditableTarget, isOnControl } from "#components/model/studyActions";
 import { BOX_COUNT } from "#lib/core/learning/leitner";
+import { diffSpans, gradeTyped, type TypedVerdict } from "#lib/core/learning/compare";
 import type { CardId } from "#lib/core/deck/ids";
-import type { CardProgress, FlashCard } from "#components/model/deckView";
+import type { CardProgress, FlashCard, TypedRevealData } from "#components/model/deckView";
 import type { StudySource } from "#components/model/setView";
 
 const MAX_REVIEW_BOX = BOX_COUNT - 1;
 const HISTORY_LIMIT = 10;
 const RECENT_CARD_COUNT = 2;
+// A rapid double submit (Enter held down) must not grade the next card
+// with an empty input — submits closer together are ignored.
+const SUBMIT_COOLDOWN_MS = 250;
 
 interface UndoEntry {
     /** Content-hash id (learning state key). */
@@ -78,6 +84,15 @@ export function useCramSession(
     let undoStack = $state<UndoEntry[]>([]);
     let flipped = $state(false);
     let finished = $state(false);
+
+    // Typing mode („Tippen"): session-scoped toggle, off by default, never
+    // persisted. The typed string belongs to the current card; the reveal
+    // of a wrong answer outlives the queue advance (the queue moves on
+    // with the answer) until Enter dismisses it.
+    let typing = $state(false);
+    let typedValue = $state("");
+    let typedReveal = $state<TypedRevealData | null>(null);
+    let lastSubmitAt = 0;
 
     // Revealing the card is the only condition needed to enable grading.
     const revealed = $derived(flipped);
@@ -175,12 +190,95 @@ export function useCramSession(
     }
 
     function toggleFlip(): void {
-        if (!currentCard) return;
+        // In typing mode there is nothing to flip — the answer must stay
+        // hidden until it is typed.
+        if (!currentCard || typing) return;
         flipped = !flipped;
+    }
+
+    // ── Typing mode ────────────────────────────────────────────────
+
+    /** Clears the typed string and the pending wrong-answer reveal. */
+    function clearTyped(): void {
+        typedValue = "";
+        typedReveal = null;
+    }
+
+    /** The input's binding target (the session owns the typed string). */
+    function setTyped(value: string): void {
+        typedValue = value;
+    }
+
+    /**
+     * Toggles typing mode. Session-scoped only — no persistence. The
+     * current card returns to the unflipped prompt state either way (a
+     * revealed card must never be typed at), and queue/progress are
+     * untouched.
+     */
+    function toggleTyping(): void {
+        typing = !typing;
+        clearTyped();
+        resetCardView();
+    }
+
+    /**
+     * Grades the typed answer and advances like a flip-mode grade: the
+     * verdict banner is the caller's business (flash + toast), a wrong
+     * answer additionally leaves the reveal up until Enter dismisses it.
+     * Returns null when there is nothing to grade.
+     */
+    function submitTyped(): TypedVerdict | null {
+        if (!typing || !currentCard || !displayCard) return null;
+        const now = Date.now();
+        if (now - lastSubmitAt < SUBMIT_COOLDOWN_MS) return null;
+        lastSubmitAt = now;
+
+        const expected = typedAnswer(displayCard);
+        const verdict = gradeTyped(expected, typedValue, deckType);
+        if (verdict === "wrong") {
+            typedReveal = {
+                prompt: frontText,
+                answer: expected,
+                spans: diffSpans(expected, typedValue),
+            };
+        }
+        typedValue = "";
+        answer(verdict !== "wrong");
+        return verdict;
+    }
+
+    /** Enter after the wrong-answer reveal: back to the (already current) next card. */
+    function dismissTyped(): void {
+        typedReveal = null;
+    }
+
+    /**
+     * While typing mode is on, the window handler knows only Enter/Space
+     * (submit, or continue while the reveal is up) and Escape (clear the
+     * input). The grading keys W/R would grade a card the learner has not
+     * answered (D6), and the search keys H/M would leak the answer of an
+     * ungraded card — flip mode gates them on the revealed state.
+     */
+    function handleTypingKeydown(event: KeyboardEvent): void {
+        if (!currentCard && !typedReveal) return;
+        if (isEditableTarget(event.target)) return; // the input handles its own keys
+        if (event.key === "Escape") {
+            event.preventDefault();
+            clearTyped();
+            return;
+        }
+        if (event.key !== "Enter" && event.code !== "Space") return;
+        if (isOnControl(event.target)) return; // native activation wins
+        event.preventDefault();
+        // Through the session object so a window-level submit runs the
+        // same (wrapped) entry point as the input's Enter key.
+        if (typedReveal) session.dismissTyped();
+        else session.submitTyped();
     }
 
     function start(): void {
         if (!source) return;
+        clearTyped();
         if (visibleCards.length === 0) {
             // An exhausted tag filter (unknown tag, or all of its cards
             // mooned) completes instantly — SessionComplete shows the
@@ -256,6 +354,7 @@ export function useCramSession(
         history = entry.prevHistory;
         undoStack = undoStack.slice(0, -1);
 
+        clearTyped();
         resetCardView();
         finished = false;
     }
@@ -268,6 +367,7 @@ export function useCramSession(
     async function moonCurrent(): Promise<void> {
         if (!source || !currentCardId) return;
         await actions.moonCurrent();
+        clearTyped();
 
         const excludedIds = new SvelteSet(history.slice(0, RECENT_CARD_COUNT));
         const nextCard = pickNext(excludedIds);
@@ -286,6 +386,10 @@ export function useCramSession(
     }
 
     function handleKeydown(event: KeyboardEvent): void {
+        if (typing) {
+            handleTypingKeydown(event);
+            return;
+        }
         handleStudyKeydown(event, {
             currentCard,
             revealed,
@@ -297,7 +401,7 @@ export function useCramSession(
         });
     }
 
-    return {
+    const session = {
         // State
         get currentCardId() {
             return currentCardId;
@@ -313,6 +417,18 @@ export function useCramSession(
         },
         get finished() {
             return finished;
+        },
+        /** Typing mode is on (the session-scoped „Tippen" toggle). */
+        get typing() {
+            return typing;
+        },
+        /** The string typed for the current card (the input's value). */
+        get typedValue() {
+            return typedValue;
+        },
+        /** The pending wrong-answer reveal, or null. */
+        get typedReveal() {
+            return typedReveal;
         },
         // Derived
         /** The active tag filter of the run; null = the whole deck. */
@@ -363,8 +479,15 @@ export function useCramSession(
         answer,
         undo,
         moonCurrent,
+        setTyped,
+        clearTyped,
+        toggleTyping,
+        submitTyped,
+        dismissTyped,
         openHelpSearch: actions.openHelpSearch,
         openMnemonicSearch: actions.openMnemonicSearch,
         handleKeydown,
     };
+
+    return session;
 }

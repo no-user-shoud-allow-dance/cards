@@ -95,6 +95,16 @@ export function cardAnswer(card: FlashCard): string {
 }
 
 /**
+ * The typing mode's comparison target: the answer side as plain text
+ * with hint brackets resolved to their content (`ἀγάπη [Liebe]` →
+ * `ἀγάπη Liebe`) — the learner may type the visible text. Grading then
+ * normalizes both sides (see core `normalizeAnswer`).
+ */
+export function typedAnswer(card: FlashCard): string {
+    return stripBrackets(stripInlineFormat(imageTokensToAltText(card.back)));
+}
+
+/**
  * The front side in pure mode: bracketed content removed, image tokens
  * stripped (the image is rendered on the prompt side), and
  * language-specific diacritic replacements applied (e.g. Greek without

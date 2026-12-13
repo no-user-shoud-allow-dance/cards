@@ -264,6 +264,14 @@ export const en: Messages = {
         showFront: "Show front",
         nextCard: "Next card",
 
+        /* ── Typing mode (cram) ── */
+        typingMode: "Typing mode",
+        typingToggle: "Type",
+        typedCorrect: "Right",
+        typedClose: "Almost right",
+        typedWrong: "Wrong",
+        typeAnswerLabel: "Type your answer",
+
         /* ── Session completion ── */
         doneTitle: "Done!",
         doneAllLearned: "All cards are learned or currently unavailable.",
