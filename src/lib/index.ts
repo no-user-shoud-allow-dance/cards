@@ -60,6 +60,12 @@ export {
     normalizeFolderStates,
 } from "#lib/repositories/foldersRepository";
 export type { FolderState, FoldersRepository } from "#lib/repositories/foldersRepository";
+export {
+    createStatsRepository,
+    normalizeDailyStats,
+    DAILY_STATS_CAP,
+} from "#lib/repositories/statsRepository";
+export type { DailyStat, StatsRepository } from "#lib/repositories/statsRepository";
 // NOTE: ./server/kv is server-only ($lib/server) and deliberately NOT
 // re-exported here — only +server.ts endpoints may import it directly.
 
@@ -86,6 +92,7 @@ export type {
 // stores or records. The barrel is routes' ONLY lib import surface.
 export { settingsStore } from "#lib/state/settings.svelte";
 export { foldersStore } from "#lib/state/folders.svelte";
+export { statsStore } from "#lib/state/stats.svelte";
 // NOTE: the `Toast`/`Dialog` types are not re-exported flat — they would clash
 // with the components of the same name in `#components`. Import them from the
 // state subpaths instead.

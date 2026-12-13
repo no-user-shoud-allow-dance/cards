@@ -14,6 +14,7 @@ export type RouteKind =
     | "print"
     | "docs"
     | "account"
+    | "stats"
     | "io"
     | "protocols"
     | "legal"
@@ -40,6 +41,7 @@ const kind = $derived.by((): RouteKind => {
     if (path.startsWith("/docs")) return "docs";
     if (path.startsWith("/legal/")) return "legal";
     if (path === "/account") return "account";
+    if (path === "/stats") return "stats";
     // (io) routes: create/upload/import — the group name is not in the URL.
     if (/^\/(create|upload|import)(\/|$)/.test(path)) return "io";
     // (protocols) routes: single-letter paths /c/…, /k/…, /p/…, /s/…, /t/….

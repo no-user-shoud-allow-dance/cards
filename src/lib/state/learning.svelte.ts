@@ -16,6 +16,7 @@ import { initialBox, type Box } from "#lib/core/learning/leitner";
 import { nowEpochMs } from "#lib/core/primitives";
 import { createStateRepository, type StateRepository } from "#lib/repositories/stateRepository";
 import { deckStore } from "#lib/state/decks.svelte";
+import { statsStore } from "#lib/state/stats.svelte";
 
 /**
  * Writes single CardState entries via the state repository — never
@@ -83,6 +84,9 @@ class LearningStore {
         if (!state) return null;
         const next = answerCard(state, cardId, correct, nowEpochMs());
         await this.#save(slug, next);
+        // Local studying heats the device-local history (kk-stats);
+        // sync/merge write paths never touch it.
+        statsStore.record(correct ? "correct" : "wrong");
         return next;
     }
 
@@ -252,6 +256,9 @@ class LearningStore {
             const state = await this.#stateFor(slug);
             if (!state) return;
             await this.#save(slug, recordStudyTime(state, ms, nowEpochMs()));
+            // Piggybacks on this batch flush: one kk-stats write per
+            // flushed study-time stretch, not one per tick.
+            statsStore.record("time", ms);
         });
     }
 

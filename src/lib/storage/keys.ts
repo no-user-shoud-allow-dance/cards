@@ -17,6 +17,12 @@ export const STORAGE = {
     localStorage: {
         settings: "kk-settings",
         folders: "kk-folders",
+        /**
+         * Device-local daily learning aggregates (one entry per active
+         * day). Never on the sync/share wire, never imported — wiped by
+         * the account reset with the other app-local keys.
+         */
+        stats: "kk-stats",
         persistenceProbe: "kk-__probe__-persistence",
         /**
          * Run-once marker of the 1.0.0 → 2.0.0 data migration: the boot
@@ -67,6 +73,7 @@ export function isAppLocalKey(key: string): boolean {
     return (
         key === STORAGE.localStorage.settings ||
         key === STORAGE.localStorage.folders ||
+        key === STORAGE.localStorage.stats ||
         key === STORAGE.localStorage.persistenceProbe ||
         key === STORAGE.localStorage.v1Migration ||
         key.startsWith(STORAGE.recordPrefix.deck) ||
