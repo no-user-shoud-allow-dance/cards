@@ -74,9 +74,11 @@ function peerErrorMessage(type: string | undefined): string {
     }
 }
 
-function handlePeerError(err: { type?: string }): void {
-    log("peer error:", err.type ?? "unknown");
-    surfaceSignalingFailure(err.type ?? "unknown");
+function handlePeerError(err: { type?: string; message?: string }): void {
+    const type = err.type ?? "unknown";
+    if (err.message) log("peer error:", type, err.message);
+    else log("peer error:", type);
+    surfaceSignalingFailure(type);
 }
 
 const SIGNALING_TIMEOUT_MS = 10_000;
@@ -84,6 +86,8 @@ const SIGNALING_MAX_ATTEMPTS = 3;
 const SIGNALING_RETRY_DELAY_MS = 2_000;
 /** Minimum time between two automatic reconnects (flood bound). */
 const SIGNALING_RECONNECT_GRACE_MS = 30_000;
+/** How long a data channel may take to open before the watchdog fires. */
+const CHANNEL_OPEN_TIMEOUT_MS = 15_000;
 
 /** Signaling failures a retry cannot fix — surfaced without retrying. */
 const FATAL_PEER_ERRORS: ReadonlySet<string> = new Set([
@@ -145,7 +149,33 @@ async function applyRemotePayload(data: string): Promise<void> {
     toastStore.success(result.added === 1 ? SYNC.doneOne : SYNC.doneMany(result.added));
 }
 
+/**
+ * Makes a silent channel-establishment failure visible (#40): logs ICE
+ * state transitions and bounds the open with a watchdog — a channel that
+ * never opens (TURN relay unreachable, symmetric NAT) is reported instead
+ * of leaving the join side at „Verbinde…" forever. The host room stays
+ * open for further devices.
+ */
+function wireChannelWatchdog(conn: DataConnection): void {
+    conn.peerConnection?.addEventListener("iceconnectionstatechange", () => {
+        log("ice:", conn.peerConnection?.iceConnectionState ?? "unknown");
+    });
+    const timer = setTimeout(() => {
+        log(SYNC.channelTimeout(CHANNEL_OPEN_TIMEOUT_MS / 1000));
+        // Join dials exactly once per session: surface the actionable
+        // failure. The host keeps its room; the log line is its report.
+        if (!syncStore.peerId) {
+            syncStore.status = "error";
+            syncStore.error = SYNC.p2pFailed;
+        }
+        conn.close();
+    }, CHANNEL_OPEN_TIMEOUT_MS);
+    conn.on("open", () => clearTimeout(timer));
+    conn.on("close", () => clearTimeout(timer));
+}
+
 function wireConnection(conn: DataConnection): void {
+    wireChannelWatchdog(conn);
     conn.on("data", (data) => {
         void applyRemotePayload(data as string).catch((e: unknown) => {
             log("apply failed:", isNscError(e) ? errorMessage(e.code) : String(e));
@@ -155,6 +185,7 @@ function wireConnection(conn: DataConnection): void {
     });
     conn.on("open", () => {
         syncStore.status = "connected";
+        log(SYNC.channelOpen);
         // Each side sends exactly one message on open: the full-sync payload.
         void localFullSync().then((payload) => conn.send(payload));
     });
@@ -195,6 +226,7 @@ function wireSignaling(peer: Peer, plan: SignalingPlan): Promise<void> {
             if (!settled) {
                 settled = true;
                 resolve();
+                log(SYNC.signalingConnected);
                 plan.onOpen?.(peer);
             } else {
                 log(SYNC.signalingReconnected);
@@ -237,6 +269,7 @@ async function attemptSignaling(plan: SignalingPlan): Promise<Peer | string> {
     const peer = plan.peerId ? new Peer(plan.peerId) : new Peer();
     syncStore.peer = peer;
     plan.wire?.(peer);
+    log(SYNC.signalingConnecting);
     try {
         const outcome = await raceSignaling(peer, wireSignaling(peer, plan));
         if (outcome !== peer) disposePeer(peer);
@@ -286,7 +319,7 @@ export function hostSync(): void {
             peerId,
             wire: (peer) => {
                 peer.on("connection", (conn) => {
-                    log("incoming connection");
+                    log("incoming connection from", conn.peer);
                     wireConnection(conn);
                 });
             },
@@ -314,6 +347,7 @@ export function joinSync(hostPeerId: string): void {
         {
             peerId: null,
             onOpen: (peer) => {
+                log(SYNC.dialingHost);
                 const conn = peer.connect(target, { reliable: true });
                 wireConnection(conn);
             },

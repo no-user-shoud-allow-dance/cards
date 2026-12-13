@@ -606,9 +606,17 @@ export const de: Messages = {
         connectionFailed: "Verbindung fehlgeschlagen.",
         signalingRetry: (attempt, max) =>
             `Signalisierungs-Server nicht erreichbar (Versuch ${attempt} von ${max}) – neuer Versuch…`,
+        signalingConnecting: "Verbinde mit Signalisierungs-Server…",
+        signalingConnected: "Signalisierungs-Server verbunden.",
         signalingLost: "Signalisierungs-Verbindung verloren – stelle wieder her…",
         signalingReconnected: "Signalisierungs-Verbindung wiederhergestellt.",
+        dialingHost: "Verbindung zum Host wird aufgebaut…",
+        channelOpen: "Datenkanal offen – Synchronisierung läuft…",
+        channelTimeout: (seconds) =>
+            `Datenkanal konnte nicht aufgebaut werden (Timeout nach ${seconds} s).`,
         connectionClosed: "Verbindung beendet.",
+        p2pFailed:
+            "Keine direkte Verbindung zwischen den Geräten möglich (TURN-Relay nicht erreichbar) – bitte im gleichen Netzwerk wie das andere Gerät verbinden.",
         applied: (added, merged) => `applied: ${added} neue Stapel, ${merged} zusammengeführt`,
         doneOne: "Sync fertig – 1 neuer Stapel.",
         doneMany: (count) => `Sync fertig – ${count} neue Stapel.`,

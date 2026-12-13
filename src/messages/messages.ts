@@ -601,9 +601,15 @@ export interface Messages {
         idTaken: string;
         connectionFailed: string;
         signalingRetry: (attempt: number, max: number) => string;
+        signalingConnecting: string;
+        signalingConnected: string;
         signalingLost: string;
         signalingReconnected: string;
+        dialingHost: string;
+        channelOpen: string;
+        channelTimeout: (seconds: number) => string;
         connectionClosed: string;
+        p2pFailed: string;
         applied: (added: number, merged: number) => string;
         doneOne: string;
         doneMany: (count: number) => string;

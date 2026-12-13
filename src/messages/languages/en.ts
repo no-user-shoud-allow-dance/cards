@@ -601,9 +601,17 @@ export const en: Messages = {
         connectionFailed: "Connection failed.",
         signalingRetry: (attempt, max) =>
             `Signaling server unreachable (attempt ${attempt} of ${max}) – retrying…`,
+        signalingConnecting: "Connecting to signaling server…",
+        signalingConnected: "Signaling server connected.",
         signalingLost: "Signaling connection lost – reconnecting…",
         signalingReconnected: "Signaling connection re-established.",
+        dialingHost: "Establishing connection to host…",
+        channelOpen: "Data channel open – syncing…",
+        channelTimeout: (seconds) =>
+            `Data channel could not be established (timeout after ${seconds} s).`,
         connectionClosed: "Connection ended.",
+        p2pFailed:
+            "No direct connection between the devices possible (TURN relay unreachable) – please connect to the same network as the other device.",
         applied: (added, merged) => `applied: ${added} new decks, ${merged} merged`,
         doneOne: "Sync done – 1 new deck.",
         doneMany: (count) => `Sync done – ${count} new decks.`,
