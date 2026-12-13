@@ -24,7 +24,6 @@
 <script lang="ts">
     import "../app.pcss";
     import { onMount } from "svelte";
-    import { page } from "$app/state";
     import {
         AppFooter,
         AppHeader,
@@ -66,6 +65,25 @@
     const narrowQuery = useMediaQuery("(max-width: 700px)");
     const coarseQuery = useMediaQuery("(pointer: coarse)");
 
+    // ── Theme (the persisted setting) ─────────────────────────────
+    // "system" follows the OS: the media query resolves it. The applied
+    // value lands as data-theme on <html> — app.pcss keys the dark
+    // token block on it (color-scheme included), so the whole app,
+    // native controls included, follows the setting.
+    const darkQuery = useMediaQuery("(prefers-color-scheme: dark)");
+
+    const resolvedTheme = $derived(
+        settingsStore.theme === "system"
+            ? darkQuery.matches
+                ? "dark"
+                : "light"
+            : settingsStore.theme
+    );
+
+    $effect(() => {
+        document.documentElement.dataset.theme = resolvedTheme;
+    });
+
     // An unfocused window (e.g. Chrome dev tools) receives no mousemove
     // events, so the edge zones would keep the header hidden — show it
     // for as long as the window is unfocused.
@@ -93,15 +111,10 @@
         viewportH = window.innerHeight;
     }
 
-    // The document language and title suffix follow the persisted
-    // locale; re-applied on every navigation (svelte:head sets the base
-    // title first, this effect runs after it).
+    // The document language follows the persisted locale; the page
+    // titles are localized per route (svelte:head reads UI.*).
     $effect(() => {
-        void page.url.pathname;
-        const locale = settingsStore.locale;
-        document.documentElement.lang = locale;
-        const base = document.title.replace(/ \[(de|en)\]$/, "");
-        document.title = locale === "de" ? base : `${base} [en]`;
+        document.documentElement.lang = settingsStore.locale;
     });
 
     // P1: a new service worker announces itself via postMessage; the
@@ -268,9 +281,15 @@
             min-height: 0;
         }
 
+        /* App chrome never reaches the paper. !important is required:
+           the components' own scoped rules (.app-header.svelte-…,
+           .toast-stack.svelte-…) set `display: flex` at higher
+           specificity than a plain :global selector, so without it the
+           header/footer/toasts stayed visible in print. */
         :global(.app-header),
-        :global(.app-footer) {
-            display: none;
+        :global(.app-footer),
+        :global(.toast-stack) {
+            display: none !important;
         }
     }
 </style>

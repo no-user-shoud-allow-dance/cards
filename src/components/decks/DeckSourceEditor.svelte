@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { onMount } from "svelte";
     import { errorLinesOf, highlightDeckSource } from "#lib/core/deck/highlight";
     import type { NscError } from "#lib/core/errors";
 
@@ -13,16 +14,30 @@
      * pointer-transparent. (A div with white-space: pre, not a <pre>,
      * so the compiler's whitespace removal keeps the token stream
      * byte-exact.)
+     *
+     * Hover sync (edit page): `highlightLine` paints a translucent
+     * stripe over the hovered preview card's source line (the stripe
+     * lives in the highlight layer, so it scrolls with the content,
+     * and the editor scrolls minimally to reveal it); the textarea
+     * reports its active line — caret line plus pointer hover — via
+     * `onActiveLine`. Both props are optional; other callers see no
+     * change.
      */
     let {
         value = $bindable(""),
         ariaLabel = "Stapel-Markdown bearbeiten",
         errors = [],
+        highlightLine = null,
+        onActiveLine,
     }: {
         value?: string;
         ariaLabel?: string;
         /** Parse errors of `value`; their lines get a wavy underline. */
         errors?: NscError[];
+        /** 1-based source line painted as the hover stripe (preview → source). */
+        highlightLine?: number | null;
+        /** Reports the active source line: caret line and pointer hover (source → preview). */
+        onActiveLine?: (line: number | null) => void;
     } = $props();
 
     // Token texts concatenate back to `value` exactly (round-trip
@@ -30,6 +45,23 @@
     const tokens = $derived(highlightDeckSource(value, errorLinesOf(errors)));
 
     let highlightLayer = $state<HTMLDivElement | null>(null);
+    let inputEl = $state<HTMLTextAreaElement | null>(null);
+
+    // Line metrics of both layers (shared by construction), measured
+    // once on mount — the stripe and the pointer→line math rely on them.
+    let lineHeightPx = $state<number | null>(null);
+    let paddingTopPx = $state(0);
+
+    onMount(() => {
+        const input = inputEl;
+        if (!input) return;
+        const styles = getComputedStyle(input);
+        const lineHeight = parseFloat(styles.lineHeight);
+        lineHeightPx = Number.isFinite(lineHeight)
+            ? lineHeight
+            : parseFloat(styles.fontSize) * 1.55;
+        paddingTopPx = parseFloat(styles.paddingTop) || 0;
+    });
 
     function syncScroll(event: Event): void {
         const layer = highlightLayer;
@@ -39,12 +71,67 @@
             layer.scrollLeft = input.scrollLeft;
         }
     }
+
+    // ── Source → preview: report the active source line. ─────────────
+
+    /** The 1-based line the caret sits on. */
+    function caretLine(input: HTMLTextAreaElement): number {
+        return value.slice(0, input.selectionStart ?? 0).split("\n").length;
+    }
+
+    function reportCaret(event: Event): void {
+        if (!onActiveLine) return;
+        onActiveLine(caretLine(event.currentTarget as HTMLTextAreaElement));
+    }
+
+    /** Pointer hover: exact math — `wrap="off"` gives every line one row. */
+    function reportPointerLine(event: PointerEvent): void {
+        if (!onActiveLine || lineHeightPx === null) return;
+        const input = event.currentTarget as HTMLTextAreaElement;
+        const offset = event.offsetY + input.scrollTop - paddingTopPx;
+        const line = Math.floor(offset / lineHeightPx) + 1;
+        const total = value.split("\n").length;
+        onActiveLine(Math.min(Math.max(line, 1), total));
+    }
+
+    // ── Preview → source: keep the highlighted line in view. ─────────
+
+    const stripe = $derived.by(() => {
+        if (highlightLine === null || lineHeightPx === null) return null;
+        return {
+            top: paddingTopPx + (highlightLine - 1) * lineHeightPx,
+            height: lineHeightPx,
+        };
+    });
+
+    // Minimal reveal: scroll only when the stripe's line is outside the
+    // visible range — otherwise the highlight would be invisible.
+    $effect(() => {
+        const line = highlightLine;
+        const input = inputEl;
+        if (line === null || !input || lineHeightPx === null) return;
+        const top = paddingTopPx + (line - 1) * lineHeightPx;
+        const bottom = top + lineHeightPx;
+        if (top < input.scrollTop) {
+            input.scrollTop = top;
+        } else if (bottom > input.scrollTop + input.clientHeight) {
+            input.scrollTop = bottom - input.clientHeight;
+        }
+    });
 </script>
 
 <div class="source-editor">
     <!-- One line, no inter-tag whitespace: the rendered token texts must
-         concatenate byte-exact to the textarea value. -->
+         concatenate byte-exact to the textarea value. The stripe div
+         carries no text, so it does not affect the round-trip. -->
     <div class="layer highlight-layer" aria-hidden="true" bind:this={highlightLayer}>
+        {#if stripe}
+            <div
+                class="line-stripe"
+                style:top="{stripe.top}px"
+                style:height="{stripe.height}px"
+            ></div>
+        {/if}
         {#each tokens as token, i (i)}
             <span
                 class="hl hl-{token.type}{token.style ? ` hl-${token.style}` : ''}"
@@ -57,8 +144,14 @@
     </div>
     <textarea
         class="layer input-layer"
+        bind:this={inputEl}
         bind:value
         onscroll={syncScroll}
+        onselect={reportCaret}
+        onkeyup={reportCaret}
+        onclick={reportCaret}
+        onpointermove={onActiveLine ? reportPointerLine : undefined}
+        onpointerleave={onActiveLine ? () => onActiveLine?.(null) : undefined}
         spellcheck="false"
         wrap="off"
         aria-label={ariaLabel}></textarea>
@@ -210,5 +303,19 @@
             text-decoration-thickness: 0.1em;
             text-underline-offset: 0.1em;
         }
+    }
+
+    /* Hover-sync stripe (preview → source): a translucent primary wash
+       over the hovered card's source line. It sits in the highlight
+       layer (its containing block), so it scrolls with the content in
+       both axes; purely visual — the layer is aria-hidden. */
+    .line-stripe {
+        position: absolute;
+        left: 0;
+        right: 0;
+
+        pointer-events: none;
+
+        background: color-mix(in srgb, var(--primary) 8%, transparent);
     }
 </style>

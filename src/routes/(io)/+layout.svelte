@@ -3,6 +3,7 @@
     import { page } from "$app/state";
     import { resolve } from "$app/paths";
     import { Page, ReadyGate, decks } from "#components";
+    import { UI } from "#messages/locale.svelte";
 
     let { children } = $props();
 
@@ -19,28 +20,28 @@
     // Route ids include the (io) group; the URLs do not. Create tabs
     // carry the "making" color (primary blue); import tabs carry the
     // "receiving" color (green); upload stays neutral.
-    const tabs = [
+    const tabs = $derived([
         {
             href: resolve("/(io)/create"),
-            label: "Erstellen",
+            label: UI.tabCreate,
             kind: "create",
         },
         {
             href: resolve("/(io)/upload"),
-            label: "Hochladen",
+            label: UI.titleUpload,
             kind: "upload",
         },
         {
             href: resolve("/(io)/import"),
-            label: "Importieren",
+            label: UI.titleImport,
             kind: "import",
         },
-    ];
+    ]);
 </script>
 
 <ReadyGate bind:ready>
     <Page>
-        <nav class="io-tabs" aria-label="Stapel erstellen, hochladen und importieren">
+        <nav class="io-tabs" aria-label={UI.ioTabsAria}>
             {#each tabs as tab (tab.href)}
                 <a
                     class="io-tab"

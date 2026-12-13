@@ -2,6 +2,8 @@
     import { page } from "$app/state";
     import { resolve } from "$app/paths";
     import { Page, chapterMeta, neighbors, routeIdOf } from "#components";
+    import { UI } from "#messages/locale.svelte";
+    import { canonicalUrl } from "#messages/seo";
 
     let { children, data } = $props();
 
@@ -131,11 +133,16 @@
     });
 
     const asideTitle = $derived(
-        slug && slug in PER_PAGE ? "Passend zu diesem Kapitel" : "Die App im Überblick"
+        slug && slug in PER_PAGE ? UI.docsAsideChapter : UI.docsAsideOverview
     );
+
+    // The canonical of the docs index or the current chapter page.
+    const docsPath = $derived(isIndex ? "/docs" : `/docs/${slug}`);
 </script>
 
 <svelte:head>
+    <link rel="canonical" href={canonicalUrl(docsPath)} />
+    <meta property="og:url" content={canonicalUrl(docsPath)} />
     {#if !isIndex}
         <title>{meta.title} – NSC</title>
         {#if meta.description}

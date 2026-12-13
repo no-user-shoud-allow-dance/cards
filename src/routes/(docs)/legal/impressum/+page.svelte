@@ -1,6 +1,7 @@
 <script lang="ts">
     import { resolve } from "$app/paths";
     import { Card, PageHeader } from "#components";
+    import { canonicalUrl } from "#messages/seo";
 
     let { data } = $props();
 
@@ -13,6 +14,12 @@
 
 <svelte:head>
     <title>Impressum – NSC</title>
+    <meta
+        name="description"
+        content="Impressum von NSC – ein privates, nicht-kommerzielles Projekt."
+    />
+    <link rel="canonical" href={canonicalUrl("/legal/impressum")} />
+    <meta property="og:url" content={canonicalUrl("/legal/impressum")} />
 </svelte:head>
 
 <PageHeader title="Impressum" subtitle="NSC ist ein privates, nicht-kommerzielles Projekt." />

@@ -19,31 +19,31 @@
 
 <dl class="deck-meta">
     <div class="meta-item">
-        <dt>Sprache</dt>
+        <dt>{UI.metaLanguage}</dt>
         <dd>
             <span class="meta-language-icon"><LanguageIcon type={deckType} size={18} /></span>
             {UI.deckTypeLabel(deckType)}
         </dd>
     </div>
     <div class="meta-item">
-        <dt>Anzahl</dt>
+        <dt>{UI.metaCount}</dt>
         <dd class:empty={cardCount === 0}>{UI.countCards(cardCount)}</dd>
     </div>
     {#if meta.author}
         <div class="meta-item">
-            <dt>Autor</dt>
+            <dt>{UI.metaAuthor}</dt>
             <dd>{meta.author}</dd>
         </div>
     {/if}
     {#if meta.source}
         <div class="meta-item">
-            <dt>Quelle</dt>
+            <dt>{UI.metaSource}</dt>
             <dd>{meta.source}</dd>
         </div>
     {/if}
     {#if meta.description}
         <div class="meta-item">
-            <dt>Beschreibung</dt>
+            <dt>{UI.metaDescription}</dt>
             <dd>{meta.description}</dd>
         </div>
     {/if}

@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { UI } from "#messages/locale.svelte";
+
     let {
         revealed,
         isOverview = false,
@@ -26,19 +28,19 @@
 
 <div class="actions" class:is-overview={isOverview}>
     <button type="button" class="secondary undo" onclick={onGoBack} disabled={!canGoBack}>
-        Zurück
+        {UI.back}
     </button>
 
     {#if !isOverview}
         <button type="button" class="flip" onclick={onFlip}>
-            Umdrehen
+            {UI.flip}
             <kbd>Space</kbd>
         </button>
     {/if}
 
     {#if isOverview}
         <button type="button" class="next" onclick={onNext}>
-            Weiter
+            {UI.next}
             <kbd>Space</kbd>
         </button>
     {:else}
@@ -48,9 +50,9 @@
                 class="wrong"
                 onclick={onWrong}
                 disabled={!revealed}
-                title={revealed ? "" : "Erst umdrehen"}
+                title={revealed ? "" : UI.revealFirst}
             >
-                Falsch
+                {UI.wrong}
                 <kbd>W</kbd>
             </button>
 
@@ -59,9 +61,9 @@
                 class="right"
                 onclick={onRight}
                 disabled={!revealed}
-                title={revealed ? "" : "Erst umdrehen"}
+                title={revealed ? "" : UI.revealFirst}
             >
-                Richtig
+                {UI.right}
                 <kbd>R</kbd>
             </button>
         </div>
@@ -71,8 +73,8 @@
         class="help"
         onclick={onHelp}
         disabled={!revealed && !isOverview}
-        aria-label="Hilfe-Suche öffnen"
-        title="Hilfe-Suche öffnen (H)"
+        aria-label={UI.helpSearchAria}
+        title={UI.helpSearchTitle}
     >
         <span aria-hidden="true">?</span>
         <kbd>H</kbd>
@@ -82,8 +84,8 @@
         class="mnemonic"
         onclick={onMnemonic}
         disabled={!revealed && !isOverview}
-        aria-label="Mnemotechnik-Suche öffnen"
-        title="Mnemotechnik-Suche öffnen (M)"
+        aria-label={UI.mnemonicSearchAria}
+        title={UI.mnemonicSearchTitle}
     >
         <span aria-hidden="true">M</span>
         <kbd>M</kbd>

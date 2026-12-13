@@ -84,7 +84,7 @@
     import { SvelteSet } from "svelte/reactivity";
     import { serializeInlineSide } from "#lib/core/deck/inline";
     import { makeRawMarkdown, parseCollect } from "#lib/core/deck/parse";
-    import { errorMessage } from "#messages/locale.svelte";
+    import { errorMessage, UI } from "#messages/locale.svelte";
     import { toastStore } from "#lib/state/toasts.svelte";
     import Button from "#components/shared/ui/Button.svelte";
     import CheckBox from "#components/shared/ui/CheckBox.svelte";
@@ -178,11 +178,9 @@
     async function copyMarkdown(): Promise<void> {
         try {
             await navigator.clipboard.writeText(exportText);
-            toastStore.success("Markdown in die Zwischenablage kopiert.");
+            toastStore.success(UI.copiedToast);
         } catch {
-            toastStore.error(
-                "Kopieren fehlgeschlagen – bitte den Text manuell markieren und kopieren."
-            );
+            toastStore.error(UI.copyFailedToast);
         }
     }
 
@@ -198,7 +196,7 @@
         const { doc, errors } = parseCollect(makeRawMarkdown(mdInput));
         mdErrors = errors.map((e) => errorMessage(e.code));
         if (!doc || doc.cards.length === 0) {
-            mdErrors = [...mdErrors, "Keine gültigen Karten in der Eingabe gefunden."];
+            mdErrors = [...mdErrors, UI.mdNoValidCards];
             return;
         }
         const newCards: EditCard[] = doc.cards.map((c) => ({
@@ -226,26 +224,27 @@
 <!-- Markdown bulk actions -->
 <div class="md-buttons">
     <Button variant="secondary" class="md-btn" onclick={openExportDialog}>
-        Als Markdown exportieren
+        {UI.exportMarkdown}
     </Button>
     <Button variant="secondary" class="md-btn" onclick={() => openMdMode("add")}>
-        Aus Markdown hinzufügen
+        {UI.addFromMarkdown}
     </Button>
     <Button variant="secondary" class="md-btn" onclick={() => openMdMode("replace")}>
-        Durch Markdown ersetzen
+        {UI.replaceWithMarkdown}
     </Button>
 </div>
 
 <Dialog
-    title={mdMode === "add" ? "Karten aus Markdown hinzufügen" : "Karten durch Markdown ersetzen"}
+    title={mdMode === "add" ? UI.mdAddTitle : UI.mdReplaceTitle}
     open={mdMode !== null}
     onclose={() => (mdMode = null)}
 >
     <p class="md-hint">
         {#if mdMode === "add"}
-            Karten aus dem eingefügten Markdown werden an die bestehenden Karten angehängt.
+            {UI.mdAddHint}
         {:else}
-            <strong>Achtung:</strong> Alle bisherigen Karten werden durch den eingefügten Markdown ersetzt.
+            <strong>{UI.mdReplaceCaution}</strong>
+            {UI.mdReplaceHint}
         {/if}
     </p>
     <textarea
@@ -268,59 +267,64 @@ Katze - die Katze ![Katze](https://hosting.example/katze.jpg)"
         </ul>
     {/if}
     {#snippet footer()}
-        <Button onclick={() => (mdMode = null)}>Abbrechen</Button>
+        <Button onclick={() => (mdMode = null)}>{UI.cancel}</Button>
         <Button variant="primary" onclick={applyMarkdown} disabled={!mdInput.trim()}>
-            {mdMode === "add" ? "Hinzufügen" : "Ersetzen"}
+            {mdMode === "add" ? UI.mdAddAction : UI.mdReplaceAction}
         </Button>
     {/snippet}
 </Dialog>
 
 <!-- Markdown export dialog: readonly multi-line preview + copy / save / close -->
-<Dialog title="Markdown exportieren" open={exportOpen} onclose={() => (exportOpen = false)}>
-    <p class="md-hint">Der komplette Stapel als Markdown – kopieren oder als Datei speichern.</p>
+<Dialog title={UI.exportMdTitle} open={exportOpen} onclose={() => (exportOpen = false)}>
+    <p class="md-hint">{UI.exportMdHint}</p>
     <textarea
         class="md-input export-input"
         rows="12"
         readonly
         bind:value={exportText}
         spellcheck="false"
-        aria-label="Markdown-Vorschau"></textarea>
+        aria-label={UI.exportPreviewAria}></textarea>
     {#snippet footer()}
-        <Button onclick={copyMarkdown}>Kopieren</Button>
-        <Button variant="primary" onclick={downloadMarkdown} title="Als .md-Datei speichern">
-            Speichern
+        <Button onclick={copyMarkdown}>{UI.copy}</Button>
+        <Button variant="primary" onclick={downloadMarkdown} title={UI.saveFileTitle}>
+            {UI.saveAction}
         </Button>
-        <Button variant="secondary" onclick={() => (exportOpen = false)}>Schließen</Button>
+        <Button variant="secondary" onclick={() => (exportOpen = false)}>{UI.close}</Button>
     {/snippet}
 </Dialog>
 
 <!-- Title (H1 in the markdown) -->
 <div class="field">
-    <label class="field-label" for="deck-editor-title">Titel</label>
-    <input id="deck-editor-title" type="text" bind:value={title} placeholder="z. B. Lektion 22" />
+    <label class="field-label" for="deck-editor-title">{UI.titleLabel}</label>
+    <input
+        id="deck-editor-title"
+        type="text"
+        bind:value={title}
+        placeholder={UI.titlePlaceholder}
+    />
 </div>
 
 <!-- Card table -->
-<section class="cards-section" aria-label="Karten bearbeiten">
+<section class="cards-section" aria-label={UI.cardsEditAria}>
     {#if cards.length === 0}
-        <p class="empty">Keine Karten vorhanden.</p>
+        <p class="empty">{UI.noCardsYet}</p>
     {:else}
-        <div class="cards-table" role="table" aria-label="Karten">
+        <div class="cards-table" role="table" aria-label={UI.cards}>
             <div class="cards-row cards-head" role="row">
                 <span class="col-check" role="columnheader">
                     <CheckBox
                         checked={allSelected}
                         onchange={() => toggleSelectAll()}
-                        ariaLabel="Alle Karten auswählen"
+                        ariaLabel={UI.selectAllCards}
                     />
                 </span>
                 <span class="col-front" role="columnheader">
-                    <span class="label-desktop">Vorderseite</span>
-                    <span class="label-mobile">Karten</span>
+                    <span class="label-desktop">{UI.frontSide}</span>
+                    <span class="label-mobile">{UI.cards}</span>
                 </span>
-                <span class="col-back" role="columnheader">Rückseite</span>
+                <span class="col-back" role="columnheader">{UI.backSide}</span>
                 <span class="col-actions" role="columnheader">
-                    <span class="visually-hidden">Aktionen</span>
+                    <span class="visually-hidden">{UI.actionsCol}</span>
                 </span>
             </div>
             {#each cards as card, i (card.id)}
@@ -334,7 +338,7 @@ Katze - die Katze ![Katze](https://hosting.example/katze.jpg)"
             <div class="cards-row add-row" role="row">
                 <span class="add-cell" role="cell">
                     <button type="button" class="add-card-btn" onclick={addCard}>
-                        + Karte hinzufügen
+                        {UI.addCard}
                     </button>
                 </span>
             </div>
@@ -345,7 +349,7 @@ Katze - die Katze ![Katze](https://hosting.example/katze.jpg)"
         {#if selected.size > 0}
             <Button variant="danger" onclick={deleteSelected}>
                 {selected.size}
-                {selected.size === 1 ? "Karte löschen" : "Karten löschen"}
+                {selected.size === 1 ? UI.deleteOneCard : UI.deleteManyCards}
             </Button>
         {/if}
     </div>
@@ -354,24 +358,19 @@ Katze - die Katze ![Katze](https://hosting.example/katze.jpg)"
 {#if skippedCount > 0}
     <p class="note">
         {skippedCount}
-        {skippedCount === 1
-            ? "Karte ohne Vorder- oder Rückseite wird nicht gespeichert."
-            : "Karten ohne Vorder- oder Rückseite werden nicht gespeichert."}
+        {skippedCount === 1 ? UI.skipOneNote : UI.skipManyNote}
     </p>
 {/if}
 
 <p class="note">
-    Erlaubte Formatierung: <code>`code`</code>, <code>**fett**</code>,
+    {UI.formatIntro} <code>`code`</code>, <code>**fett**</code>,
     <code>*kursiv*</code>, <code>++unterstrichen++</code>,
     <code>~~durchgestrichen~~</code>, <code>==markiert==</code>,
-    <code>^hochgestellt^</code>, <code>~tiefgestellt~</code> – Text markieren, um ihn zu umbrechen;
-    ein Markierung anklicken, um sie zu entfernen. Eckige Klammern (z. B. <code>[Liebe]</code>)
-    kennzeichnen eine Merkhilfe – im Pur-Modus wird sie ausgeblendet. Pro Karte außerdem:
-    <code>::</code>
-    für einen Kontext (Beispielsatz unter der Antwort), <code>#tag</code> für Tags, optional ein
-    Bild (<code>![alt](https://…)</code>, vor dem Mond, auf beiden Seiten der Karte – nur
-    https://-Adressen, maximal eines pro Karte) und ein trailing <code>*</code> (Mond), der die Karte
-    aus jeder Lernrunde ausblendet.
+    <code>^hochgestellt^</code>, <code>~tiefgestellt~</code>{UI.formatSelectHint}
+    {UI.formatHintIntro}<code>[Liebe]</code>{UI.formatHintOutro}
+    <code>::</code>{UI.formatExtra}<code>#tag</code>{UI.formatTags}<code>
+        ![alt](https://…)
+    </code>{UI.formatImage}<code>*</code>{UI.formatMoon}
 </p>
 
 <style lang="postcss">

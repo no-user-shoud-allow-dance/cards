@@ -217,8 +217,12 @@
     /* One coherent dark theme, rather than isolated dark-mode fixes.
        Only base tones flip; the derived tokens are hue-preserving
        hsl(from …) projections of each base (needs relative color
-       syntax), so dark surfaces keep their colour casts. */
-    @media (prefers-color-scheme: dark) {
+       syntax), so dark surfaces keep their colour casts.
+
+       The theme setting owns this block: the root layout resolves the
+       persisted theme ("system" follows the OS media query) and sets
+       `data-theme` on <html> — `light` keeps the tokens above. */
+    &[data-theme="dark"] {
         color-scheme: dark;
 
         /* Warm paper steps: the dark band of the same hue. */

@@ -16,6 +16,7 @@
     import type { Deck, LoadedDeck } from "#components";
     import { SERVER_LINK_MIN_LENGTH, canNativeShare, core, nativeShare } from "#lib";
     import { UI } from "#messages/locale.svelte";
+    import { canonicalUrl } from "#messages/seo";
 
     let { data } = $props();
 
@@ -56,39 +57,43 @@
         });
     });
 
-    const modes: {
-        id: ShareMode;
-        label: string;
-        title: string;
-        copyLabel: string;
-        hint: string;
-        shareText: string;
-    }[] = [
+    // The share modes: what travels in the link. Reactive so the labels
+    // follow the locale.
+    const modes = $derived<
+        {
+            id: ShareMode;
+            label: string;
+            title: string;
+            copyLabel: string;
+            hint: string;
+            shareText: string;
+        }[]
+    >([
         {
             id: "progress",
-            label: "Nur Fortschritt",
-            title: "Fortschritt-Link",
-            copyLabel: "Fortschritt-Link kopieren",
-            hint: "Der Link enthält nur den Lernfortschritt – der Stapel muss auf dem anderen Gerät bereits vorhanden sein.",
-            shareText: "NSC Fortschritt:",
+            label: UI.shareProgressOnly,
+            title: UI.progressLinkTitle,
+            copyLabel: UI.copyProgressLink,
+            hint: UI.progressLinkHint,
+            shareText: UI.progressShareText,
         },
         {
             id: "cards",
-            label: "Nur Karten",
-            title: "Stapel-Link",
-            copyLabel: "Link kopieren",
-            hint: "Der Link enthält nur die Karten des Stapels – ohne Lernfortschritt.",
-            shareText: "NSC Stapel:",
+            label: UI.shareCardsOnly,
+            title: UI.deckLinkTitle,
+            copyLabel: UI.copyLink,
+            hint: UI.cardsLinkHint,
+            shareText: UI.deckShareText,
         },
         {
             id: "together",
-            label: "Beides",
-            title: "Stapel + Fortschritt",
-            copyLabel: "Link kopieren",
-            hint: "Ein Link genügt: Karten und Lernfortschritt reisen zusammen.",
-            shareText: "NSC Stapel:",
+            label: UI.both,
+            title: UI.deckPlusProgress,
+            copyLabel: UI.copyLink,
+            hint: UI.bothLinkHint,
+            shareText: UI.deckShareText,
         },
-    ];
+    ]);
 
     const activeMode = $derived(modes.find((m) => m.id === mode) ?? modes[2]);
 
@@ -205,15 +210,15 @@
 </script>
 
 <svelte:head>
-    <title>Stapel exportieren – NSC</title>
+    <title>{UI.titleExport} – NSC</title>
+    <link rel="canonical" href={canonicalUrl(`/export/${data.slug}`)} />
+    <meta property="og:url" content={canonicalUrl(`/export/${data.slug}`)} />
 </svelte:head>
 
 <Page>
     <PageHeader
-        title="Stapel exportieren"
-        subtitle="{folderLabel(
-            deck.folders
-        )} / {deck.name} – Erstelle einen Link mit Karten, nur Fortschritt oder beides. Kanal: QR-Code, Kopieren oder das Teilen-Menü deines Geräts."
+        title={UI.exportTitle}
+        subtitle="{folderLabel(deck.folders)} / {deck.name} – {UI.exportSubtitleHint}"
     />
 
     {#if hasErrors}
@@ -221,12 +226,12 @@
             <p class="error-text">{UI.deckHasErrors}</p>
             <div class="error-actions">
                 <Button href={resolve("/(deck)/edit/[slug]", { slug: deck.slug })}>
-                    Bearbeiten
+                    {UI.edit}
                 </Button>
             </div>
         </Card>
     {:else}
-        <div class="mode-switch" role="group" aria-label="Export-Umfang">
+        <div class="mode-switch" role="group" aria-label={UI.exportScopeAria}>
             {#each modes as m (m.id)}
                 <button
                     type="button"
@@ -257,7 +262,7 @@
              that the deck is "too small" and the option is disabled. A
              payload over the path cap has no QR option at all. -->
             {#if !tooLarge}
-                <div class="server-switch" role="group" aria-label="Teilen über">
+                <div class="server-switch" role="group" aria-label={UI.shareVia}>
                     <button
                         type="button"
                         class="server-switch-button"
@@ -267,7 +272,7 @@
                             useServerLink = false;
                         }}
                     >
-                        QR-Code
+                        {UI.qrLabel}
                     </button>
                     <button
                         type="button"
@@ -275,20 +280,17 @@
                         class:active={serverActive}
                         aria-pressed={serverActive}
                         disabled={!serverAllowed}
-                        title={!serverAllowed
-                            ? "Der Link ist kleiner als die Hälfte der QR-Maximalgröße – ein Server-Link lohnt nur bei größeren Stapeln."
-                            : undefined}
+                        title={!serverAllowed ? UI.qrSmallHint : undefined}
                         onclick={() => {
                             useServerLink = true;
                         }}
                     >
-                        Server-Link
+                        {UI.serverLink}
                     </button>
                 </div>
                 {#if !serverAllowed}
                     <p class="switch-hint">
-                        Der Link ist kleiner als die Hälfte der QR-Maximalgröße – ein Server-Link
-                        lohnt nur bei größeren Stapeln.
+                        {UI.qrSmallHint}
                     </p>
                 {/if}
             {/if}
@@ -304,17 +306,17 @@
                     url={shareUrl}
                     copyLabel={activeMode.copyLabel}
                     warning={qrTooBig}
-                    warningText="Der Link ist zu lang für einen QR-Code – der Stapel ist zu groß zum Scannen. Bitte kopiere den Link oder nutze „Teilen …“."
+                    warningText={UI.qrTooLargeWarning}
                 />
                 <div class="actions">
                     {#if canShare}
                         <Button variant="primary" onclick={share} busy={!rawLoaded}>
-                            Teilen …
+                            {UI.shareEllipsis}
                         </Button>
                     {/if}
                 </div>
                 {#if nativeShareFailed}
-                    <p class="note">Teilen wird von diesem Gerät nicht unterstützt.</p>
+                    <p class="note">{UI.shareUnsupported}</p>
                 {/if}
             {/if}
         {/if}

@@ -20,6 +20,13 @@
      * The props union makes the modes compile-time exclusive: exactly
      * one of `onFlip` or `onclick` must be defined. The moon button
      * only renders when `onMoon` is defined.
+     *
+     * Accepted deviation from the HTML spec (nested interactive
+     * elements): the moon buttons sit inside the outer flip/advance
+     * button. The 3D flip is load-bearing — both faces must live inside
+     * the single transforming button — so the overlay is patched
+     * behaviorally instead: `moonClick` stops the propagation, and the
+     * overlay buttons stay above the card's own click surface.
      */
 
     interface CommonProps {
@@ -69,6 +76,14 @@
     }: FlipProps | OverviewProps = $props();
 
     const images = $derived(image ? [image] : []);
+
+    // The moon overlay sits above the card's own click surface (flip /
+    // advance). One wrapper for all three moon buttons: mooning a card
+    // must never also flip or advance it (bug: cram mode flipped on moon).
+    function moonClick(event: MouseEvent): void {
+        event.stopPropagation();
+        onMoon?.();
+    }
 </script>
 
 {#if onFlip}
@@ -85,7 +100,7 @@
             class="card"
             class:flipped
             onclick={onFlip}
-            aria-label={flipped ? "Vorderseite anzeigen" : "Antwort anzeigen"}
+            aria-label={flipped ? UI.showFront : UI.showAnswer}
         >
             <div class="card-inner">
                 <div class="card-face card-front">
@@ -102,7 +117,7 @@
                         <Button
                             variant="moon-overlay"
                             class={mooned ? "mooned" : ""}
-                            onclick={onMoon}
+                            onclick={moonClick}
                             aria-label={mooned ? UI.wake : UI.moonButton}
                             title={mooned ? UI.wake : UI.moonButton}
                         >
@@ -121,7 +136,7 @@
                         <Button
                             variant="moon-overlay"
                             class={mooned ? "mooned" : ""}
-                            onclick={onMoon}
+                            onclick={moonClick}
                             aria-label={mooned ? UI.wake : UI.moonButton}
                             title={mooned ? UI.wake : UI.moonButton}
                         >
@@ -134,13 +149,7 @@
     </div>
 {:else}
     <div class="card-wrap" in:fade={{ duration: 200 }} out:fadeOutInPlace>
-        <button
-            type="button"
-            class="overview-card"
-            class:mooned
-            {onclick}
-            aria-label="Nächste Karte"
-        >
+        <button type="button" class="overview-card" class:mooned {onclick} aria-label={UI.nextCard}>
             <CardImages {images} />
             <span class="overview-card-front"><RichText text={frontText} /></span>
             {#if tags.length > 0}
@@ -159,11 +168,7 @@
                 <Button
                     variant="moon-overlay"
                     class={mooned ? "mooned" : ""}
-                    onclick={(event: MouseEvent) => {
-                        // The overlay sits above the card button; don't advance.
-                        event.stopPropagation();
-                        onMoon();
-                    }}
+                    onclick={moonClick}
                     aria-label={mooned ? UI.wake : UI.moonButton}
                     title={mooned ? UI.wake : UI.moonButton}
                 >

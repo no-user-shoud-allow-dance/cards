@@ -2,6 +2,7 @@
     import { untrack } from "svelte";
     import { fade } from "svelte/transition";
     import type { Snippet } from "svelte";
+    import { UI } from "#messages/locale.svelte";
 
     // Shared fullscreen overlay (fade, close button, Escape, click
     // outside, scroll lock, focus handling) for the QR code view and
@@ -67,7 +68,7 @@
             type="button"
             class="overlay-close"
             onclick={onclose}
-            aria-label="Schließen"
+            aria-label={UI.close}
         >
             ×
         </button>

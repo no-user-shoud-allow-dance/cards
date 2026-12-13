@@ -239,10 +239,12 @@ function collectBody(
 ): {
     title: string | null;
     cards: Card[];
+    cardLines: number[];
     errors: NscError[];
 } {
     let title: string | null = null;
     const cards: Card[] = [];
+    const cardLines: number[] = [];
     const errors: NscError[] = [];
     for (let i = start; i < lines.length; i++) {
         const trimmed = lines[i]!.trim();
@@ -254,12 +256,13 @@ function collectBody(
         }
         try {
             cards.push(parseCardLine(trimmed, i + 1));
+            cardLines.push(i + 1);
         } catch (e) {
             if (e instanceof NscError) errors.push(e);
             else throw e;
         }
     }
-    return { title, cards, errors };
+    return { title, cards, cardLines, errors };
 }
 
 /** Reads the optional frontmatter block at `start`; returns where the body begins. */
@@ -297,17 +300,26 @@ function readPrologue(
     return { type, meta, next: i, errors };
 }
 
-export function parseCollect(raw: RawMarkdown): { doc: DeckDocument | null; errors: NscError[] } {
+/**
+ * Parses deck markdown into a DeckDocument. `cardLines` carries the
+ * 1-based source line of each card, index-aligned with `doc.cards`
+ * (empty when `doc` is null) — the editor's source⇄preview mapping.
+ */
+export function parseCollect(raw: RawMarkdown): {
+    doc: DeckDocument | null;
+    cardLines: number[];
+    errors: NscError[];
+} {
     const lines = raw.split(/\r?\n/);
     const prologue = readPrologue(lines, 0);
     const body =
         prologue.next === null
-            ? { title: null, cards: [], errors: [] as NscError[] }
+            ? { title: null, cards: [], cardLines: [] as number[], errors: [] as NscError[] }
             : collectBody(lines, prologue.next);
     const errors = [...prologue.errors, ...body.errors];
     if (prologue.next !== null && body.title === null)
         errors.push(new NscError(ErrorCode.PARSE_MISSING_TITLE));
-    if (errors.length > 0) return { doc: null, errors };
+    if (errors.length > 0) return { doc: null, cardLines: [], errors };
 
     const doc: DeckDocument = {
         title: parseDeckTitle(body.title!),
@@ -315,7 +327,7 @@ export function parseCollect(raw: RawMarkdown): { doc: DeckDocument | null; erro
         meta: prologue.meta,
         cards: body.cards,
     };
-    return { doc, errors };
+    return { doc, cardLines: body.cardLines, errors };
 }
 
 /** Throws the first NscError; use validate() to collect all of them. */

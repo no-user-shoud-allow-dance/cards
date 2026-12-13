@@ -2,14 +2,15 @@
     import { resolve } from "$app/paths";
     import { fade } from "svelte/transition";
     import Button from "#components/shared/ui/Button.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     let { slug, totalCards }: { slug: string; totalCards: number } = $props();
 </script>
 
 <div class="overview-done" in:fade={{ duration: 250 }}>
-    <h2>Übersicht abgeschlossen</h2>
+    <h2>{UI.overviewDoneTitle}</h2>
     <p>
-        Alle {totalCards} Karten wurden angesehen. Starte jetzt den Lernmodus, um Antworten zu bewerten.
+        {UI.overviewDoneText(totalCards)}
     </p>
     <div class="overview-done-actions">
         <Button
@@ -17,10 +18,10 @@
             class="done-btn"
             href={resolve("/(deck)/deck/[slug]", { slug })}
         >
-            Zurück zum Stapel
+            {UI.backToDeck}
         </Button>
         <Button variant="primary" class="done-btn" href={resolve("/(deck)/cram/[slug]", { slug })}>
-            Lernmodus starten
+            {UI.startStudy}
             <span aria-hidden="true">→</span>
         </Button>
     </div>

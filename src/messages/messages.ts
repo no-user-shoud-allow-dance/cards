@@ -1,5 +1,5 @@
 import { type ErrorCode as ErrorCodeType } from "#lib/core/errors";
-import type { DeckType } from "#lib/core/deck/document";
+import type { DeckType, Style } from "#lib/core/deck/document";
 
 /**
  * The message-layer contract: every user-facing string lives in exactly
@@ -96,6 +96,30 @@ export interface Messages {
         printContext: string;
         printImage: string;
         printLearnField: string;
+        /** Print page heading (without the "– NSC" title suffix). */
+        printTitle: string;
+        /** The print count sentence; the count label comes pre-formatted. */
+        printCount: (cards: string) => string;
+        printEmpty: string;
+        /* Print options card (PrintOptions). */
+        printOptionsLabel: string;
+        printGroupContent: string;
+        printGroupTable: string;
+        printGroupPage: string;
+        printGroupStyles: string;
+        printGroupHide: string;
+        printShowContext: string;
+        printShowImages: string;
+        printShowTags: string;
+        printShowTitle: string;
+        printShowHeader: string;
+        printShowNumbers: string;
+        printZebra: string;
+        printShowBorders: string;
+        printPaperRows: string;
+        printWatermark: string;
+        printRenderStyles: string;
+        printHideMooned: string;
         /** Aria label for the box strip / box overview. */
         boxCountsAria: string;
         /** Home hero (H2): welcome line, subline, flip hint. */
@@ -117,6 +141,8 @@ export interface Messages {
         /** Editor seams (H14): pane labels, save flow, error count. */
         editorSourceLabel: string;
         editorPreviewLabel: string;
+        /** Editor preview placeholder while the deck has parse errors. */
+        previewWaitsForValid: string;
         errorsCount: (n: number) => string;
         pureModeState: (on: boolean) => string;
         saveAction: string;
@@ -136,6 +162,328 @@ export interface Messages {
         /** Service-worker update toast (P1). */
         updateAvailable: string;
         updateAction: string;
+
+        /* ── Generic actions & shared labels (i18n sweep, round 2) ── */
+        /** Close button of dialogs, toasts and overlays. */
+        close: string;
+        back: string;
+        cancel: string;
+        confirm: string;
+        share: string;
+        edit: string;
+        print: string;
+        copy: string;
+        /** Bare "Karten" label (pie center, editor column). */
+        cards: string;
+        openSettings: string;
+        /** App logo link: "NSC – zur Startseite". */
+        toHomeAria: string;
+        imageUnavailable: string;
+        frontSide: string;
+        backSide: string;
+
+        /* ── Deck actions (DeckManager title row + buttons) ── */
+        rename: string;
+        move: string;
+        delete: string;
+        deleteConfirm: string;
+        changeFolder: string;
+        changeFolderAria: (folder: string) => string;
+        renameDeck: string;
+        renameDeckAria: (name: string) => string;
+        newDeckName: string;
+        newDeckFolder: string;
+
+        /* ── Study controls & flashcard arias ── */
+        flip: string;
+        next: string;
+        wrong: string;
+        right: string;
+        /** Title of a grading button while the card is face down. */
+        revealFirst: string;
+        helpSearchAria: string;
+        helpSearchTitle: string;
+        mnemonicSearchAria: string;
+        mnemonicSearchTitle: string;
+        showAnswer: string;
+        showFront: string;
+        nextCard: string;
+
+        /* ── Session completion (cram + overview) ── */
+        doneTitle: string;
+        doneAllLearned: string;
+        backToDeck: string;
+        overviewDoneTitle: string;
+        overviewDoneText: (total: number) => string;
+        startStudy: string;
+        /** "Lernzeit gesamt: 3 Min 20 Sek" — the pre-formatted time follows. */
+        studyTimeTotal: (time: string) => string;
+
+        /* ── Deck page (CTAs, box overview, resets) ── */
+        ctaViewCards: string;
+        ctaContinue: string;
+        skipOverview: string;
+        progressLabel: string;
+        overviewState: (done: boolean) => string;
+        browseCards: string;
+        noCardsInBox: string;
+        noCardsInMoonBox: string;
+        resetOverview: string;
+        resetOverviewConfirm: string;
+        resetProgress: string;
+        resetProgressConfirm: string;
+        resetStudyTime: string;
+        resetStudyTimeConfirm: string;
+
+        /* ── Overview mode page ── */
+        overviewBanner: string;
+        cardsViewed: (seen: number, total: number) => string;
+
+        /* ── Home: empty-state sample-deck offer ── */
+        sampleDialogTitle: string;
+        sampleDialogText: string;
+        sampleDialogConfirm: string;
+        sampleDialogLater: string;
+        /** Folder of the imported sample deck. */
+        sampleDeckFolder: string;
+        /** Fallback name when the sample deck has no parseable title. */
+        sampleDeckName: string;
+        sampleImported: string;
+        sampleLoadFailed: string;
+
+        /* ── Error page (+error.svelte) ── */
+        notFoundTitle: string;
+        notFoundText: string;
+        errorTitle: string;
+        unexpectedErrorText: string;
+        toHome: string;
+
+        /* ── Breadcrumbs, sections, offline page, footer ── */
+        breadcrumbsAria: string;
+        sectionCram: string;
+        sectionOverview: string;
+        sectionExport: string;
+        accountTitle: string;
+        offlineTitle: string;
+        offlineText: string;
+        footerImprint: string;
+        /** aria-label of the footer's legal nav. */
+        footerLegalAria: string;
+        footerPrivacy: string;
+        footerLicenses: string;
+
+        /* ── SEO ── */
+        /** Site tagline: the home page's meta description. */
+        siteTagline: string;
+        /** Docs aside heading on a chapter page / on the index. */
+        docsAsideChapter: string;
+        docsAsideOverview: string;
+
+        /* ── Document titles (<svelte:head>) ── */
+        titleEdit: string;
+        titleOverview: string;
+        titleCram: string;
+        titleExport: string;
+        titlePrint: string;
+        titleCreate: string;
+        titleImport: string;
+        titleUpload: string;
+        titleAccount: string;
+        /** Short tab labels of the create/upload/import layout. */
+        tabCreate: string;
+        ioTabsAria: string;
+
+        /* ── Theme setting (account) ── */
+        themeSection: string;
+        themeLight: string;
+        themeDark: string;
+        themeSystem: string;
+
+        /* ── Account desk ── */
+        accountSubtitle: string;
+        statsTitle: string;
+        legendAria: string;
+        /** Pie segment + stat: cards seen in the overview, not yet answered. */
+        inOverview: string;
+        statDecks: string;
+        statCards: string;
+        statLearned: string;
+        statOverview: string;
+        statStudyTime: string;
+        storageTitle: string;
+        storageNote: string;
+        /** Link label inside storageNote. */
+        storageNoteLink: string;
+        outlineProgress: string;
+        outlineSettings: string;
+        outlineFolders: string;
+        outlinePrivacy: string;
+        outlineImpersistent: string;
+        outlineDecksDb: string;
+        foldersCount: (n: number) => string;
+        decksCount: (n: number) => string;
+        /** Storage-outline settings line: "Pur: Ja". */
+        settingsSummary: (pure: string) => string;
+        totalSize: (size: string) => string;
+        syncTitle: string;
+        yes: string;
+        no: string;
+        dangerTitle: string;
+        dangerText: string;
+        deleteAll: string;
+        deleteAllConfirm: string;
+
+        /* ── Deck editor (DeckEditor / EditCardRow) ── */
+        exportMarkdown: string;
+        addFromMarkdown: string;
+        replaceWithMarkdown: string;
+        mdAddTitle: string;
+        mdReplaceTitle: string;
+        mdAddHint: string;
+        /** "Achtung:" lead-in of the replace warning. */
+        mdReplaceCaution: string;
+        mdReplaceHint: string;
+        mdNoValidCards: string;
+        mdAddAction: string;
+        mdReplaceAction: string;
+        exportMdTitle: string;
+        exportMdHint: string;
+        exportPreviewAria: string;
+        copiedToast: string;
+        copyFailedToast: string;
+        saveFileTitle: string;
+        titleLabel: string;
+        titlePlaceholder: string;
+        cardsEditAria: string;
+        noCardsYet: string;
+        selectAllCards: string;
+        actionsCol: string;
+        addCard: string;
+        deleteOneCard: string;
+        deleteManyCards: string;
+        skipOneNote: string;
+        skipManyNote: string;
+        formatIntro: string;
+        formatSelectHint: string;
+        formatHintIntro: string;
+        formatHintOutro: string;
+        formatExtra: string;
+        formatTags: string;
+        formatImage: string;
+        formatMoon: string;
+        selectCard: string;
+        /** Context field placeholder of an editor row. */
+        contextExamplePlaceholder: string;
+        cardImageAria: string;
+        cardImagePlaceholder: string;
+
+        /* ── SourceField style toolbar ── */
+        selectionStyleTitle: (label: string, delim: string) => string;
+        selectionStyleAria: (label: string) => string;
+        /** Inline style names in the current locale (toolbar + print options). */
+        styleNames: Record<Style, string>;
+
+        /* ── Sync peer card ── */
+        syncConnectedToast: string;
+        syncConnecting: string;
+        syncHostOpen: string;
+        syncRunning: string;
+        syncByeLog: string;
+        syncByeToast: string;
+        openHostAction: string;
+        peerIdLabel: string;
+        syncLogAria: string;
+        /** How direct device sync works (WebRTC/PeerJS note). */
+        syncNote: string;
+        syncHostLabel: string;
+        connectAction: string;
+        disconnectAction: string;
+
+        /* ── Export & sharing ── */
+        exportTitle: string;
+        /** Subtitle tail of the export page (after "folder / name – "). */
+        exportSubtitleHint: string;
+        exportScopeAria: string;
+        /** Native share button label with ellipsis. */
+        shareEllipsis: string;
+        shareProgressOnly: string;
+        shareCardsOnly: string;
+        progressLinkTitle: string;
+        deckLinkTitle: string;
+        deckPlusProgress: string;
+        copyLink: string;
+        /** Copy button after success: "Kopiert ✓". */
+        copiedMark: string;
+        copyFailedNote: string;
+        copyProgressLink: string;
+        progressLinkHint: string;
+        cardsLinkHint: string;
+        bothLinkHint: string;
+        progressShareText: string;
+        deckShareText: string;
+        shareVia: string;
+        qrSmallHint: string;
+        qrTooLargeWarning: string;
+        shareUnsupported: string;
+        enlargeQr: string;
+        qrLabel: string;
+        qrNotPossible: string;
+        qrTooLargeText: string;
+        qrCloseHint: string;
+        scanQrAction: string;
+        scannerUnsupported: string;
+        scannerCameraFailed: string;
+        scannerHint: string;
+        serverLinkEncrypted: string;
+        copyServerLink: string;
+        /** Server-link privacy note, split around code/strong markup (A–D + days). */
+        serverLinkNoteA: string;
+        serverLinkNoteB: string;
+        serverLinkNoteC: string;
+        serverLinkDays: string;
+        serverLinkNoteD: string;
+        serverLinkTooLargeNote: string;
+        shareAsServerLink: string;
+
+        /* ── Import / create / upload pages ── */
+        importSubtitle: string;
+        linkLabel: string;
+        importPlaceholder: string;
+        /** "Der Link ist ungültig oder beschädigt. (JSON)" — the reason in parens. */
+        linkInvalidReason: (reason: string) => string;
+        linkInvalid: string;
+        linkMissing: string;
+        progressAdopted: string;
+        createSubtitle: string;
+        createHint: string;
+        createNewDeck: string;
+        uploadSubtitle: string;
+        fileLabel: string;
+        fileReadFailed: string;
+        /** Upload format hint, split around the code spans. */
+        uploadFormatA: string;
+        uploadFormatB: string;
+
+        /* ── Protocol redirect pages ── */
+        openingLink: string;
+        decryptingServerLink: string;
+
+        /* ── Draft flow toasts (draftFlow.ts) ── */
+        draftCreateFailed: string;
+        templateLoadFailed: string;
+
+        /* ── Boot toasts (privacy / impersistent storage) ── */
+        privacyToastText: string;
+        privacyPolicyLink: string;
+        impersistentToastTitle: string;
+        impersistentToastText: string;
+
+        /* ── Deck meta (DeckMeta) ── */
+        metaLanguage: string;
+        metaCount: string;
+        metaAuthor: string;
+        metaSource: string;
+        metaDescription: string;
     };
     /**
      * The 1.0.0 → 2.0.0 data migration (the /migrate landing page the

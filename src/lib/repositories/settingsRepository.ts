@@ -108,8 +108,6 @@ export function normalizePrintOptions(input: unknown): PrintOptionsRecord {
 export interface Settings {
     pureMode: boolean;
     theme: Theme;
-    /** Mistral API key, stored locally only; reserved for upcoming AI features. */
-    mistralApiKey: string;
     privacyToastDismissed: boolean;
     impersistentToastDismissed: boolean;
     /** Print options of /print/[slug] — kept as one object. */
@@ -122,7 +120,6 @@ export function defaultSettings(): Settings {
     return {
         pureMode: false,
         theme: "system",
-        mistralApiKey: "",
         privacyToastDismissed: false,
         impersistentToastDismissed: false,
         printOptions: defaultPrintOptionsRecord(),
@@ -150,7 +147,6 @@ function isSettingsRecord(value: unknown): value is Settings {
     return (
         typeof r.pureMode === "boolean" &&
         typeof r.theme === "string" &&
-        typeof r.mistralApiKey === "string" &&
         typeof r.privacyToastDismissed === "boolean" &&
         typeof r.impersistentToastDismissed === "boolean" &&
         typeof r.printOptions === "object" &&
@@ -167,7 +163,6 @@ function normalizeSettings(record: unknown): Settings {
     return {
         pureMode: r.pureMode === true,
         theme: isTheme(r.theme) ? r.theme : "system",
-        mistralApiKey: typeof r.mistralApiKey === "string" ? r.mistralApiKey : "",
         privacyToastDismissed: r.privacyToastDismissed === true,
         impersistentToastDismissed: r.impersistentToastDismissed === true,
         printOptions: normalizePrintOptions(r.printOptions),

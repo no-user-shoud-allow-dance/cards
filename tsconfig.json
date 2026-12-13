@@ -2,7 +2,7 @@
     "extends": "$app/tsconfig",
     "compilerOptions": {
         "strict": true,
-        "types": ["$app/types", "node", "bun"],
+        "types": ["$app/types", "node"],
         "paths": {
             "#components": ["./src/components/index.ts"],
             "#components/*": ["./src/components/*"],

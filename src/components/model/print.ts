@@ -25,18 +25,6 @@ export function filterPrintCards(cards: FlashCard[], opts: PrintOptionsState): F
     );
 }
 
-/** German label per inline style — the words from the deck-format docs. */
-export const STYLE_LABELS: Record<Style, string> = {
-    bold: "fett",
-    italic: "kursiv",
-    code: "code",
-    underline: "unterstrichen",
-    strike: "durchgestrichen",
-    mark: "markiert",
-    sup: "hochgestellt",
-    sub: "tiefgestellt",
-};
-
 /**
  * The styles to strip before rendering: everything when the master switch
  * is off, otherwise exactly the styles the user unchecked.

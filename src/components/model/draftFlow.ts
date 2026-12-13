@@ -2,6 +2,7 @@ import { goto } from "$app/navigation";
 import { resolve } from "$app/paths";
 import { decks } from "#components";
 import { core, stashDraftDeck, toastStore } from "#lib";
+import { UI } from "#messages/locale.svelte";
 
 /** The barebones deck (frontmatter + header, no cards) from static/decks/. */
 async function barebonesSource(): Promise<string> {
@@ -44,7 +45,7 @@ export async function startDraft(content: string | null): Promise<void> {
             core.setDeckTitleSource(await barebonesSource(), name)
         );
         if (fallback.deck) return gotoEditor(fallback.deck.slug);
-        toastStore.error(fallback.errors[0] ?? "Der Entwurf konnte nicht erstellt werden.");
+        toastStore.error(fallback.errors[0] ?? UI.draftCreateFailed);
         return;
     }
     try {
@@ -52,8 +53,8 @@ export async function startDraft(content: string | null): Promise<void> {
             core.setDeckTitleSource(await barebonesSource(), name)
         );
         if (result.deck) return gotoEditor(result.deck.slug);
-        toastStore.error(result.errors[0] ?? "Der Entwurf konnte nicht erstellt werden.");
+        toastStore.error(result.errors[0] ?? UI.draftCreateFailed);
     } catch {
-        toastStore.error("Die Vorlage (barebones-deck.md) konnte nicht geladen werden.");
+        toastStore.error(UI.templateLoadFailed);
     }
 }

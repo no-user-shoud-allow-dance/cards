@@ -69,7 +69,6 @@ const V1 = {
         overviewDone: "kk_overview_done",
         studyTime: "kk_study_time",
         pure: "kk_pure",
-        mistralApiKey: "kk_mistral_api_key",
         privacyToastDismissed: "kk_privacy_toast_dismissed",
         impersistentToastDismissed: "kk_impersistent_toast_dismissed",
         timerState: "kk_timer_state",
@@ -346,15 +345,13 @@ async function migrateSettings(): Promise<V1toV2SettingsOutcome> {
     const pure = readLocalFlag(V1.keys.pure);
     const privacy = readLocalFlag(V1.keys.privacyToastDismissed);
     const impersistent = readLocalFlag(V1.keys.impersistentToastDismissed);
-    const mistral = readLocalJson(V1.keys.mistralApiKey);
-    if (pure === null && privacy === null && impersistent === null && mistral === null) {
+    if (pure === null && privacy === null && impersistent === null) {
         return "none";
     }
     const settings = defaultSettings();
     if (pure !== null) settings.pureMode = pure;
     if (privacy !== null) settings.privacyToastDismissed = privacy;
     if (impersistent !== null) settings.impersistentToastDismissed = impersistent;
-    if (typeof mistral === "string") settings.mistralApiKey = mistral;
     await (await createSettingsRepository()).put(settings);
     return "migrated";
 }

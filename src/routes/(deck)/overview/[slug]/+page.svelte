@@ -12,6 +12,7 @@
     } from "#components";
     import type { LoadedDeck } from "#components";
     import { messages, toastStore } from "#lib";
+    import { canonicalUrl } from "#messages/seo";
 
     let { data } = $props();
 
@@ -40,7 +41,9 @@
 </script>
 
 <svelte:head>
-    <title>Übersicht – NSC</title>
+    <title>{messages.UI.titleOverview} – NSC</title>
+    <link rel="canonical" href={canonicalUrl(`/overview/${data.slug}`)} />
+    <meta property="og:url" content={canonicalUrl(`/overview/${data.slug}`)} />
 </svelte:head>
 
 <svelte:window onkeydown={session.handleKeydown} />
@@ -48,10 +51,10 @@
 <StudyLayout fullHeight>
     {#snippet top()}
         {#if session.currentCard}
-            <div class="overview-banner">Übersichtsmodus – Karten werden nicht bewertet</div>
+            <div class="overview-banner">{messages.UI.overviewBanner}</div>
             <div class="overview-progress">
                 <span class="overview-progress-label">
-                    {session.seenCount} / {session.totalCards} Karten angesehen
+                    {messages.UI.cardsViewed(session.seenCount, session.totalCards)}
                 </span>
                 <span class="overview-progress-bar">
                     <ProgressBar ratio={session.progressRatio} color="overview" />
@@ -79,7 +82,7 @@
                 />
             {/key}
         {:else}
-            <DeckEmpty text="Keine Karten verfügbar." />
+            <DeckEmpty text={messages.UI.emptyNoCards} />
         {/if}
     {/snippet}
 

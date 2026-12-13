@@ -1,6 +1,8 @@
 <script lang="ts">
     import { Card, PageHeader, startDraft } from "#components";
     import { toastStore } from "#lib";
+    import { UI } from "#messages/locale.svelte";
+    import { canonicalUrl } from "#messages/seo";
 
     // Selecting a file creates a draft deck (`Draft-{n}`) in "Drafts" with
     // the file's content and opens it in the editor.
@@ -11,7 +13,7 @@
         try {
             await startDraft(await file.text());
         } catch {
-            toastStore.error("Die Datei konnte nicht gelesen werden.");
+            toastStore.error(UI.fileReadFailed);
         } finally {
             // Reset the input so the same file can be selected again.
             input.value = "";
@@ -20,16 +22,16 @@
 </script>
 
 <svelte:head>
-    <title>Hochladen – NSC</title>
+    <title>{UI.titleUpload} – NSC</title>
+    <meta name="description" content={UI.uploadSubtitle} />
+    <link rel="canonical" href={canonicalUrl("/upload")} />
+    <meta property="og:url" content={canonicalUrl("/upload")} />
 </svelte:head>
 
-<PageHeader
-    title="Hochladen"
-    subtitle="Wähle eine .md-Datei aus – daraus wird ein Entwurf „Draft-{'{n}'}“ im Ordner „Drafts“, den du im Editor prüfen und anpassen kannst."
-/>
+<PageHeader title={UI.titleUpload} subtitle={UI.uploadSubtitle} />
 
-<Card class="upload-card" padding="lg" aria-label="Hochladen">
-    <label class="field-label" for="upload-file">Datei (.md)</label>
+<Card class="upload-card" padding="lg" aria-label={UI.titleUpload}>
+    <label class="field-label" for="upload-file">{UI.fileLabel}</label>
     <input
         id="upload-file"
         type="file"
@@ -38,8 +40,9 @@
         class="file-input"
     />
     <p class="hint">
-        Format: eine Zeile <code># Titel</code> und pro Karte eine Zeile
-        <code>Vorderseite - Rückseite</code>.
+        {UI.uploadFormatA}<code># Titel</code>{UI.uploadFormatB}<code>
+            Vorderseite - Rückseite
+        </code>.
     </p>
 </Card>
 

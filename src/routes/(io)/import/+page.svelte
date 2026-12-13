@@ -4,6 +4,7 @@
     import { resolve } from "$app/paths";
     import { Button, Card, PageHeader, QrScanner, decks, startDraft } from "#components";
     import { UI } from "#messages/locale.svelte";
+    import { canonicalUrl } from "#messages/seo";
     import {
         STORAGE,
         ServerShareError,
@@ -34,14 +35,14 @@
         try {
             record = JSON.parse(raw) as typeof record;
         } catch {
-            toastStore.error("Der Link ist ungültig oder beschädigt. (JSON)");
+            toastStore.error(UI.linkInvalidReason("JSON"));
             return;
         }
         if (record.kind === "c" || record.kind === "k") {
             const body = record.body as { c?: string } | undefined;
             const markdown = body?.c;
             if (typeof markdown !== "string") {
-                toastStore.error("Der Link ist ungültig oder beschädigt. (Type)");
+                toastStore.error(UI.linkInvalidReason("Type"));
                 return;
             }
             // Deck link: a draft (`Draft-{n}`) in "Drafts" is created with
@@ -58,7 +59,7 @@
                   }
                 | undefined;
             if (typeof body?.head !== "string" || !Array.isArray(body.c)) {
-                toastStore.error("Der Link ist ungültig oder beschädigt. (Array)");
+                toastStore.error(UI.linkInvalidReason("Array"));
                 return;
             }
             const markdown = body.head + "\n" + body.c.map((t) => t[0]).join("\n") + "\n";
@@ -79,13 +80,13 @@
                     return;
                 }
                 await decks.importProgress(target.slug, state);
-                toastStore.success("Fortschritt übernommen.");
+                toastStore.success(UI.progressAdopted);
                 goto(resolve("/"));
             } catch (e) {
                 toastStore.error(
                     e instanceof core.NscError
                         ? messages.errorMessage(e.code)
-                        : "Der Link ist ungültig oder beschädigt. (Progress)"
+                        : UI.linkInvalidReason("Progress")
                 );
             }
             return;
@@ -94,13 +95,13 @@
             goto(resolve("/account"));
             return;
         }
-        toastStore.error("Der Link ist ungültig oder beschädigt. (Protocol)");
+        toastStore.error(UI.linkInvalidReason("Protocol"));
     }
 
     async function importLink(): Promise<void> {
         const rawInput = linkInput.trim();
         if (!rawInput) {
-            toastStore.error("Bitte füge einen Link ein.");
+            toastStore.error(UI.linkMissing);
             return;
         }
         // Canonical path links — `/c/…`, `/p/…`, `/t/…`, `/s/…` and
@@ -111,9 +112,7 @@
             link = await core.parseLink(rawInput);
         } catch (e) {
             toastStore.error(
-                e instanceof core.NscError
-                    ? messages.errorMessage(e.code)
-                    : "Der Link ist ungültig oder beschädigt."
+                e instanceof core.NscError ? messages.errorMessage(e.code) : UI.linkInvalid
             );
             return;
         }
@@ -126,9 +125,7 @@
                 await handlePending(JSON.stringify({ kind: "k", body: { c: markdown } }));
             } catch (error) {
                 toastStore.error(
-                    error instanceof ServerShareError
-                        ? error.message
-                        : "Der Link ist ungültig oder beschädigt."
+                    error instanceof ServerShareError ? error.message : UI.linkInvalid
                 );
             } finally {
                 busy = false;
@@ -146,26 +143,26 @@
 </script>
 
 <svelte:head>
-    <title>Importieren – NSC</title>
+    <title>{UI.titleImport} – NSC</title>
+    <meta name="description" content={UI.importSubtitle} />
+    <link rel="canonical" href={canonicalUrl("/import")} />
+    <meta property="og:url" content={canonicalUrl("/import")} />
 </svelte:head>
 
-<PageHeader
-    title="Importieren"
-    subtitle="Füge einen geteilten Link ein. Stapel-Links (/c/…, /t/…) werden als Entwurf „Draft-{'{n}'}“ im Ordner „Drafts“ im Editor geöffnet; Fortschritt-Links (/p/…) gelten für einen bestehenden Stapel; Server-Links (/k/…) werden lokal entschlüsselt."
-/>
+<PageHeader title={UI.titleImport} subtitle={UI.importSubtitle} />
 
 <Card class="panel" padding="lg">
-    <label class="field-label" for="import-link">Link</label>
+    <label class="field-label" for="import-link">{UI.linkLabel}</label>
     <textarea
         id="import-link"
         rows="3"
         bind:value={linkInput}
-        placeholder={"https://…/c/…, /p/…, /t/… oder Server-Link …/k/{id}.{key}"}
+        placeholder={UI.importPlaceholder}
         spellcheck="false"></textarea>
     <QrScanner onScan={(value) => (linkInput = value)} />
     <div class="actions">
         <Button variant="primary" onclick={importLink} {busy} busyLabel={UI.busyDecrypting}>
-            Importieren
+            {UI.titleImport}
         </Button>
     </div>
 </Card>

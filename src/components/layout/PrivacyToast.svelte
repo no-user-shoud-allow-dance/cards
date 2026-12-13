@@ -4,6 +4,7 @@
     import { route, useSettingsReady } from "#components";
     import { toastStore } from "#lib/state/toasts.svelte";
     import { settingsStore } from "#lib/state/settings.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     const settingsReady = useSettingsReady();
     let toastId: number | null = $state(null);
@@ -22,19 +23,14 @@
         const onLegalPage = route.isLegalPage;
         const dismissed = settingsStore.privacyToastDismissed;
         if (!dismissed && !onLegalPage && toastId === null) {
-            toastId = toastStore.show(
-                "Bitte lies unsere Datenschutzerklärung, bevor du die App nutzt.",
-                "info",
-                0,
-                {
-                    actionLabel: "Datenschutzerklärung",
-                    onAction: () => {
-                        persistDismiss();
-                        goto(resolve("/(docs)/legal/datenschutz"));
-                    },
-                    onDismiss: persistDismiss,
-                }
-            );
+            toastId = toastStore.show(UI.privacyToastText, "info", 0, {
+                actionLabel: UI.privacyPolicyLink,
+                onAction: () => {
+                    persistDismiss();
+                    goto(resolve("/(docs)/legal/datenschutz"));
+                },
+                onDismiss: persistDismiss,
+            });
         } else if ((dismissed || onLegalPage) && toastId !== null) {
             // Either the dismissal flipped while the toast was up (click,
             // settings reset) or a legal page is on screen — take it down.

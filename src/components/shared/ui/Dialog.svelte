@@ -3,6 +3,7 @@
     import type { Snippet } from "svelte";
     import type { HTMLAttributes } from "svelte/elements";
     import type { DialogType } from "#lib/state/dialog.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     // `class` arrives via rest and is merged into the class expression; other
     // attributes fall through to the dialog panel via {...rest}.
@@ -23,6 +24,9 @@
         footer?: Snippet;
     } & HTMLAttributes<HTMLDivElement> = $props();
 
+    let panel = $state<HTMLDivElement | null>(null);
+    let previouslyFocused: HTMLElement | null = null;
+
     function closeModal(): void {
         open = false;
         onclose?.();
@@ -32,10 +36,49 @@
         if (event.target === event.currentTarget) closeModal();
     }
 
+    // Focus management (a11y): focus moves into the dialog when it opens
+    // and back to the trigger when it closes; while it is open, Tab stays
+    // inside — the markup promises aria-modal="true".
+    $effect(() => {
+        if (!open) return;
+        previouslyFocused = document.activeElement as HTMLElement | null;
+        panel?.focus();
+        return () => {
+            previouslyFocused?.focus?.();
+            previouslyFocused = null;
+        };
+    });
+
+    const FOCUSABLE = [
+        "a[href]",
+        "button:not([disabled])",
+        "textarea:not([disabled])",
+        "input:not([disabled])",
+        "select:not([disabled])",
+        '[tabindex]:not([tabindex="-1"])',
+    ].join(", ");
+
     function handleKeydown(event: KeyboardEvent): void {
         if (event.key === "Escape" && open) {
             event.stopPropagation();
             closeModal();
+            return;
+        }
+        if (event.key !== "Tab" || !open || !panel) return;
+        const focusable = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)];
+        if (focusable.length === 0) return;
+        const first = focusable[0]!;
+        const last = focusable[focusable.length - 1]!;
+        const active = document.activeElement;
+        if (!panel.contains(active)) {
+            event.preventDefault();
+            first.focus();
+        } else if (event.shiftKey && (active === first || active === panel)) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && active === last) {
+            event.preventDefault();
+            first.focus();
         }
     }
 </script>
@@ -57,6 +100,8 @@
             role="dialog"
             aria-modal="true"
             aria-label={title}
+            bind:this={panel}
+            tabindex="-1"
             in:scale={{ duration: 200, start: 0.96 }}
             out:scale={{ duration: 150, start: 0.96 }}
         >
@@ -65,7 +110,7 @@
                 <button
                     type="button"
                     class="dialog-close"
-                    aria-label="Schließen"
+                    aria-label={UI.close}
                     onclick={closeModal}
                 >
                     <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
@@ -112,6 +157,13 @@
         background: var(--surface);
         box-shadow: var(--shadow-card);
         overflow: hidden;
+
+        /* The panel is the programmatic focus target of the focus trap —
+           it is not an interactive control, so it shows no focus ring;
+           the focusable controls inside keep theirs. */
+        &:focus {
+            outline: none;
+        }
     }
 
     /* Header sit on a slightly darker grade of the bg. */

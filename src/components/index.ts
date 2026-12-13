@@ -132,8 +132,6 @@ export { default as PrintIcon } from "#components/icons/PrintIcon.svelte";
 
 export { default as QrIcon } from "#components/icons/QrIcon.svelte";
 
-export { default as SearchIcon } from "#components/icons/SearchIcon.svelte";
-
 export { default as ShareIcon } from "#components/icons/ShareIcon.svelte";
 
 export { default as SunIcon } from "#components/icons/SunIcon.svelte";

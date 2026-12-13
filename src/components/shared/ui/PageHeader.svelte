@@ -9,6 +9,7 @@
     let {
         title,
         subtitle,
+        level = 1,
         compact = false,
         oneliner = false,
         actions,
@@ -17,6 +18,8 @@
         /** Page title; pass a snippet for a custom (e.g. editable) title. */
         title: string | Snippet<[]>;
         subtitle?: string | Snippet<[]>;
+        /** Heading level of the title (a page with its own h1 passes 2). */
+        level?: 1 | 2;
         /** Tighter subtitle spacing when content follows directly. */
         compact?: boolean;
         oneliner?: boolean;
@@ -25,13 +28,23 @@
 </script>
 
 <header {...rest} class={["page-header", rest.class]} class:oneliner>
-    <h1 class="page-title">
-        {#if typeof title === "string"}
-            {title}
-        {:else}
-            {@render title()}
-        {/if}
-    </h1>
+    {#if level === 1}
+        <h1 class="page-title">
+            {#if typeof title === "string"}
+                {title}
+            {:else}
+                {@render title()}
+            {/if}
+        </h1>
+    {:else}
+        <h2 class="page-title">
+            {#if typeof title === "string"}
+                {title}
+            {:else}
+                {@render title()}
+            {/if}
+        </h2>
+    {/if}
     {#if typeof title === "string"}
         <p class="page-subtitle" class:compact>{subtitle}</p>
     {:else if typeof subtitle !== "string" && subtitle}

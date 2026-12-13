@@ -1,6 +1,7 @@
 <script lang="ts">
     import QRCodeStyling from "qr-code-styling";
     import FullscreenOverlay from "#components/sharing/FullscreenOverlay.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     let { value, size = 200 }: { value: string; size?: number } = $props();
 
@@ -117,12 +118,12 @@
         class="qr-code"
         class:qr-code--hidden={qrFailed}
         onclick={openFullscreen}
-        title="QR-Code vergrößern"
-        aria-label="QR-Code vergrößern"
+        title={UI.enlargeQr}
+        aria-label={UI.enlargeQr}
         aria-haspopup="dialog"
         tabindex={qrFailed ? -1 : 0}
     >
-        <div bind:this={container} role="img" aria-label="QR-Code"></div>
+        <div bind:this={container} role="img" aria-label={UI.qrLabel}></div>
     </button>
     {#if qrFailed}
         <!-- Payload too long for a QR code: clear warning instead of an
@@ -149,9 +150,9 @@
                 />
                 <circle cx="12" cy="17.3" r="1.1" fill="currentColor" />
             </svg>
-            <p class="qr-failed-title">QR-Code nicht möglich</p>
+            <p class="qr-failed-title">{UI.qrNotPossible}</p>
             <p class="qr-failed-text">
-                Der Stapel ist zu groß für einen QR-Code. Kopiere den Link oder nutze „Teilen …“.
+                {UI.qrTooLargeText}
             </p>
         </div>
     {/if}
@@ -159,14 +160,14 @@
 
 <FullscreenOverlay
     open={fullscreen}
-    label="QR-Code"
+    label={UI.qrLabel}
     onclose={closeFullscreen}
     restoreFocus={() => trigger}
 >
     <div class="qr-fullscreen">
         <div bind:this={fullscreenContainer} class="qr-fullscreen-canvas"></div>
     </div>
-    <p class="qr-hint">Klicken oder Esc zum Schließen</p>
+    <p class="qr-hint">{UI.qrCloseHint}</p>
 </FullscreenOverlay>
 
 <style lang="postcss">

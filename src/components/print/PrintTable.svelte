@@ -254,7 +254,9 @@
     }
 
     /* Print: the header row repeats on every page, rows never split, and
-       zebra backgrounds are kept (browsers drop backgrounds by default). */
+       zebra backgrounds are kept (browsers drop backgrounds by default).
+       Colors come from the print area's paper token mapping — the same
+       tokens serve screen and print, no per-rule overrides needed. */
     @media print {
         .print-table thead {
             display: table-header-group;
@@ -263,10 +265,6 @@
         .print-table tr {
             break-inside: avoid;
             page-break-inside: avoid;
-        }
-
-        .print-table td {
-            border-color: var(--border-strong);
         }
 
         .print-table.zebra .card-row.alt > td {

@@ -1,3 +1,4 @@
+import { SvelteMap } from "svelte/reactivity";
 import { decks } from "#components/model/decks.svelte";
 import { displayFront, displayBack } from "#components/model/display";
 import { handleStudyKeydown, useCardActions } from "#components/composables/useCardActions";
@@ -21,9 +22,14 @@ export function useOverviewSession(resolveDeck: () => LoadedDeck | null, getSlug
     let index = $state(-1);
     let finished = $state(false);
 
+    // O(1) card lookup by positional id (the pattern of the decks facade).
+    const cardsById = $derived(
+        deck ? new SvelteMap(deck.cards.map((c): [string, FlashCard] => [c.id, c])) : null
+    );
+
     const currentCard = $derived<FlashCard | null>(
-        deck && index >= 0 && index < queue.length
-            ? (deck.cards.find((c) => c.id === queue[index]) ?? null)
+        cardsById && index >= 0 && index < queue.length
+            ? (cardsById.get(queue[index]!) ?? null)
             : null
     );
 
@@ -55,6 +61,17 @@ export function useOverviewSession(resolveDeck: () => LoadedDeck | null, getSlug
 
     const canGoBack = $derived(index > 0);
 
+    /** Fisher-Yates shuffle — a uniform permutation (the old
+        `sort(() => Math.random() - 0.5)` was biased and not uniform). */
+    function shuffled<T>(items: T[]): T[] {
+        const out = [...items];
+        for (let i = out.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [out[i], out[j]] = [out[j]!, out[i]!];
+        }
+        return out;
+    }
+
     function start(): void {
         if (!deck || deck.cards.length === 0) {
             finished = true;
@@ -65,7 +82,7 @@ export function useOverviewSession(resolveDeck: () => LoadedDeck | null, getSlug
             finished = true;
             return;
         }
-        queue = [...deck.cards].map((c) => c.id).sort(() => Math.random() - 0.5);
+        queue = shuffled(deck.cards).map((c) => c.id);
         index = 0;
         finished = false;
     }

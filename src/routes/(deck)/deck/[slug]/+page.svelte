@@ -17,6 +17,7 @@
     } from "#components";
     import type { BoxGroup, LoadedDeck } from "#components";
     import { BOX_COUNT, messages } from "#lib";
+    import { canonicalUrl } from "#messages/seo";
 
     import { resolve } from "$app/paths";
     import { fade } from "svelte/transition";
@@ -49,9 +50,9 @@
     });
 
     const ctaLabel = $derived.by(() => {
-        if (!hasProgress && !overviewDone) return "Karten ansehen";
-        if (!hasProgress && overviewDone) return "Lernmodus starten";
-        return "Weiterlernen";
+        if (!hasProgress && !overviewDone) return messages.UI.ctaViewCards;
+        if (!hasProgress && overviewDone) return messages.UI.startStudy;
+        return messages.UI.ctaContinue;
     });
 
     const isOverviewCta = $derived(!hasProgress && !overviewDone);
@@ -99,6 +100,8 @@
 
 <svelte:head>
     <title>{deck.name} – NSC</title>
+    <link rel="canonical" href={canonicalUrl(`/deck/${deck.slug}`)} />
+    <meta property="og:url" content={canonicalUrl(`/deck/${deck.slug}`)} />
 </svelte:head>
 
 <Page>
@@ -109,7 +112,7 @@
     {/if}
 
     {#if deck.cards.length === 0}
-        <p class="empty">Dieser Stapel enthält keine Karten.</p>
+        <p class="empty">{messages.UI.emptyDeck}</p>
     {:else}
         <!-- Hero CTA: the primary action is the most prominent element.
              Drafts never reach this page — the (deck) layout bounces
@@ -117,10 +120,10 @@
         <Card class="hero-cta" padding="lg">
             <div class="hero-cta-inner">
                 <div class="hero-cta-info">
-                    <span class="hero-cta-label">Lernfortschritt</span>
+                    <span class="hero-cta-label">{messages.UI.progressLabel}</span>
                     {#if overviewDone || hasProgress}
                         <span class="hero-cta-count">
-                            {learnedCount} / {deck.cards.length} gelernt
+                            {messages.UI.learnedOf(learnedCount, deck.cards.length)}
                         </span>
                     {:else}
                         <span class="hero-cta-count">
@@ -131,12 +134,12 @@
                     <ProgressBar ratio={learningRatio} height="5px" />
                     {#if overviewDone || !hasProgress}
                         <span class="hero-cta-overview">
-                            Übersicht: {overviewDone ? "abgeschlossen" : "nicht begonnen"}
+                            {messages.UI.overviewState(overviewDone)}
                         </span>
                     {/if}
                     {#if studyTimeMs > 0}
                         <span class="hero-cta-overview">
-                            Lernzeit gesamt: {messages.UI.studyTime(studyTimeMs)}
+                            {messages.UI.studyTimeTotal(messages.UI.studyTime(studyTimeMs))}
                         </span>
                     {/if}
                 </div>
@@ -163,7 +166,7 @@
                                     );
                                 }}
                             >
-                                Übersicht überspringen
+                                {messages.UI.skipOverview}
                             </Button>
                         {/if}
                     </div>
@@ -172,19 +175,24 @@
         </Card>
 
         <!-- Box overview: browse cards by Leitner box -->
-        <section class="box-section" aria-label="Karten stöbern">
-            <SectionLabel>Karten stöbern</SectionLabel>
+        <section class="box-section" aria-label={messages.UI.browseCards}>
+            <SectionLabel>{messages.UI.browseCards}</SectionLabel>
             <BoxTabs groups={boxGroups} bind:activeBox />
 
             <Card class="box-panel" padding="sm" bg="soft">
-                <div role="tabpanel">
+                <div
+                    role="tabpanel"
+                    id="box-panel"
+                    aria-labelledby="box-panel-tab-{activeBox}"
+                    tabindex="0"
+                >
                     {#key activeBox}
                         <div in:fade={{ duration: 200 }}>
                             {#if !activeGroup || activeGroup.cards.length === 0}
                                 <p class="empty">
                                     {activeGroup?.box === MOON_BOX
-                                        ? "Keine Karten in der Mond-Box."
-                                        : "Keine Karten in dieser Box."}
+                                        ? messages.UI.noCardsInMoonBox
+                                        : messages.UI.noCardsInBox}
                                 </p>
                             {:else}
                                 <CardList
@@ -206,8 +214,8 @@
                 {#if overviewDone}
                     <ResetButton
                         variant="neutral"
-                        label="Übersicht zurücksetzen"
-                        confirmText="Übersicht für diesen Stapel zurücksetzen?"
+                        label={messages.UI.resetOverview}
+                        confirmText={messages.UI.resetOverviewConfirm}
                         onReset={() => {
                             void decks.clearOverview(
                                 deck.slug,
@@ -221,8 +229,8 @@
                 {/if}
                 {#if studyTimeMs > 0}
                     <ResetButton
-                        label="Lernzeit zurücksetzen"
-                        confirmText="Lernzeit für diesen Stapel zurücksetzen?"
+                        label={messages.UI.resetStudyTime}
+                        confirmText={messages.UI.resetStudyTimeConfirm}
                         onReset={() => void decks.resetStudyTime(deck.slug)}
                     />
                 {/if}

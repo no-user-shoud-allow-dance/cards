@@ -2,6 +2,7 @@
     import { SvelteSet } from "svelte/reactivity";
     import type { HTMLAttributes } from "svelte/elements";
     import type { CardImage } from "#lib/core/deck/document";
+    import { UI } from "#messages/locale.svelte";
 
     // `class` arrives via rest and is merged into the class expression.
     let {
@@ -28,7 +29,7 @@
     <div {...rest} class={["card-images", rest.class]} class:thumb={variant === "thumb"}>
         {#each images as image, i (i)}
             {#if failed.has(image.url)}
-                <span class="image-fallback">{image.alt || "Bild nicht verfügbar"}</span>
+                <span class="image-fallback">{image.alt || UI.imageUnavailable}</span>
             {:else}
                 <!-- Real img element — never {@html}; Svelte escapes src/alt. -->
                 <img

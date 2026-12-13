@@ -13,8 +13,10 @@
         folderLabel,
     } from "#components";
     import type { LoadedDeck } from "#components";
+    import type { FlashCard } from "#components/model/deckView";
     import { core, messages, readDraftDeck } from "#lib";
     import { UI } from "#messages/locale.svelte";
+    import { canonicalUrl } from "#messages/seo";
 
     let { data } = $props();
     // The (deck) layout renders this page only when the deck exists.
@@ -67,33 +69,67 @@
         raw.trim() ? parsed.errors.map((e) => messages.errorMessage(e.code)) : []
     );
 
+    // ── Hover sync: preview row ⇄ source line (items 1+2). ──────────
+    // `hoveredCard` is the preview row under the pointer (its id is the
+    // card index there); `activeLine` is the editor's caret/hover line.
+    let hoveredCard = $state<number | null>(null);
+    let activeLine = $state<number | null>(null);
+
+    const cardLines = $derived(parsed.cardLines);
+
+    // Preview → source: the source line that defines the hovered card.
+    const hoveredLine = $derived(hoveredCard !== null ? (cardLines[hoveredCard] ?? null) : null);
+
+    // Source → preview: the first card defined on the active line
+    // (blank/comment/title lines match no card).
+    const activeCardId = $derived.by(() => {
+        if (activeLine === null) return null;
+        const index = cardLines.indexOf(activeLine);
+        return index === -1 ? null : `${index}`;
+    });
+
+    function onHoverCard(card: FlashCard | null): void {
+        hoveredCard = card === null ? null : Number(card.id);
+    }
+
+    function onActiveLine(line: number | null): void {
+        activeLine = line;
+    }
+
     // Formats the raw markdown in place (currently: blank lines around
     // the title). Safe on invalid intermediate states — no title, no-op.
     function format(): void {
         raw = core.formatDeckSource(raw);
     }
 
-    // "Speichern" opens the folder scene (content is not persisted yet).
+    // "Speichern": a draft picks its folder on the first save (the
+    // overlay); a saved deck keeps its folder and persists directly.
     function save(): void {
         saveError = null;
         if (errors.length > 0) {
             saveError = UI.saveBlocked;
             return;
         }
-        folderValue = folderLabel(deck.folders);
-        choosingFolder = true;
+        if (deck.folders.includes(core.DRAFT_FOLDER)) {
+            folderValue = folderLabel(deck.folders);
+            choosingFolder = true;
+            return;
+        }
+        void persist();
     }
 
-    // The folder scene's confirm: persist content, then move the deck to
-    // the chosen folder — the `#drafts` tag is dropped on the first save.
-    async function confirmSave(): Promise<void> {
+    // Shared persist step of both save paths: content first, then the
+    // draft's folder move (if any) — one write path, one error path.
+    async function persist(move?: { folder: string }): Promise<void> {
         busy = true;
         try {
             await decks.updateRaw(deck.slug, raw);
-            await decks.update(deck.slug, {
-                folder: folderValue,
-                dropFolders: [core.DRAFT_FOLDER],
-            });
+            if (move) {
+                await decks.update(deck.slug, {
+                    folder: move.folder,
+                    dropFolders: [core.DRAFT_FOLDER],
+                });
+            }
             goto(resolve("/(deck)/deck/[slug]", { slug: deck.slug }));
         } catch (error) {
             // Map the code at the boundary (e.g. FOLDER_RESERVED_PREFIX
@@ -103,10 +139,18 @@
             choosingFolder = false;
         }
     }
+
+    // The folder scene's confirm: persist content, then move the deck to
+    // the chosen folder — the `#drafts` tag is dropped on the first save.
+    function confirmSave(): void {
+        void persist({ folder: folderValue });
+    }
 </script>
 
 <svelte:head>
-    <title>Stapel bearbeiten – NSC</title>
+    <title>{UI.titleEdit} – NSC</title>
+    <link rel="canonical" href={canonicalUrl(`/edit/${deck.slug}`)} />
+    <meta property="og:url" content={canonicalUrl(`/edit/${deck.slug}`)} />
 </svelte:head>
 
 <!-- Fullscreen editor: no content-width cap, no auto margins — the
@@ -134,6 +178,8 @@
                 bind:value={raw}
                 errors={parsed.errors}
                 ariaLabel={UI.editorSourceAria}
+                highlightLine={hoveredLine}
+                {onActiveLine}
             />
             {#if errors.length > 0}
                 <!-- H14: parse errors as a bottom strip of the editor pane,
@@ -157,7 +203,7 @@
                     <span class="pure-note">{UI.pureMode}: {UI.pureModeState(pureMode)}</span>
                 {/if}
             </div>
-            <DeckPreview {doc} {pureMode} />
+            <DeckPreview {doc} {pureMode} activeId={activeCardId} {onHoverCard} />
         </aside>
     </div>
 
@@ -166,7 +212,13 @@
     {/if}
 
     <div class="header-actions">
-        <Button variant="primary" onclick={save} disabled={errors.length > 0}>
+        <Button
+            variant="primary"
+            onclick={save}
+            disabled={errors.length > 0}
+            {busy}
+            busyLabel={UI.busySaving}
+        >
             {UI.saveAction}
         </Button>
         <Button href={resolve("/(deck)/deck/[slug]", { slug: deck.slug })}>

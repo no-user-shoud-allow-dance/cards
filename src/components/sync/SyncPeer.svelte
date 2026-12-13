@@ -6,6 +6,7 @@
     import TextInput from "#components/shared/ui/TextInput.svelte";
     import QrCode from "#components/sharing/QrCode.svelte";
     import QrScanner from "#components/sharing/QrScanner.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     let hostPeerId = $state("");
 
@@ -13,7 +14,7 @@
     let wasConnected = $state(false);
     $effect(() => {
         if (syncStore.status === "connected" && !wasConnected) {
-            toastStore.success("Verbunden – die Daten werden synchronisiert.");
+            toastStore.success(UI.syncConnectedToast);
         }
         wasConnected = syncStore.status === "connected";
     });
@@ -26,11 +27,11 @@
 
     const statusText = $derived(
         syncStore.status === "hosting"
-            ? "Host offen – warte auf das andere Gerät."
+            ? UI.syncHostOpen
             : syncStore.status === "connecting"
-              ? "Verbinde …"
+              ? UI.syncConnecting
               : syncStore.status === "connected"
-                ? "Verbunden – Sync läuft."
+                ? UI.syncRunning
                 : null
     );
 
@@ -42,8 +43,8 @@
     // cleared by destroyPeer, so the bye line is added afterwards).
     function handleDisconnect(): void {
         syncStore.destroyPeer();
-        syncStore.addLog("[sync] bye – Verbindung getrennt. Tschüss!");
-        toastStore.success("Tschüss! Bis zum nächsten Sync.");
+        syncStore.addLog(UI.syncByeLog);
+        toastStore.success(UI.syncByeToast);
     }
 
     function handleScan(value: string): void {
@@ -53,15 +54,12 @@
 
 <div class="sync-peer">
     <p class="sync-note">
-        Synchronisiere dieses Gerät direkt mit einem anderen Gerät (WebRTC über PeerJS – die Daten
-        verlassen die Geräte nicht, nur die Peer-ID läuft über den Signalisierungs-Server). Beide
-        Geräte müssen online sein. Die Peer-ID ist das gemeinsame Secret: sie wird per QR-Code oder
-        abgetippt übertragen.
+        {UI.syncNote}
     </p>
 
     {#if syncStore.status === "hosting" && syncStore.peerId}
         <p class="host-label">
-            Peer-ID dieses Geräts – auf dem anderen Gerät eingeben oder QR scannen:
+            {UI.syncHostLabel}
         </p>
         <div class="host-body">
             <QrCode value={syncStore.peerId} size={160} />
@@ -81,23 +79,23 @@
 
     {#if !busy}
         <div class="actions">
-            <Button variant="primary" onclick={hostSync}>Als Host öffnen</Button>
+            <Button variant="primary" onclick={hostSync}>{UI.openHostAction}</Button>
         </div>
         <div class="join">
             <TextInput
-                label="Peer-ID des anderen Geräts"
+                label={UI.peerIdLabel}
                 id="sync-host-peer-id"
                 bind:value={hostPeerId}
                 placeholder="nsc-…"
             />
             <Button variant="secondary" onclick={handleJoin} disabled={!hostPeerId.trim()}>
-                Verbinden
+                {UI.connectAction}
             </Button>
             <QrScanner onScan={handleScan} />
         </div>
     {:else}
         <div class="actions">
-            <Button variant="secondary" onclick={handleDisconnect}>Trennen</Button>
+            <Button variant="secondary" onclick={handleDisconnect}>{UI.disconnectAction}</Button>
         </div>
     {/if}
 
@@ -107,7 +105,7 @@
             rows="6"
             readonly
             value={syncStore.logs.join("\n")}
-            aria-label="Sync-Protokoll"
+            aria-label={UI.syncLogAria}
             spellcheck="false"></textarea>
     {/if}
 </div>

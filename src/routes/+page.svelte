@@ -17,6 +17,7 @@
         folderLabel,
     } from "#components";
     import { UI } from "#messages/locale.svelte";
+    import { canonicalUrl } from "#messages/seo";
     import { BOX_COUNT, STORAGE, core, dialogStore, foldersStore, toastStore } from "#lib";
     import type { DeckType } from "#lib";
     import type { LoadedDeck } from "#components";
@@ -48,11 +49,10 @@
         if (Object.keys(decks.decks).length > 0) return;
 
         const ok = await dialogStore.open({
-            title: "Noch keine Stapel",
-            message:
-                "Hier ist noch alles leer. Importiere den Beispiel-Stapel und sieh dir an, wie das Lernen mit NSC funktioniert.",
-            confirmLabel: "Beispiel-Stapel importieren",
-            cancelLabel: "Später",
+            title: UI.sampleDialogTitle,
+            message: UI.sampleDialogText,
+            confirmLabel: UI.sampleDialogConfirm,
+            cancelLabel: UI.sampleDialogLater,
             bg: "info",
         });
         if (!ok) return;
@@ -66,13 +66,13 @@
             const { doc } = core.parseCollect(core.makeRawMarkdown(raw));
             await decks.add(
                 raw,
-                "Beispiel",
-                doc ? String(doc.title) : "Beispiel-Stapel",
+                UI.sampleDeckFolder,
+                doc ? String(doc.title) : UI.sampleDeckName,
                 doc?.type ?? "english"
             );
-            toastStore.success("Beispiel-Stapel importiert – viel Spaß beim Lernen!");
+            toastStore.success(UI.sampleImported);
         } catch {
-            toastStore.error("Der Beispiel-Stapel konnte nicht geladen werden.");
+            toastStore.error(UI.sampleLoadFailed);
         }
     }
 
@@ -209,14 +209,13 @@
     function hideFromContinue(slug: string): void {
         void decks.toggleHiddenFromContinue(slug);
     }
-
-    onMount(() => {
-        console.log(continueItems);
-    });
 </script>
 
 <svelte:head>
     <title>NSC</title>
+    <meta name="description" content={UI.siteTagline} />
+    <link rel="canonical" href={canonicalUrl("/")} />
+    <meta property="og:url" content={canonicalUrl("/")} />
 </svelte:head>
 
 <ReadyGate bind:ready>
@@ -263,7 +262,9 @@
             </section>
         {/if}
 
-        <PageHeader title={UI.foldersHeading} subtitle={UI.foldersSubtitle} oneliner></PageHeader>
+        <!-- The hero carries the page's h1; the folders header is an h2. -->
+        <PageHeader title={UI.foldersHeading} subtitle={UI.foldersSubtitle} level={2} oneliner
+        ></PageHeader>
 
         {#if folders.length === 0}
             <EmptyState
@@ -287,7 +288,13 @@
         {/each}
 
         <!-- H4: the docs card sits below the user's own decks. -->
-        <Card href={resolve("/(docs)/docs")} hover bg="primary" class="docs-card">
+        <Card
+            href={resolve("/(docs)/docs")}
+            linkLabel={UI.docsCardTitle}
+            hover
+            bg="primary"
+            class="docs-card"
+        >
             <div class="docs-card-body">
                 <div class="docs-card-texts">
                     <span class="docs-card-title">{UI.docsCardTitle}</span>

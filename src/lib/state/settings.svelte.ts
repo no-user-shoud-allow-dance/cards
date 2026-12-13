@@ -10,15 +10,14 @@ import {
 import { setMessagesLocale } from "#messages/locale.svelte";
 
 /**
- * Persistent user settings (pure mode, theme, privacy toggles, API key,
- * print options, locale). Thin store over the settings
- * repository — the versioned record (under kk-settings) lives in the
- * repository; this store only mirrors it into reactive fields.
+ * Persistent user settings (pure mode, theme, privacy toggles, print
+ * options, locale). Thin store over the settings repository — the
+ * versioned record (under kk-settings) lives in the repository; this
+ * store only mirrors it into reactive fields.
  */
 class SettingsStore {
     pureMode = $state(false);
     theme = $state<Theme>("system");
-    mistralApiKey = $state("");
     privacyToastDismissed = $state(false);
     impersistentToastDismissed = $state(false);
     printOptions = $state<PrintOptionsRecord>(defaultSettings().printOptions);
@@ -39,7 +38,6 @@ class SettingsStore {
     #apply(s: Settings): void {
         this.pureMode = s.pureMode;
         this.theme = s.theme;
-        this.mistralApiKey = s.mistralApiKey;
         this.privacyToastDismissed = s.privacyToastDismissed;
         this.impersistentToastDismissed = s.impersistentToastDismissed;
         this.printOptions = s.printOptions;
@@ -52,7 +50,6 @@ class SettingsStore {
         return {
             pureMode: this.pureMode,
             theme: this.theme,
-            mistralApiKey: this.mistralApiKey,
             privacyToastDismissed: this.privacyToastDismissed,
             impersistentToastDismissed: this.impersistentToastDismissed,
             printOptions: this.printOptions,
@@ -78,10 +75,6 @@ class SettingsStore {
 
     setTheme(value: Theme): Promise<void> {
         return this.#update({ theme: value });
-    }
-
-    setMistralApiKey(key: string): Promise<void> {
-        return this.#update({ mistralApiKey: key });
     }
 
     setPrivacyToastDismissed(dismissed: boolean): Promise<void> {

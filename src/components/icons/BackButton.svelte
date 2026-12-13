@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { HTMLAnchorAttributes } from "svelte/elements";
+    import { UI } from "#messages/locale.svelte";
 
     // `class` arrives via rest and is merged into the class expression.
     let {
@@ -11,7 +12,7 @@
 </script>
 
 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-<a {...rest} class={["back-button", rest.class]} {href} aria-label="Zurück">
+<a {...rest} class={["back-button", rest.class]} {href} aria-label={UI.back}>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
             d="M19 12H5m6 7-7-7 7-7"

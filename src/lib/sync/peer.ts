@@ -45,9 +45,9 @@ export function normalizePeerId(input: string): PeerId {
     return makePeerId(input.trim());
 }
 
+/** One line of the sync log — shown in the UI via the sync store. */
 function log(msg: string, ...args: unknown[]): void {
     const line = `[sync] ${msg}${args.length ? " " + args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" ") : ""}`;
-    console.log(line);
     syncStore.addLog(line);
 }
 

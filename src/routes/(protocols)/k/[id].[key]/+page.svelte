@@ -27,4 +27,4 @@
     <title>{messages.UI.serverLink} – NSC</title>
 </svelte:head>
 
-<InlineStatus error={errorText} loading="Server-Link wird entschlüsselt …" />
+<InlineStatus error={errorText} loading={messages.UI.decryptingServerLink} />

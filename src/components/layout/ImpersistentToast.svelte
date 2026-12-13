@@ -3,6 +3,7 @@
     import { toastStore } from "#lib/state/toasts.svelte";
     import { settingsStore } from "#lib/state/settings.svelte";
     import { detectImpersistentStorage } from "#lib/storage/impersistent";
+    import { UI } from "#messages/locale.svelte";
 
     function persistDismiss(): void {
         void settingsStore.setImpersistentToastDismissed(true);
@@ -14,15 +15,10 @@
 
             detectImpersistentStorage().then((detected) => {
                 if (!detected) return;
-                toastStore.show(
-                    "Fortschritt und hochgeladene Stapel gehen verloren, sobald du den Browser schließt – etwa im Inkognito-/Privatmodus oder wenn der Browser Speicher blockiert.",
-                    "warning",
-                    0,
-                    {
-                        title: "Daten werden nicht dauerhaft gespeichert",
-                        onDismiss: persistDismiss,
-                    }
-                );
+                toastStore.show(UI.impersistentToastText, "warning", 0, {
+                    title: UI.impersistentToastTitle,
+                    onDismiss: persistDismiss,
+                });
             });
         });
     });

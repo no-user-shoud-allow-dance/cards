@@ -121,7 +121,6 @@ describe("migrateV1ToV2 (localStorage-backed)", () => {
 
     test("merges the v1 settings into kk-settings exactly once", async () => {
         localStorage.setItem("kk_pure", "true");
-        localStorage.setItem("kk_mistral_api_key", JSON.stringify("sk-test-123"));
         localStorage.setItem("kk_privacy_toast_dismissed", "true");
         expect(hasV1Data()).toBe(true);
 
@@ -129,7 +128,6 @@ describe("migrateV1ToV2 (localStorage-backed)", () => {
         expect(first.settings).toBe("migrated");
         const stored = JSON.parse(localStorage.getItem("kk-settings")!);
         expect(stored.pureMode).toBe(true);
-        expect(stored.mistralApiKey).toBe("sk-test-123");
         expect(stored.privacyToastDismissed).toBe(true);
         // Defaults of 2.0.0-only fields stay intact.
         expect(stored.theme).toBe("system");

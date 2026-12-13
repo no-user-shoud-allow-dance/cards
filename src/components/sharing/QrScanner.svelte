@@ -2,6 +2,7 @@
     import Button from "#components/shared/ui/Button.svelte";
     import FullscreenOverlay from "#components/sharing/FullscreenOverlay.svelte";
     import { toastStore } from "#lib/state/toasts.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     let { onScan }: { onScan: (value: string) => void } = $props();
 
@@ -43,9 +44,7 @@
 
     function openScanner(): void {
         if (!scannerSupported()) {
-            toastStore.error(
-                "QR-Scanner wird von diesem Browser nicht unterstützt – füge den Link stattdessen manuell ein."
-            );
+            toastStore.error(UI.scannerUnsupported);
             return;
         }
         scanning = true;
@@ -115,9 +114,7 @@
                     // Close the overlay again — the toast explains what
                     // happened.
                     scanning = false;
-                    toastStore.error(
-                        "Kamera nicht verfügbar – bitte erlaube den Kamerazugriff oder füge den Link manuell ein."
-                    );
+                    toastStore.error(UI.scannerCameraFailed);
                 }
             }
         })();
@@ -129,12 +126,12 @@
 </script>
 
 <div class="qr-scanner" bind:this={scanButton} tabindex="-1">
-    <Button onclick={openScanner}>QR-Code scannen</Button>
+    <Button onclick={openScanner}>{UI.scanQrAction}</Button>
 </div>
 
 <FullscreenOverlay
     open={scanning}
-    label="QR-Code scannen"
+    label={UI.scanQrAction}
     onclose={closeScanner}
     restoreFocus={() => scanButton}
 >
@@ -142,7 +139,7 @@
         <video bind:this={video} class="scanner-video" autoplay playsinline muted></video>
         <div class="scanner-reticle" aria-hidden="true"></div>
     </div>
-    <p class="scanner-hint">QR-Code vor die Kamera halten – der Link wird automatisch übernommen</p>
+    <p class="scanner-hint">{UI.scannerHint}</p>
 </FullscreenOverlay>
 
 <style lang="postcss">

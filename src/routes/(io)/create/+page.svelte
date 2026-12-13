@@ -1,6 +1,7 @@
 <script lang="ts">
     import { Button, Card, PageHeader, startDraft } from "#components";
     import { UI } from "#messages/locale.svelte";
+    import { canonicalUrl } from "#messages/seo";
 
     let busy = $state(false);
 
@@ -17,23 +18,21 @@
 </script>
 
 <svelte:head>
-    <title>Stapel erstellen – NSC</title>
+    <title>{UI.titleCreate} – NSC</title>
+    <meta name="description" content={UI.createSubtitle} />
+    <link rel="canonical" href={canonicalUrl("/create")} />
+    <meta property="og:url" content={canonicalUrl("/create")} />
 </svelte:head>
 
-<PageHeader
-    title="Stapel erstellen"
-    subtitle="Legt einen leeren Entwurf „Draft-{'{n}'}“ im Ordner „Drafts“ an und öffnet ihn direkt im Editor."
-/>
+<PageHeader title={UI.createDeck} subtitle={UI.createSubtitle} />
 
-<Card class="create-card" padding="lg" aria-label="Neuen Stapel erstellen">
+<Card class="create-card" padding="lg" aria-label={UI.createNewDeck}>
     <p class="hint">
-        Der Entwurf heißt automatisch <code>Draft-{"{n}"}</code> (n = letzter Entwurf + 1) und liegt
-        im Ordner <code>Drafts</code>. Nach dem Speichern im Editor wählst du den endgültigen
-        Ordner.
+        {UI.createHint}
     </p>
     <div class="actions">
         <Button variant="primary" onclick={create} {busy} busyLabel={UI.busyCreating}>
-            Neuen Stapel erstellen
+            {UI.createNewDeck}
         </Button>
     </div>
 </Card>
@@ -49,18 +48,6 @@
         color: var(--text-muted);
         font-size: var(--fs-3);
         line-height: 1.6;
-
-        & code {
-            padding: 0.05em 0.3em;
-
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-
-            background: var(--surface-soft);
-
-            font-family: var(--family-mono);
-            font-size: 0.85em;
-        }
     }
 
     .actions {

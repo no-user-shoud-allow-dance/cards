@@ -3,15 +3,12 @@
     import { resolve } from "$app/paths";
     import { fade } from "svelte/transition";
     import { Button, Card, Page } from "#components";
+    import { UI } from "#messages/locale.svelte";
 
-    const title = $derived(
-        page.status === 404 ? "Seite nicht gefunden" : "Etwas ist schiefgelaufen"
-    );
+    const title = $derived(page.status === 404 ? UI.notFoundTitle : UI.errorTitle);
 
     const message = $derived(
-        page.status === 404
-            ? "Die angeforderte Seite existiert nicht oder wurde verschoben."
-            : (page.error?.message ?? "Ein unerwarteter Fehler ist aufgetreten.")
+        page.status === 404 ? UI.notFoundText : (page.error?.message ?? UI.unexpectedErrorText)
     );
 </script>
 
@@ -27,7 +24,7 @@
             <p class="error-message">{message}</p>
             <div class="error-actions">
                 <Button variant="primary" class="error-btn" href={resolve("/")}>
-                    Zur Startseite
+                    {UI.toHome}
                 </Button>
             </div>
         </Card>

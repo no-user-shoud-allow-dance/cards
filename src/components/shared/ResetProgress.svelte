@@ -3,6 +3,7 @@
     import type { CardId } from "#lib/core/deck/ids";
     import { decks } from "#components/model/decks.svelte";
     import ResetButton from "#components/shared/ResetButton.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     // Extra attributes are forwarded to the inner ResetButton.
     let {
@@ -18,8 +19,8 @@
 </script>
 
 <ResetButton
-    label="Fortschritt zurücksetzen"
-    confirmText="Fortschritt für diesen Stapel zurücksetzen?"
+    label={UI.resetProgress}
+    confirmText={UI.resetProgressConfirm}
     onReset={resetProgress}
     {...rest}
 />

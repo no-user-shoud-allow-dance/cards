@@ -19,6 +19,7 @@
     import type { LoadedDeck } from "#components";
     import { core, toastStore } from "#lib";
     import { UI } from "#messages/locale.svelte";
+    import { canonicalUrl } from "#messages/seo";
 
     let { data } = $props();
     // The (deck) layout renders this page only when the deck exists and is
@@ -90,6 +91,8 @@
 
 <svelte:head>
     <title>{deck.name} – NSC</title>
+    <link rel="canonical" href={canonicalUrl(`/draft/${deck.slug}`)} />
+    <meta property="og:url" content={canonicalUrl(`/draft/${deck.slug}`)} />
 </svelte:head>
 
 <Page>

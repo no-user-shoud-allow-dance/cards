@@ -1,6 +1,7 @@
 <script lang="ts">
     import { resolve } from "$app/paths";
     import { Card, Chip, PageHeader } from "#components";
+    import { canonicalUrl } from "#messages/seo";
 
     let { data } = $props();
 
@@ -11,6 +12,12 @@
 
 <svelte:head>
     <title>Datenschutz – NSC</title>
+    <meta
+        name="description"
+        content="Datenschutzerklärung von NSC – klar und verständlich formuliert."
+    />
+    <link rel="canonical" href={canonicalUrl("/legal/datenschutz")} />
+    <meta property="og:url" content={canonicalUrl("/legal/datenschutz")} />
 </svelte:head>
 
 <PageHeader title="Datenschutzerklärung" subtitle="Klar und verständlich formuliert." />

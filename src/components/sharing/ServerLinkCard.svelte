@@ -45,25 +45,22 @@
 </script>
 
 <section class="server-link">
-    <h3>Server-Link (verschlüsselt)</h3>
+    <h3>{UI.serverLinkEncrypted}</h3>
     {#if url}
-        <ShareLinkCard title="Server-Link" {url} copyLabel="Server-Link kopieren" />
+        <ShareLinkCard title={UI.serverLink} {url} copyLabel={UI.copyServerLink} />
         <p class="note">
-            Der Server speichert nur die verschlüsselten Daten – der Schlüssel steckt im Pfad des
-            Links (<code>/k/&#123;id&#125;.&#123;key&#125;</code>); an die Server-API wird nur die
-            <code>id</code> gesendet. Der Link ist <strong>2 Tage</strong> gültig. Behandle ihn wie ein
-            Passwort: Alles, was die volle URL protokolliert (Chat-Apps, Link-Vorschauen, Browser-Sync),
-            kann den Schlüssel preisgeben.
+            {UI.serverLinkNoteA}<code>
+                /k/&#123;id&#125;.&#123;key&#125;
+            </code>{UI.serverLinkNoteB}<code>id</code>{UI.serverLinkNoteC}
+            <strong>{UI.serverLinkDays}</strong>{UI.serverLinkNoteD}
         </p>
     {:else}
         <p class="note">
-            Dieser Stapel ist zu groß für einen Link in der URL (und erst recht für einen QR-Code).
-            Als verschlüsselter Server-Link genügt ein kurzer QR-Code: die Daten werden mit einem
-            Schlüssel verschlüsselt, den nur der Link selbst enthält.
+            {UI.serverLinkTooLargeNote}
         </p>
         <div class="actions">
             <Button variant="primary" onclick={create} {busy} busyLabel={UI.busyEncrypting}>
-                Verschlüsselt als Server-Link teilen
+                {UI.shareAsServerLink}
             </Button>
         </div>
     {/if}

@@ -1,11 +1,12 @@
 <script lang="ts">
     import Button from "#components/shared/ui/Button.svelte";
     import QrCode from "#components/sharing/QrCode.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     let {
         title,
         url,
-        copyLabel = "Link kopieren",
+        copyLabel = UI.copyLink,
         warning = false,
         warningText = "",
     }: {
@@ -49,11 +50,11 @@
                 onclick={(event) => event.currentTarget.select()}
             />
             <Button onclick={copy}>
-                {copied ? "Kopiert ✓" : copyLabel}
+                {copied ? UI.copiedMark : copyLabel}
             </Button>
             {#if copyFailed}
                 <p class="share-note">
-                    Kopieren nicht möglich – bitte kopiere den Link manuell aus dem Feld.
+                    {UI.copyFailedNote}
                 </p>
             {/if}
             {#if warning}

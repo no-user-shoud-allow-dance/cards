@@ -15,6 +15,7 @@
     } from "#components";
     import type { LoadedDeck } from "#components";
     import { messages, toastStore } from "#lib";
+    import { canonicalUrl } from "#messages/seo";
     import { UI } from "#messages/locale.svelte";
 
     let { data } = $props();
@@ -62,7 +63,9 @@
 </script>
 
 <svelte:head>
-    <title>Lernmodus – NSC</title>
+    <title>{messages.UI.titleCram} – NSC</title>
+    <link rel="canonical" href={canonicalUrl(`/cram/${data.slug}`)} />
+    <meta property="og:url" content={canonicalUrl(`/cram/${data.slug}`)} />
 </svelte:head>
 
 <svelte:window onkeydown={handleKeydown} />

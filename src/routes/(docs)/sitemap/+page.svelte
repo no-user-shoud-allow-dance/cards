@@ -1,6 +1,7 @@
 <script lang="ts">
     import { resolve } from "$app/paths";
     import { Page, PageHeader, chapterMeta, chapters, routeIdOf } from "#components";
+    import { canonicalUrl } from "#messages/seo";
 </script>
 
 <svelte:head>
@@ -9,6 +10,8 @@
         name="description"
         content="Alle Routen von NSC auf einen Blick: statische Seiten, Dokumentationskapitel, Rechtsseiten und die dynamischen Stapel-Routen."
     />
+    <link rel="canonical" href={canonicalUrl("/sitemap")} />
+    <meta property="og:url" content={canonicalUrl("/sitemap")} />
 </svelte:head>
 
 <Page>

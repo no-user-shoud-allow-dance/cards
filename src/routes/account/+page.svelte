@@ -10,11 +10,13 @@
         SectionLabel,
         Spinner,
         SyncPeer,
-        TextInput,
         Toggle,
         decks,
     } from "#components";
+    import MoonIcon from "#components/icons/MoonIcon.svelte";
+    import SunIcon from "#components/icons/SunIcon.svelte";
     import { UI } from "#messages/locale.svelte";
+    import { canonicalUrl } from "#messages/seo";
     import type { PieSegment } from "#components";
     import {
         BOX_COUNT,
@@ -39,6 +41,12 @@
 
     function setLocale(locale: "de" | "en"): void {
         void settingsStore.setLocale(locale);
+    }
+
+    // ── Theme (the persisted setting) ─────────────────────────────
+
+    function setTheme(theme: "light" | "dark" | "system"): void {
+        void settingsStore.setTheme(theme);
     }
 
     // Wipes every piece of app data on this device: all decks, learning
@@ -106,7 +114,7 @@
     // the flashcard tab / BoxStrip; "In Übersicht" keeps the --overview tone.
     const segments = $derived<PieSegment[]>([
         {
-            label: "In Übersicht",
+            label: UI.inOverview,
             value: cardStats.inOverview,
             color: "color-mix(in srgb, var(--overview) 60%, var(--surface))",
         },
@@ -125,11 +133,11 @@
         value: string;
     }
 
-    const boolText = (b: boolean | null): string => (b === null ? "—" : b ? "Ja" : "Nein");
+    const boolText = (b: boolean | null): string => (b === null ? "—" : b ? UI.yes : UI.no);
 
     // One row per persisted record of the small engine (kk-… keys plus
     // state:… learning records), with a live summary of what it holds.
-    // Secrets (API key) are never displayed.
+    // Secrets are never displayed.
     const cardStateCount = $derived.by(() => {
         let n = 0;
         for (const deck of deckList) {
@@ -143,28 +151,27 @@
     const localEntries = $derived<StorageEntry[]>([
         {
             key: `${STORAGE.recordPrefix.state}…`,
-            description: "Lernfortschritt pro Karte (Leitner-Box), pro Stapel-Hash",
+            description: UI.outlineProgress,
             value: UI.countCards(cardStateCount),
         },
         {
             key: STORAGE.localStorage.settings,
-            description: "Einstellungen: Pur-Modus, Mistral API-Schlüssel, quittierte Hinweise",
-            value: `Pur ${boolText(settingsStore.pureMode)} · Schlüssel ${settingsStore.mistralApiKey ? "gesetzt" : "leer"}`,
+            description: UI.outlineSettings,
+            value: UI.settingsSummary(boolText(settingsStore.pureMode)),
         },
         {
             key: STORAGE.localStorage.folders,
-            description: "Expandierter Zustand der Ordner-Übersicht auf der Startseite",
-            value:
-                foldersStore.list.length === 1 ? "1 Ordner" : `${foldersStore.list.length} Ordner`,
+            description: UI.outlineFolders,
+            value: UI.foldersCount(foldersStore.list.length),
         },
         {
             key: "privacy_toast_dismissed",
-            description: `Datenschutz-Hinweis quittiert (in ${STORAGE.localStorage.settings})`,
+            description: UI.outlinePrivacy,
             value: boolText(settingsStore.privacyToastDismissed),
         },
         {
             key: "impersistent_toast_dismissed",
-            description: `Hinweis zu nicht dauerhaft gespeicherten Daten quittiert (in ${STORAGE.localStorage.settings})`,
+            description: UI.outlineImpersistent,
             value: boolText(settingsStore.impersistentToastDismissed),
         },
     ]);
@@ -172,8 +179,8 @@
     const indexedDbEntries = $derived<StorageEntry[]>([
         {
             key: `${STORAGE.indexeddb.dbName} → ${STORAGE.indexeddb.stores.decks}`,
-            description: "Hochgeladene Stapel inklusive Roh-Markdown (Schlüssel: slug)",
-            value: deckCount === 1 ? "1 Stapel" : `${deckCount} Stapel`,
+            description: UI.outlineDecksDb,
+            value: UI.decksCount(deckCount),
         },
     ]);
 
@@ -198,7 +205,10 @@
 </script>
 
 <svelte:head>
-    <title>Konto – NSC</title>
+    <title>{UI.titleAccount} – NSC</title>
+    <meta name="description" content={UI.accountSubtitle} />
+    <link rel="canonical" href={canonicalUrl("/account")} />
+    <meta property="og:url" content={canonicalUrl("/account")} />
 </svelte:head>
 
 {#snippet legendRow(segment: PieSegment, total: number)}
@@ -213,23 +223,19 @@
     </li>
 {/snippet}
 <Page>
-    <PageHeader
-        title="Konto"
-        subtitle="Ohne Server – alle Daten bleiben auf diesem Gerät."
-        compact
-    />
+    <PageHeader title={UI.accountTitle} subtitle={UI.accountSubtitle} compact />
 
     <div class="desk">
         <section class="desk-col" aria-label={UI.sectionLearning}>
             <SectionLabel>{UI.sectionLearning}</SectionLabel>
             <Card padding="lg" class="stats-card">
-                <h2 class="card-title">Statistik</h2>
+                <h2 class="card-title">{UI.statsTitle}</h2>
 
                 {#if ready}
                     <div class="charts">
                         <div class="chart-block">
-                            <PieChart {segments} size={168} centerLabel="Karten" />
-                            <ul class="legend" aria-label="Karten pro Segment">
+                            <PieChart {segments} size={168} centerLabel={UI.cards} />
+                            <ul class="legend" aria-label={UI.legendAria}>
                                 {#each segments as segment (segment.label)}
                                     {@render legendRow(segment, totalCards)}
                                 {/each}
@@ -238,23 +244,23 @@
                     </div>
                     <dl class="stat-tiles">
                         <div class="stat">
-                            <dt>Stapel</dt>
+                            <dt>{UI.statDecks}</dt>
                             <dd>{deckCount}</dd>
                         </div>
                         <div class="stat">
-                            <dt>Karten</dt>
+                            <dt>{UI.statCards}</dt>
                             <dd>{UI.countCards(totalCards)}</dd>
                         </div>
                         <div class="stat">
-                            <dt>Gelernt</dt>
+                            <dt>{UI.statLearned}</dt>
                             <dd>{UI.countCards(learnedCount)}</dd>
                         </div>
                         <div class="stat">
-                            <dt>Übersicht</dt>
+                            <dt>{UI.statOverview}</dt>
                             <dd>{overviewDoneCount} / {deckCount}</dd>
                         </div>
                         <div class="stat">
-                            <dt>Lernzeit</dt>
+                            <dt>{UI.statStudyTime}</dt>
                             <dd>{UI.studyTime(totalStudyMs)}</dd>
                         </div>
                     </dl>
@@ -263,10 +269,10 @@
                 {/if}
             </Card>
             <Card padding="lg" class="storage-card">
-                <h2 class="card-title">Lokale Speicher</h2>
+                <h2 class="card-title">{UI.storageTitle}</h2>
                 <p class="card-note">
-                    Alles liegt ausschließlich auf diesem Gerät – Details in der
-                    <a href={resolve("/(docs)/legal/datenschutz")}>Datenschutzerklärung</a>.
+                    {UI.storageNote}
+                    <a href={resolve("/(docs)/legal/datenschutz")}>{UI.storageNoteLink}</a>.
                 </p>
 
                 <h3 class="storage-heading">Local Storage <code>kk_…</code></h3>
@@ -279,7 +285,7 @@
                         </li>
                     {/each}
                 </ul>
-                <p class="storage-total">Gesamt: ca. {localStorageSize}</p>
+                <p class="storage-total">{UI.totalSize(localStorageSize)}</p>
 
                 <h3 class="storage-heading">IndexedDB</h3>
                 <ul class="outline">
@@ -296,11 +302,10 @@
         <section class="desk-col" aria-label={UI.sectionSyncSettings}>
             <SectionLabel>{UI.sectionSyncSettings}</SectionLabel>
             <Card padding="lg" class="sync-card" bg="soft">
-                <h2 class="sync-title">Synchronisieren</h2>
+                <h2 class="sync-title">{UI.syncTitle}</h2>
                 <SyncPeer />
             </Card>
-            <!-- IMPORTANT : DISPLAY NONE -->
-            <Card padding="lg" class="language-card" style="display: none;">
+            <Card padding="lg" class="language-card">
                 <h2 class="card-title">{UI.languageSection}</h2>
                 <div class="lang-switch" role="group" aria-label={UI.languageSection}>
                     <button
@@ -323,6 +328,42 @@
                     </button>
                 </div>
             </Card>
+            <!-- The theme setting (light/dark/system): the root layout
+                 resolves "system" against the OS and applies data-theme. -->
+            <Card padding="lg" class="theme-card">
+                <h2 class="card-title">{UI.themeSection}</h2>
+                <div class="theme-switch" role="group" aria-label={UI.themeSection}>
+                    <button
+                        type="button"
+                        class="theme-option"
+                        class:active={settingsStore.theme === "light"}
+                        aria-pressed={settingsStore.theme === "light"}
+                        onclick={() => setTheme("light")}
+                    >
+                        <SunIcon size={14} />
+                        {UI.themeLight}
+                    </button>
+                    <button
+                        type="button"
+                        class="theme-option"
+                        class:active={settingsStore.theme === "dark"}
+                        aria-pressed={settingsStore.theme === "dark"}
+                        onclick={() => setTheme("dark")}
+                    >
+                        <MoonIcon size={14} />
+                        {UI.themeDark}
+                    </button>
+                    <button
+                        type="button"
+                        class="theme-option"
+                        class:active={settingsStore.theme === "system"}
+                        aria-pressed={settingsStore.theme === "system"}
+                        onclick={() => setTheme("system")}
+                    >
+                        {UI.themeSystem}
+                    </button>
+                </div>
+            </Card>
             <Card padding="lg" class="puremode-card">
                 <h2 class="card-title">{UI.pureMode}</h2>
                 <Toggle
@@ -331,33 +372,17 @@
                     onchange={(value) => void settingsStore.setPureMode(value)}
                 />
             </Card>
-            <Card padding="lg" class="mistral-card">
-                <h2 class="card-title">Mistral API</h2>
-                <TextInput
-                    label="API-Schlüssel"
-                    id="mistral-api-key"
-                    type="password"
-                    value={settingsStore.mistralApiKey}
-                    oninput={(v) => void settingsStore.setMistralApiKey(v)}
-                    placeholder="sk-…"
-                />
-                <p class="card-note">
-                    Der Schlüssel wird ausschließlich lokal in Ihrem Browser gespeichert und für
-                    künftige KI-Funktionen verwendet.
-                </p>
-            </Card>
         </section>
     </div>
     <Card padding="lg" class="danger-card">
-        <h2 class="card-title">Alle Daten löschen</h2>
+        <h2 class="card-title">{UI.dangerTitle}</h2>
         <p class="card-note">
-            Entfernt unwiderruflich alle Daten dieser App auf diesem Gerät: Stapel (IndexedDB),
-            Lernfortschritt, Übersicht, Lernzeit, Einstellungen, Mistral API-Schlüssel.
+            {UI.dangerText}
         </p>
         <div class="danger-action">
             <ResetButton
-                label="Alle Daten löschen"
-                confirmText="Wirklich alle Daten löschen? Stapel, Fortschritt und Einstellungen sind danach unwiderruflich weg – das lässt sich nicht rückgängig machen."
+                label={UI.deleteAll}
+                confirmText={UI.deleteAllConfirm}
                 onReset={handleDeleteAll}
             />
         </div>
@@ -369,8 +394,8 @@
        targeted via :global. */
     :global(.stats-card),
     :global(.language-card),
+    :global(.theme-card),
     :global(.puremode-card),
-    :global(.mistral-card),
     :global(.storage-card),
     :global(.sync-card),
     :global(.danger-card) {
@@ -599,7 +624,9 @@
         margin-top: 0.9rem;
     }
 
-    .lang-switch {
+    /* One segmented-control style for both switches (language, theme). */
+    .lang-switch,
+    .theme-switch {
         display: inline-flex;
         gap: 0.4rem;
 
@@ -611,7 +638,12 @@
         background: var(--surface-soft);
     }
 
-    .lang-option {
+    .lang-option,
+    .theme-option {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+
         padding: 0.45rem 1rem;
 
         border: 1px solid transparent;

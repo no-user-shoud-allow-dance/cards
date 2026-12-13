@@ -39,17 +39,17 @@
         <CheckBox
             checked={selected}
             onchange={() => onToggleSelect(card.id)}
-            ariaLabel="Karte auswählen"
+            ariaLabel={UI.selectCard}
         />
     </span>
     <span class="col-front" role="cell">
-        <SourceField bind:value={card.front} placeholder="Vorderseite" ariaLabel="Vorderseite" />
+        <SourceField bind:value={card.front} placeholder={UI.frontSide} ariaLabel={UI.frontSide} />
         <!-- Thumbnail preview: a broken image link is
              visible while writing. -->
         <CardImages images={imageThumbs(card.image)} variant="thumb" />
     </span>
     <span class="col-back" role="cell">
-        <SourceField bind:value={card.back} placeholder="Rückseite" ariaLabel="Rückseite" />
+        <SourceField bind:value={card.back} placeholder={UI.backSide} ariaLabel={UI.backSide} />
     </span>
     <span class="col-actions" role="cell">
         <Button
@@ -65,8 +65,8 @@
             type="button"
             class="row-delete"
             onclick={() => onDelete(card.id)}
-            aria-label="Karte löschen"
-            title="Karte löschen"
+            aria-label={UI.deleteOneCard}
+            title={UI.deleteOneCard}
         >
             ×
         </button>
@@ -78,7 +78,7 @@
             class="meta-input"
             type="text"
             bind:value={card.context}
-            placeholder="{UI.context} (::) – z. B. Beispielsatz"
+            placeholder={UI.contextExamplePlaceholder}
             aria-label="{UI.context} der Karte"
         />
         <input
@@ -92,8 +92,8 @@
             class="meta-input tags-input"
             type="text"
             bind:value={card.image}
-            placeholder="Bild am Zeilenende: ![alt](https://…)"
-            aria-label="Bild der Karte"
+            placeholder={UI.cardImagePlaceholder}
+            aria-label={UI.cardImageAria}
         />
     </span>
 </div>

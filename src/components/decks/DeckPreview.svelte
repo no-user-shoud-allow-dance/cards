@@ -4,6 +4,7 @@
     import type { FlashCard } from "#components/model/deckView";
     import CardList from "#components/decks/CardList.svelte";
     import DeckMeta from "#components/decks/DeckMeta.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     /**
      * Live preview of the deck being edited, rendered like the deck page
@@ -12,7 +13,19 @@
      * panel. The editor route is the one surface that parses raw
      * markdown; everything here works on the DeckDocument model.
      */
-    let { doc, pureMode = false }: { doc: DeckDocument | null; pureMode?: boolean } = $props();
+    let {
+        doc,
+        pureMode = false,
+        activeId = null,
+        onHoverCard,
+    }: {
+        doc: DeckDocument | null;
+        pureMode?: boolean;
+        /** Row id highlighted in the list (editor: active source line). */
+        activeId?: string | null;
+        /** Hover feedback per row (editor: preview row → source line). */
+        onHoverCard?: (card: FlashCard | null) => void;
+    } = $props();
 
     /** One card side back as raw markup (hint brackets + style delimiters). */
     function sideMarkup(card: CoreCard, side: CardSide): string {
@@ -40,14 +53,14 @@
 
 <div class="deck-preview">
     {#if doc === null}
-        <p class="preview-note">Die Vorschau erscheint, sobald der Stapel fehlerfrei ist.</p>
+        <p class="preview-note">{UI.previewWaitsForValid}</p>
     {:else}
         <header class="preview-head">
             <h3 class="preview-title">{doc.title}</h3>
             <DeckMeta deckType={doc.type} cardCount={doc.cards.length} meta={doc.meta} />
         </header>
         {#if doc.cards.length === 0}
-            <p class="preview-note">Dieser Stapel enthält keine Karten.</p>
+            <p class="preview-note">{UI.emptyDeck}</p>
         {:else}
             <!-- Same panel + list as the deck page's box overview. -->
             <!-- <Card class="preview-panel" padding="sm" bg="soft"> -->
@@ -57,6 +70,8 @@
                 cards={flashCards}
                 {pureMode}
                 deckType={doc.type}
+                {activeId}
+                {onHoverCard}
             />
             <!-- </Card> -->
         {/if}

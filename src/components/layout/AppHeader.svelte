@@ -5,6 +5,7 @@
     import BackButton from "#components/icons/BackButton.svelte";
     import Breadcrumbs from "#components/layout/Breadcrumbs.svelte";
     import SettingsLink from "#components/shared/ui/SettingsLink.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     // Mobile app bar (≤700px): a back button plus the current position
     // replace the logo and breadcrumb path, which wrap and make the
@@ -34,7 +35,7 @@
         class="brand"
         class:mobile-hidden={backHref !== null}
         href={resolve("/")}
-        aria-label="NSC – zur Startseite"
+        aria-label={UI.toHomeAria}
     >
         <AppLogo />
     </a>
@@ -42,7 +43,7 @@
     <Breadcrumbs />
 
     {#if route.isHomePage}
-        <a class="add-link" href={resolve("/(io)/create")} aria-label="Stapel erstellen">
+        <a class="add-link" href={resolve("/(io)/create")} aria-label={UI.createDeck}>
             <span aria-hidden="true">+</span>
         </a>
     {/if}

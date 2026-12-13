@@ -29,16 +29,14 @@
         onTogglePin?: () => void;
     } = $props();
 
-    function togglePin(event: MouseEvent): void {
-        // The card root is a link — pinning must not navigate.
-        event.preventDefault();
-        event.stopPropagation();
+    function togglePin(): void {
         onTogglePin?.();
     }
 </script>
 
 <Card
     href={resolve(draft ? "/(deck)/draft/[slug]" : "/(deck)/deck/[slug]", { slug })}
+    linkLabel={name}
     hover
     padding="md"
     class="deck-card"
@@ -146,8 +144,12 @@
     }
 
     /* Bottom-right corner: the pin action rides the card floor next to
-       the count, aligned to the same base line. */
+       the count, aligned to the same base line. Stays above the card's
+       stretched link (position + z-index), so it keeps its own clicks. */
     .pin-button {
+        position: relative;
+        z-index: 1;
+
         grid-area: pin;
         align-self: end;
         justify-self: end;

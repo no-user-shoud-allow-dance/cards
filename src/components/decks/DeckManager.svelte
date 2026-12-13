@@ -101,8 +101,8 @@
                 type="button"
                 class="title-part"
                 class:editing={editing === "move"}
-                title="Ordner ändern"
-                aria-label="Ordner ändern: {folder}"
+                title={UI.changeFolder}
+                aria-label={UI.changeFolderAria(folder)}
                 onclick={startMove}
             >
                 {folder}
@@ -112,8 +112,8 @@
                 type="button"
                 class="title-part"
                 class:editing={editing === "rename"}
-                title="Stapel umbenennen"
-                aria-label="Stapel umbenennen: {deck.name}"
+                title={UI.renameDeck}
+                aria-label={UI.renameDeckAria(deck.name)}
                 onclick={startRename}
             >
                 {deck.name}
@@ -136,10 +136,10 @@
                 type="text"
                 bind:this={renameInput}
                 bind:value={renameValue}
-                aria-label="Neuer Name des Stapels"
+                aria-label={UI.newDeckName}
             />
-            <Button variant="primary" type="submit">Umbenennen</Button>
-            <Button onclick={() => (editing = null)}>Abbrechen</Button>
+            <Button variant="primary" type="submit">{UI.rename}</Button>
+            <Button onclick={() => (editing = null)}>{UI.cancel}</Button>
         </form>
     {:else if editing === "move"}
         <form class="inline-form" onsubmit={submitMove} transition:fly={{ y: -6, duration: 160 }}>
@@ -148,27 +148,27 @@
                 type="text"
                 bind:this={moveInput}
                 bind:value={moveValue}
-                aria-label="Neuer Ordner des Stapels"
+                aria-label={UI.newDeckFolder}
             />
-            <Button variant="tertiary" type="submit">Verschieben</Button>
-            <Button onclick={() => (editing = null)}>Abbrechen</Button>
+            <Button variant="tertiary" type="submit">{UI.move}</Button>
+            <Button onclick={() => (editing = null)}>{UI.cancel}</Button>
         </form>
     {:else}
         <div class="deck-actions-row" transition:fly={{ y: -6, duration: 160 }}>
             {#if !isDraft && deck.errors.length === 0}
                 <Button href={resolve("/(deck)/export/[slug]", { slug: deck.slug })}>
                     {#snippet leading()}<ShareIcon size={15} />{/snippet}
-                    Teilen
+                    {UI.share}
                 </Button>
             {/if}
             <Button href={resolve("/(deck)/edit/[slug]", { slug: deck.slug })}>
                 {#snippet leading()}<PencilIcon size={15} />{/snippet}
-                Bearbeiten
+                {UI.edit}
             </Button>
             {#if !isDraft && deck.errors.length === 0}
                 <Button href={resolve("/(deck)/print/[slug]", { slug: deck.slug })}>
                     {#snippet leading()}<PrintIcon size={15} />{/snippet}
-                    Drucken
+                    {UI.print}
                 </Button>
             {/if}
             {#if !isDraft}
@@ -198,7 +198,7 @@
                         onclick={confirmDelete ? deleteDeck : () => (confirmDelete = true)}
                     >
                         {#snippet leading()}<TrashIcon size={15} />{/snippet}
-                        {confirmDelete ? "Wirklich löschen?" : "Löschen"}
+                        {confirmDelete ? UI.deleteConfirm : UI.delete}
                     </Button>
                 </div>
             {/key}

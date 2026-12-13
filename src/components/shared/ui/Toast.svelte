@@ -6,6 +6,7 @@
     import CloseIcon from "#components/icons/CloseIcon.svelte";
     import InfoIcon from "#components/icons/InfoIcon.svelte";
     import WarningIcon from "#components/icons/WarningIcon.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     const ICONS: Record<ToastKind, typeof CheckIcon | null> = {
         success: CheckIcon,
@@ -57,7 +58,7 @@
             {/if}
         </div>
     </div>
-    <button type="button" class="toast-close" aria-label="Schließen" onclick={onDismiss}>
+    <button type="button" class="toast-close" aria-label={UI.close} onclick={onDismiss}>
         <CloseIcon size={15} />
     </button>
 </aside>

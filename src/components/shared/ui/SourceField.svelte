@@ -12,24 +12,13 @@
     } from "#lib/core/deck/editor";
     import TagIcon from "#components/icons/TagIcon.svelte";
     import { STYLE_TAG } from "#components/shared/ui/CardFace.svelte";
+    import { UI } from "#messages/locale.svelte";
     import {
         domStructureSignature,
         locate,
         serialize,
         sourceOffset,
     } from "#components/model/sourceFieldDom";
-
-    // German UI labels per style, used for the toolbar's title/aria-label.
-    const STYLE_LABELS: Record<Style, string> = {
-        bold: "fett",
-        italic: "kursiv",
-        code: "Code",
-        underline: "unterstrichen",
-        strike: "durchgestrichen",
-        mark: "hervorgehoben",
-        sup: "hochgestellt",
-        sub: "tiefgestellt",
-    };
 
     /**
      * Multi-line source editor for one card side. Shows the raw markdown
@@ -353,8 +342,8 @@
                 <button
                     type="button"
                     class="tag-btn"
-                    title="Auswahl {STYLE_LABELS[style]} ({delim}…{delim})"
-                    aria-label="Auswahl als {STYLE_LABELS[style]} formatieren"
+                    title={UI.selectionStyleTitle(UI.styleNames[style], delim)}
+                    aria-label={UI.selectionStyleAria(UI.styleNames[style])}
                     onclick={() => wrapSelection(style)}
                 >
                     <TagIcon {style} />

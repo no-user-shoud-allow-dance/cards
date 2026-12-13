@@ -39,22 +39,22 @@
         onHide?: () => void;
     } = $props();
 
-    function hideFromContinue(event: MouseEvent): void {
-        // The card root is a link — hiding must not navigate.
-        event.preventDefault();
-        event.stopPropagation();
+    function hideFromContinue(): void {
         onHide?.();
     }
 
-    function togglePin(event: MouseEvent): void {
-        // The card root is a link — unpinning must not navigate.
-        event.preventDefault();
-        event.stopPropagation();
+    function togglePin(): void {
         onTogglePin?.();
     }
 </script>
 
-<Card href={resolve("/(deck)/cram/[slug]", { slug })} hover padding="md" class="continue-card">
+<Card
+    href={resolve("/(deck)/cram/[slug]", { slug })}
+    linkLabel={name}
+    hover
+    padding="md"
+    class="continue-card"
+>
     <div class="continue-body">
         <span class="continue-name">
             <span class="continue-folder">{folder}</span>
@@ -176,6 +176,11 @@
     /* Bottom-right corner: the action rides the card floor next to the
        count, aligned to the same base line. */
     .action-button {
+        /* Stays above the card's stretched link (position + z-index), so
+           the corner action keeps its own clicks. */
+        position: relative;
+        z-index: 1;
+
         grid-area: action;
         align-self: end;
         justify-self: end;

@@ -17,6 +17,7 @@
     import type { LoadedDeck, PrintOptionsState } from "#components";
     import { settingsStore } from "#lib";
     import { UI } from "#messages/locale.svelte";
+    import { canonicalUrl } from "#messages/seo";
 
     let { data } = $props();
 
@@ -64,16 +65,18 @@
 </script>
 
 <svelte:head>
-    <title>Stapel drucken – NSC</title>
+    <title>{UI.titlePrint} – NSC</title>
+    <link rel="canonical" href={canonicalUrl(`/print/${data.slug}`)} />
+    <meta property="og:url" content={canonicalUrl(`/print/${data.slug}`)} />
 </svelte:head>
 
 <Page class="print-page">
     <div class="no-print">
         <PageHeader
-            title="Stapel drucken"
-            subtitle="{folderLabel(deck.folders)} / {deck.name} – {UI.countCards(
-                visible.length
-            )} werden gedruckt."
+            title={UI.printTitle}
+            subtitle="{folderLabel(deck.folders)} / {deck.name} – {UI.printCount(
+                UI.countCards(visible.length)
+            )}"
         />
 
         {#if hasErrors}
@@ -81,7 +84,7 @@
                 <p class="error-text">{UI.deckHasErrors}</p>
                 <div class="actions">
                     <Button href={resolve("/(deck)/edit/[slug]", { slug: deck.slug })}>
-                        Bearbeiten
+                        {UI.edit}
                     </Button>
                 </div>
             </Card>
@@ -91,7 +94,7 @@
             </Card>
 
             <div class="actions">
-                <Button variant="primary" onclick={print} disabled={hasErrors}>Drucken</Button>
+                <Button variant="primary" onclick={print} disabled={hasErrors}>{UI.print}</Button>
             </div>
         {/if}
     </div>
@@ -107,7 +110,7 @@
                     <h1 class="print-heading">{deck.name}</h1>
                 {/if}
                 {#if visible.length === 0}
-                    <p class="empty">Keine Karten zum Drucken – alle Karten sind ausgeblendet.</p>
+                    <p class="empty">{UI.printEmpty}</p>
                 {:else}
                     <PrintTable cards={visible} deckType={deck.deckType} {options} />
                 {/if}
@@ -142,6 +145,21 @@
         display: none;
     }
 
+    /* One color source for both media (F1/F2): the print area always
+       renders with the frozen paper tokens — the A4 preview on screen
+       and the printout share this mapping, so WYSIWYG holds exactly,
+       including in the dark theme (the data-theme dark tokens can
+       never reach the print area). */
+    .print-area {
+        --text: var(--paper-ink);
+        --text-muted: var(--paper-muted);
+        --border: var(--paper-border);
+        --border-strong: var(--paper-border);
+        --surface-soft: var(--paper-zebra);
+
+        color: var(--text);
+    }
+
     .error-text {
         margin: 0 0 0.9rem;
         color: var(--danger-text);
@@ -160,6 +178,13 @@
     }
 
     @media print {
+        /* F3: the A4 preview's counterpart — fixed page size and margins
+           instead of drifting browser defaults. */
+        @page {
+            size: A4;
+            margin: 12mm;
+        }
+
         /* Beat the Page component's content-width cap (higher specificity
            than its own `.page` rule, order-independent). */
         :global(.page.print-page) {
@@ -209,8 +234,9 @@
         }
     }
 
-    /* H15: the paper sheet is screen-only. Paper colors are constant
-       tokens, so the sheet reads as paper in the dark theme too. */
+    /* H15: the paper sheet is screen-only chrome (A4 proportion, paper
+       frame). Its content colors come from the .print-area token mapping
+       above, so the sheet reads as paper in the dark theme too. */
     @media screen {
         .print-sheet {
             max-width: 820px;
@@ -223,38 +249,7 @@
             border-radius: var(--radius-md);
 
             background: var(--paper);
-            color: var(--paper-ink);
             box-shadow: var(--shadow-card);
-
-            & :global(.print-table),
-            & :global(.print-table th),
-            & :global(.print-table td),
-            & :global(.print-table .back),
-            & :global(.print-table .cell-back),
-            & :global(.print-table .context),
-            & :global(.print-table .cell-context),
-            & :global(.print-table .tags),
-            & :global(.print-table .num) {
-                color: var(--paper-muted);
-                border-color: var(--paper-border);
-            }
-
-            & :global(.print-table td) {
-                color: var(--paper-ink);
-            }
-
-            & :global(.print-table.zebra .card-row.alt > td) {
-                background: var(--paper-zebra);
-            }
-
-            & .print-heading,
-            & .empty {
-                color: var(--paper-ink);
-            }
-
-            & .empty {
-                color: var(--paper-muted);
-            }
         }
     }
 </style>

@@ -134,6 +134,27 @@ export const de: Messages = {
         printContext: "Kontext",
         printImage: "Bild",
         printLearnField: "Lernfeld",
+        printTitle: "Stapel drucken",
+        printCount: (cards) => `${cards} werden gedruckt.`,
+        printEmpty: "Keine Karten zum Drucken – alle Karten sind ausgeblendet.",
+        printOptionsLabel: "Druckoptionen",
+        printGroupContent: "Inhalt",
+        printGroupTable: "Tabelle",
+        printGroupPage: "Seite",
+        printGroupStyles: "Formatierung",
+        printGroupHide: "Ausblenden",
+        printShowContext: "Kontext anzeigen",
+        printShowImages: "Bilder anzeigen",
+        printShowTags: "Tags anzeigen",
+        printShowTitle: "Titel anzeigen",
+        printShowHeader: "Kopfzeile anzeigen",
+        printShowNumbers: "Nummerierung anzeigen",
+        printZebra: "Abwechselnde Zeilenfarben",
+        printShowBorders: "Rahmenlinien anzeigen",
+        printPaperRows: "Lernpapier (Lernfeld rechts, 50 %)",
+        printWatermark: "Wasserzeichen (Favicon + „NSC“)",
+        printRenderStyles: "Formatierung rendern",
+        printHideMooned: "Schlafende Karten ausblenden",
         boxCountsAria: "Karten pro Box",
         heroTitle: "Lernen, das bleibt.",
         heroText:
@@ -152,6 +173,7 @@ export const de: Messages = {
         emptyNoCards: "Keine Karten verfügbar.",
         editorSourceLabel: "Markdown",
         editorPreviewLabel: "Vorschau",
+        previewWaitsForValid: "Die Vorschau erscheint, sobald der Stapel fehlerfrei ist.",
         errorsCount: (n) => `${n} Fehler`,
         pureModeState: (on) => (on ? "an" : "aus"),
         saveAction: "Speichern",
@@ -170,6 +192,339 @@ export const de: Messages = {
         formatTitle: "Markdown formatieren (Leerzeilen um den Titel, Leerzeichen am Zeilenende)",
         updateAvailable: "Neue Version verfügbar",
         updateAction: "Aktualisieren",
+
+        /* ── Generic actions & shared labels ── */
+        close: "Schließen",
+        back: "Zurück",
+        cancel: "Abbrechen",
+        confirm: "Bestätigen",
+        share: "Teilen",
+        edit: "Bearbeiten",
+        print: "Drucken",
+        copy: "Kopieren",
+        cards: "Karten",
+        openSettings: "Einstellungen öffnen",
+        toHomeAria: "NSC – zur Startseite",
+        imageUnavailable: "Bild nicht verfügbar",
+        frontSide: "Vorderseite",
+        backSide: "Rückseite",
+
+        /* ── Deck actions ── */
+        rename: "Umbenennen",
+        move: "Verschieben",
+        delete: "Löschen",
+        deleteConfirm: "Wirklich löschen?",
+        changeFolder: "Ordner ändern",
+        changeFolderAria: (folder) => `Ordner ändern: ${folder}`,
+        renameDeck: "Stapel umbenennen",
+        renameDeckAria: (name) => `Stapel umbenennen: ${name}`,
+        newDeckName: "Neuer Name des Stapels",
+        newDeckFolder: "Neuer Ordner des Stapels",
+
+        /* ── Study controls & flashcard arias ── */
+        flip: "Umdrehen",
+        next: "Weiter",
+        wrong: "Falsch",
+        right: "Richtig",
+        revealFirst: "Erst umdrehen",
+        helpSearchAria: "Hilfe-Suche öffnen",
+        helpSearchTitle: "Hilfe-Suche öffnen (H)",
+        mnemonicSearchAria: "Mnemotechnik-Suche öffnen",
+        mnemonicSearchTitle: "Mnemotechnik-Suche öffnen (M)",
+        showAnswer: "Antwort anzeigen",
+        showFront: "Vorderseite anzeigen",
+        nextCard: "Nächste Karte",
+
+        /* ── Session completion ── */
+        doneTitle: "Fertig!",
+        doneAllLearned: "Alle Karten sind gelernt oder aktuell nicht verfügbar.",
+        backToDeck: "Zurück zum Stapel",
+        overviewDoneTitle: "Übersicht abgeschlossen",
+        overviewDoneText: (total) =>
+            `Alle ${total} Karten wurden angesehen. Starte jetzt den Lernmodus, um Antworten zu bewerten.`,
+        startStudy: "Lernmodus starten",
+        studyTimeTotal: (time) => `Lernzeit gesamt: ${time}`,
+
+        /* ── Deck page ── */
+        ctaViewCards: "Karten ansehen",
+        ctaContinue: "Weiterlernen",
+        skipOverview: "Übersicht überspringen",
+        progressLabel: "Lernfortschritt",
+        overviewState: (done) => `Übersicht: ${done ? "abgeschlossen" : "nicht begonnen"}`,
+        browseCards: "Karten stöbern",
+        noCardsInBox: "Keine Karten in dieser Box.",
+        noCardsInMoonBox: "Keine Karten in der Mond-Box.",
+        resetOverview: "Übersicht zurücksetzen",
+        resetOverviewConfirm: "Übersicht für diesen Stapel zurücksetzen?",
+        resetProgress: "Fortschritt zurücksetzen",
+        resetProgressConfirm: "Fortschritt für diesen Stapel zurücksetzen?",
+        resetStudyTime: "Lernzeit zurücksetzen",
+        resetStudyTimeConfirm: "Lernzeit für diesen Stapel zurücksetzen?",
+
+        /* ── Overview mode page ── */
+        overviewBanner: "Übersichtsmodus – Karten werden nicht bewertet",
+        cardsViewed: (seen, total) => `${seen} / ${total} Karten angesehen`,
+
+        /* ── Home sample-deck offer ── */
+        sampleDialogTitle: "Noch keine Stapel",
+        sampleDialogText:
+            "Hier ist noch alles leer. Importiere den Beispiel-Stapel und sieh dir an, wie das Lernen mit NSC funktioniert.",
+        sampleDialogConfirm: "Beispiel-Stapel importieren",
+        sampleDialogLater: "Später",
+        sampleDeckFolder: "Beispiel",
+        sampleDeckName: "Beispiel-Stapel",
+        sampleImported: "Beispiel-Stapel importiert – viel Spaß beim Lernen!",
+        sampleLoadFailed: "Der Beispiel-Stapel konnte nicht geladen werden.",
+
+        /* ── Error page ── */
+        notFoundTitle: "Seite nicht gefunden",
+        notFoundText: "Die angeforderte Seite existiert nicht oder wurde verschoben.",
+        errorTitle: "Etwas ist schiefgelaufen",
+        unexpectedErrorText: "Ein unerwarteter Fehler ist aufgetreten.",
+        toHome: "Zur Startseite",
+
+        /* ── Breadcrumbs, sections, offline, footer ── */
+        breadcrumbsAria: "Brotkrumennavigation",
+        sectionCram: "Lernmodus",
+        sectionOverview: "Übersicht",
+        sectionExport: "Exportieren",
+        accountTitle: "Konto",
+        offlineTitle: "Du bist offline",
+        offlineText:
+            "Diese Seite braucht eine Internetverbindung. Deine Stapel bleiben lokal gespeichert – sobald du wieder online bist, geht es weiter.",
+        footerImprint: "Impressum",
+        footerLegalAria: "Rechtliches",
+        footerPrivacy: "Datenschutz",
+        footerLicenses: "Lizenzen",
+
+        /* ── SEO ── */
+        siteTagline: "Vokabeln in Stapeln lernen – wiederholt bis sie sitzen.",
+        docsAsideChapter: "Passend zu diesem Kapitel",
+        docsAsideOverview: "Die App im Überblick",
+
+        /* ── Document titles ── */
+        titleEdit: "Stapel bearbeiten",
+        titleOverview: "Übersicht",
+        titleCram: "Lernmodus",
+        titleExport: "Stapel exportieren",
+        titlePrint: "Stapel drucken",
+        titleCreate: "Stapel erstellen",
+        titleImport: "Importieren",
+        titleUpload: "Hochladen",
+        titleAccount: "Konto",
+        tabCreate: "Erstellen",
+        ioTabsAria: "Stapel erstellen, hochladen und importieren",
+
+        /* ── Theme ── */
+        themeSection: "Erscheinungsbild",
+        themeLight: "Hell",
+        themeDark: "Dunkel",
+        themeSystem: "System",
+
+        /* ── Account desk ── */
+        accountSubtitle: "Ohne Server – alle Daten bleiben auf diesem Gerät.",
+        statsTitle: "Statistik",
+        legendAria: "Karten pro Segment",
+        inOverview: "In Übersicht",
+        statDecks: "Stapel",
+        statCards: "Karten",
+        statLearned: "Gelernt",
+        statOverview: "Übersicht",
+        statStudyTime: "Lernzeit",
+        storageTitle: "Lokale Speicher",
+        storageNote: "Alles liegt ausschließlich auf diesem Gerät – Details in der",
+        storageNoteLink: "Datenschutzerklärung",
+        outlineProgress: "Lernfortschritt pro Karte (Leitner-Box), pro Stapel-Hash",
+        outlineSettings: "Einstellungen: Pur-Modus, Design, Sprache, quittierte Hinweise",
+        outlineFolders: "Expandierter Zustand der Ordner-Übersicht auf der Startseite",
+        outlinePrivacy: "Datenschutz-Hinweis quittiert (in kk-settings)",
+        outlineImpersistent:
+            "Hinweis zu nicht dauerhaft gespeicherten Daten quittiert (in kk-settings)",
+        outlineDecksDb: "Hochgeladene Stapel inklusive Roh-Markdown (Schlüssel: slug)",
+        foldersCount: (n) => (n === 1 ? "1 Ordner" : `${n} Ordner`),
+        decksCount: (n) => (n === 1 ? "1 Stapel" : `${n} Stapel`),
+        settingsSummary: (pure) => `Pur: ${pure}`,
+        totalSize: (size) => `Gesamt: ca. ${size}`,
+        syncTitle: "Synchronisieren",
+        yes: "Ja",
+        no: "Nein",
+        dangerTitle: "Alle Daten löschen",
+        dangerText:
+            "Entfernt unwiderruflich alle Daten dieser App auf diesem Gerät: Stapel (IndexedDB), Lernfortschritt, Übersicht, Lernzeit, Einstellungen.",
+        deleteAll: "Alle Daten löschen",
+        deleteAllConfirm:
+            "Wirklich alle Daten löschen? Stapel, Fortschritt und Einstellungen sind danach unwiderruflich weg – das lässt sich nicht rückgängig machen.",
+
+        /* ── Deck editor ── */
+        exportMarkdown: "Als Markdown exportieren",
+        addFromMarkdown: "Aus Markdown hinzufügen",
+        replaceWithMarkdown: "Durch Markdown ersetzen",
+        mdAddTitle: "Karten aus Markdown hinzufügen",
+        mdReplaceTitle: "Karten durch Markdown ersetzen",
+        mdAddHint:
+            "Karten aus dem eingefügten Markdown werden an die bestehenden Karten angehängt.",
+        mdReplaceCaution: "Achtung:",
+        mdReplaceHint: "Alle bisherigen Karten werden durch den eingefügten Markdown ersetzt.",
+        mdNoValidCards: "Keine gültigen Karten in der Eingabe gefunden.",
+        mdAddAction: "Hinzufügen",
+        mdReplaceAction: "Ersetzen",
+        exportMdTitle: "Markdown exportieren",
+        exportMdHint: "Der komplette Stapel als Markdown – kopieren oder als Datei speichern.",
+        exportPreviewAria: "Markdown-Vorschau",
+        copiedToast: "Markdown in die Zwischenablage kopiert.",
+        copyFailedToast: "Kopieren fehlgeschlagen – bitte den Text manuell markieren und kopieren.",
+        saveFileTitle: "Als .md-Datei speichern",
+        titleLabel: "Titel",
+        titlePlaceholder: "z. B. Lektion 22",
+        cardsEditAria: "Karten bearbeiten",
+        noCardsYet: "Keine Karten vorhanden.",
+        selectAllCards: "Alle Karten auswählen",
+        actionsCol: "Aktionen",
+        addCard: "+ Karte hinzufügen",
+        deleteOneCard: "Karte löschen",
+        deleteManyCards: "Karten löschen",
+        skipOneNote: "Karte ohne Vorder- oder Rückseite wird nicht gespeichert.",
+        skipManyNote: "Karten ohne Vorder- oder Rückseite werden nicht gespeichert.",
+        formatIntro: "Erlaubte Formatierung:",
+        formatSelectHint:
+            " – Text markieren, um ihn zu umbrechen; ein Markierung anklicken, um sie zu entfernen.",
+        formatHintIntro: "Eckige Klammern (z. B. ",
+        formatHintOutro:
+            ") kennzeichnen eine Merkhilfe – im Pur-Modus wird sie ausgeblendet. Pro Karte außerdem:",
+        formatExtra: "für einen Kontext (Beispielsatz unter der Antwort), ",
+        formatTags: "für Tags, optional ein Bild (",
+        formatImage:
+            ", vor dem Mond, auf beiden Seiten der Karte – nur https://-Adressen, maximal eines pro Karte) und ein trailing ",
+        formatMoon: " (Mond), der die Karte aus jeder Lernrunde ausblendet.",
+        selectCard: "Karte auswählen",
+        contextExamplePlaceholder: "Kontext (::) – z. B. Beispielsatz",
+        cardImageAria: "Bild der Karte",
+        cardImagePlaceholder: "Bild am Zeilenende: ![alt](https://…)",
+
+        /* ── SourceField style toolbar ── */
+        selectionStyleTitle: (label, delim) => `Auswahl ${label} (${delim}…${delim})`,
+        selectionStyleAria: (label) => `Auswahl als ${label} formatieren`,
+        styleNames: {
+            bold: "fett",
+            italic: "kursiv",
+            code: "code",
+            underline: "unterstrichen",
+            strike: "durchgestrichen",
+            mark: "markiert",
+            sup: "hochgestellt",
+            sub: "tiefgestellt",
+        },
+
+        /* ── Sync peer card ── */
+        syncConnectedToast: "Verbunden – die Daten werden synchronisiert.",
+        syncConnecting: "Verbinde …",
+        syncHostOpen: "Host offen – warte auf das andere Gerät.",
+        syncRunning: "Verbunden – Sync läuft.",
+        syncByeLog: "[sync] bye – Verbindung getrennt. Tschüss!",
+        syncByeToast: "Tschüss! Bis zum nächsten Sync.",
+        openHostAction: "Als Host öffnen",
+        peerIdLabel: "Peer-ID des anderen Geräts",
+        syncLogAria: "Sync-Protokoll",
+        syncNote:
+            "Synchronisiere dieses Gerät direkt mit einem anderen Gerät (WebRTC über PeerJS – die Daten verlassen die Geräte nicht, nur die Peer-ID läuft über den Signalisierungs-Server). Beide Geräte müssen online sein. Die Peer-ID ist das gemeinsame Secret: sie wird per QR-Code oder abgetippt übertragen.",
+        syncHostLabel: "Peer-ID dieses Geräts – auf dem anderen Gerät eingeben oder QR scannen:",
+        connectAction: "Verbinden",
+        disconnectAction: "Trennen",
+
+        /* ── Export & sharing ── */
+        exportTitle: "Stapel exportieren",
+        exportSubtitleHint:
+            "Erstelle einen Link mit Karten, nur Fortschritt oder beides. Kanal: QR-Code, Kopieren oder das Teilen-Menü deines Geräts.",
+        exportScopeAria: "Export-Umfang",
+        shareEllipsis: "Teilen …",
+        shareProgressOnly: "Nur Fortschritt",
+        shareCardsOnly: "Nur Karten",
+        progressLinkTitle: "Fortschritt-Link",
+        deckLinkTitle: "Stapel-Link",
+        deckPlusProgress: "Stapel + Fortschritt",
+        copyLink: "Link kopieren",
+        copiedMark: "Kopiert ✓",
+        copyFailedNote: "Kopieren nicht möglich – bitte kopiere den Link manuell aus dem Feld.",
+        copyProgressLink: "Fortschritt-Link kopieren",
+        progressLinkHint:
+            "Der Link enthält nur den Lernfortschritt – der Stapel muss auf dem anderen Gerät bereits vorhanden sein.",
+        cardsLinkHint: "Der Link enthält nur die Karten des Stapels – ohne Lernfortschritt.",
+        bothLinkHint: "Ein Link genügt: Karten und Lernfortschritt reisen zusammen.",
+        progressShareText: "NSC Fortschritt:",
+        deckShareText: "NSC Stapel:",
+        shareVia: "Teilen über",
+        qrSmallHint:
+            "Der Link ist kleiner als die Hälfte der QR-Maximalgröße – ein Server-Link lohnt nur bei größeren Stapeln.",
+        qrTooLargeWarning:
+            "Der Link ist zu lang für einen QR-Code – der Stapel ist zu groß zum Scannen. Bitte kopiere den Link oder teile ihn als Server-Link.",
+        shareUnsupported: "Teilen wird von diesem Gerät nicht unterstützt.",
+        enlargeQr: "QR-Code vergrößern",
+        qrLabel: "QR-Code",
+        qrNotPossible: "QR-Code nicht möglich",
+        qrTooLargeText:
+            "Der Stapel ist zu groß für einen QR-Code. Kopiere den Link oder nutze „Teilen …“.",
+        qrCloseHint: "Klicken oder Esc zum Schließen",
+        scanQrAction: "QR-Code scannen",
+        scannerUnsupported:
+            "QR-Scanner wird von diesem Browser nicht unterstützt – füge den Link stattdessen manuell ein.",
+        scannerCameraFailed:
+            "Kamera nicht verfügbar – bitte erlaube den Kamerazugriff oder füge den Link manuell ein.",
+        scannerHint: "QR-Code vor die Kamera halten – der Link wird automatisch übernommen",
+        serverLinkEncrypted: "Server-Link (verschlüsselt)",
+        copyServerLink: "Server-Link kopieren",
+        serverLinkNoteA:
+            "Der Server speichert nur die verschlüsselten Daten – der Schlüssel steckt im Pfad des Links (",
+        serverLinkNoteB: "); an die Server-API wird nur die ",
+        serverLinkNoteC: " gesendet. Der Link ist ",
+        serverLinkDays: "2 Tage",
+        serverLinkNoteD:
+            " gültig. Behandle ihn wie ein Passwort: Alles, was die volle URL protokolliert (Chat-Apps, Link-Vorschauen, Browser-Sync), kann den Schlüssel preisgeben.",
+        serverLinkTooLargeNote:
+            "Dieser Stapel ist zu groß für einen Link in der URL (und erst recht für einen QR-Code). Als verschlüsselter Server-Link genügt ein kurzer QR-Code: die Daten werden mit einem Schlüssel verschlüsselt, den nur der Link selbst enthält.",
+        shareAsServerLink: "Verschlüsselt als Server-Link teilen",
+
+        /* ── Import / create / upload pages ── */
+        importSubtitle:
+            "Füge einen geteilten Link ein. Stapel-Links (/c/…, /t/…) werden als Entwurf „Draft-{n}“ im Ordner „Drafts“ im Editor geöffnet; Fortschritt-Links (/p/…) gelten für einen bestehenden Stapel; Server-Links (/k/…) werden lokal entschlüsselt.",
+        linkLabel: "Link",
+        importPlaceholder: "https://…/c/…, /p/…, /t/… oder Server-Link …/k/{id}.{key}",
+        linkInvalidReason: (reason) => `Der Link ist ungültig oder beschädigt. (${reason})`,
+        linkInvalid: "Der Link ist ungültig oder beschädigt.",
+        linkMissing: "Bitte füge einen Link ein.",
+        progressAdopted: "Fortschritt übernommen.",
+        createSubtitle:
+            "Legt einen leeren Entwurf „Draft-{n}“ im Ordner „Drafts“ an und öffnet ihn direkt im Editor.",
+        createHint:
+            "Der Entwurf heißt automatisch Draft-{n} (n = letzter Entwurf + 1) und liegt im Ordner „Drafts“. Nach dem Speichern im Editor wählst du den endgültigen Ordner.",
+        createNewDeck: "Neuen Stapel erstellen",
+        uploadSubtitle:
+            "Wähle eine .md-Datei aus – daraus wird ein Entwurf „Draft-{n}“ im Ordner „Drafts“, den du im Editor prüfen und anpassen kannst.",
+        fileLabel: "Datei (.md)",
+        fileReadFailed: "Die Datei konnte nicht gelesen werden.",
+        uploadFormatA: "Format: eine Zeile ",
+        uploadFormatB: " und pro Karte eine Zeile ",
+
+        /* ── Protocol redirect pages ── */
+        openingLink: "Link wird geöffnet …",
+        decryptingServerLink: "Server-Link wird entschlüsselt …",
+
+        /* ── Draft flow toasts ── */
+        draftCreateFailed: "Der Entwurf konnte nicht erstellt werden.",
+        templateLoadFailed: "Die Vorlage (barebones-deck.md) konnte nicht geladen werden.",
+
+        /* ── Boot toasts ── */
+        privacyToastText: "Bitte lies unsere Datenschutzerklärung, bevor du die App nutzt.",
+        privacyPolicyLink: "Datenschutzerklärung",
+        impersistentToastTitle: "Daten werden nicht dauerhaft gespeichert",
+        impersistentToastText:
+            "Fortschritt und hochgeladene Stapel gehen verloren, sobald du den Browser schließt – etwa im Inkognito-/Privatmodus oder wenn der Browser Speicher blockiert.",
+
+        /* ── Deck meta ── */
+        metaLanguage: "Sprache",
+        metaCount: "Anzahl",
+        metaAuthor: "Autor",
+        metaSource: "Quelle",
+        metaDescription: "Beschreibung",
     },
 
     MIGRATION: {

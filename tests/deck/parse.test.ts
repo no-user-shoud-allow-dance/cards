@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { ErrorCode, NscError } from "#lib/core/errors";
-import { makeRawMarkdown, parse, validate, makeTag } from "#lib/core/deck/parse";
+import { makeRawMarkdown, parse, parseCollect, validate, makeTag } from "#lib/core/deck/parse";
 import { isCardId } from "#lib/core/deck/ids";
 
 const CANONICAL =
@@ -139,6 +139,51 @@ describe("parse: errors", () => {
                 true
             );
         }
+    });
+});
+
+describe("parse: cardLines (source line of each card)", () => {
+    test("index-aligned with doc.cards, 1-based, offsets counted", () => {
+        const raw = [
+            "---",
+            "type: latin",
+            "---",
+            "# Verben",
+            "",
+            "// ein Kommentar",
+            "amo - lieben",
+            "video - sehen",
+        ].join("\n");
+        const { doc, cardLines } = parseCollect(makeRawMarkdown(raw));
+        expect(doc).not.toBeNull();
+        expect(cardLines).toEqual([7, 8]);
+        expect(cardLines).toHaveLength(doc!.cards.length);
+    });
+
+    test("escaped \\n keeps a card on one source line", () => {
+        const raw = "# T\namo - lie\\nb - c\nb - c\n";
+        const { doc, cardLines } = parseCollect(makeRawMarkdown(raw));
+        expect(cardLines).toEqual([2, 3]);
+        expect(doc!.cards).toHaveLength(2);
+    });
+
+    test("error lines stay aligned with the cards parsed before them", () => {
+        const raw = "# T\namo - lieben\nkein trenner\nb - c\n";
+        const { doc, cardLines, errors } = parseCollect(makeRawMarkdown(raw));
+        expect(errors.length).toBe(1);
+        expect(doc).toBeNull();
+        expect(cardLines).toEqual([]);
+    });
+
+    test("doc: null → empty cardLines (unterminated frontmatter)", () => {
+        const { doc, cardLines } = parseCollect(makeRawMarkdown("---\ntype: latin\n"));
+        expect(doc).toBeNull();
+        expect(cardLines).toEqual([]);
+    });
+
+    test("CRLF splits keep the same 1-based numbering", () => {
+        const { cardLines } = parseCollect(makeRawMarkdown("# T\r\namo - lieben\r\n"));
+        expect(cardLines).toEqual([2]);
     });
 });
 

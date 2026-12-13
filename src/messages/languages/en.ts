@@ -133,6 +133,27 @@ export const en: Messages = {
         printContext: "Context",
         printImage: "Image",
         printLearnField: "Learning space",
+        printTitle: "Print deck",
+        printCount: (cards) => `${cards} will be printed.`,
+        printEmpty: "No cards to print – all cards are hidden.",
+        printOptionsLabel: "Print options",
+        printGroupContent: "Content",
+        printGroupTable: "Table",
+        printGroupPage: "Page",
+        printGroupStyles: "Formatting",
+        printGroupHide: "Hide",
+        printShowContext: "Show context",
+        printShowImages: "Show images",
+        printShowTags: "Show tags",
+        printShowTitle: "Show title",
+        printShowHeader: "Show header row",
+        printShowNumbers: "Show numbering",
+        printZebra: "Alternating row colors",
+        printShowBorders: "Show border lines",
+        printPaperRows: "Paper learning sheet (learning space on the right, 50 %)",
+        printWatermark: "Watermark (favicon + “NSC”)",
+        printRenderStyles: "Render formatting",
+        printHideMooned: "Hide sleeping cards",
         boxCountsAria: "Cards per box",
         heroTitle: "Learning that sticks.",
         heroText:
@@ -151,6 +172,7 @@ export const en: Messages = {
         emptyNoCards: "No cards available.",
         editorSourceLabel: "Markdown",
         editorPreviewLabel: "Preview",
+        previewWaitsForValid: "The preview appears as soon as the deck is error-free.",
         errorsCount: (n) =>
             `${n} ${new Intl.PluralRules("en").select(n) === "one" ? "error" : "errors"}`,
         pureModeState: (on) => (on ? "on" : "off"),
@@ -169,6 +191,336 @@ export const en: Messages = {
         formatTitle: "Format markdown (blank lines around the title, trailing spaces)",
         updateAvailable: "New version available",
         updateAction: "Update",
+
+        /* ── Generic actions & shared labels ── */
+        close: "Close",
+        back: "Back",
+        cancel: "Cancel",
+        confirm: "Confirm",
+        share: "Share",
+        edit: "Edit",
+        print: "Print",
+        copy: "Copy",
+        cards: "Cards",
+        openSettings: "Open settings",
+        toHomeAria: "NSC – to the home page",
+        imageUnavailable: "Image unavailable",
+        frontSide: "Front",
+        backSide: "Back",
+
+        /* ── Deck actions ── */
+        rename: "Rename",
+        move: "Move",
+        delete: "Delete",
+        deleteConfirm: "Really delete?",
+        changeFolder: "Change folder",
+        changeFolderAria: (folder) => `Change folder: ${folder}`,
+        renameDeck: "Rename deck",
+        renameDeckAria: (name) => `Rename deck: ${name}`,
+        newDeckName: "New name of the deck",
+        newDeckFolder: "New folder of the deck",
+
+        /* ── Study controls & flashcard arias ── */
+        flip: "Flip",
+        next: "Next",
+        wrong: "Wrong",
+        right: "Right",
+        revealFirst: "Flip first",
+        helpSearchAria: "Open help search",
+        helpSearchTitle: "Open help search (H)",
+        mnemonicSearchAria: "Open mnemonic search",
+        mnemonicSearchTitle: "Open mnemonic search (M)",
+        showAnswer: "Show answer",
+        showFront: "Show front",
+        nextCard: "Next card",
+
+        /* ── Session completion ── */
+        doneTitle: "Done!",
+        doneAllLearned: "All cards are learned or currently unavailable.",
+        backToDeck: "Back to the deck",
+        overviewDoneTitle: "Overview complete",
+        overviewDoneText: (total) =>
+            `All ${total} cards have been seen. Start the study mode now to rate answers.`,
+        startStudy: "Start study mode",
+        studyTimeTotal: (time) => `Total study time: ${time}`,
+
+        /* ── Deck page ── */
+        ctaViewCards: "View cards",
+        ctaContinue: "Continue learning",
+        skipOverview: "Skip overview",
+        progressLabel: "Learning progress",
+        overviewState: (done) => `Overview: ${done ? "complete" : "not started"}`,
+        browseCards: "Browse cards",
+        noCardsInBox: "No cards in this box.",
+        noCardsInMoonBox: "No cards in the moon box.",
+        resetOverview: "Reset overview",
+        resetOverviewConfirm: "Reset the overview of this deck?",
+        resetProgress: "Reset progress",
+        resetProgressConfirm: "Reset the progress of this deck?",
+        resetStudyTime: "Reset study time",
+        resetStudyTimeConfirm: "Reset the study time of this deck?",
+
+        /* ── Overview mode page ── */
+        overviewBanner: "Overview mode – cards are not graded",
+        cardsViewed: (seen, total) => `${seen} / ${total} cards seen`,
+
+        /* ── Home sample-deck offer ── */
+        sampleDialogTitle: "No decks yet",
+        sampleDialogText:
+            "Everything is still empty here. Import the sample deck and see how studying with NSC works.",
+        sampleDialogConfirm: "Import sample deck",
+        sampleDialogLater: "Later",
+        sampleDeckFolder: "Sample",
+        sampleDeckName: "Sample deck",
+        sampleImported: "Sample deck imported – happy studying!",
+        sampleLoadFailed: "The sample deck could not be loaded.",
+
+        /* ── Error page ── */
+        notFoundTitle: "Page not found",
+        notFoundText: "The requested page does not exist or has been moved.",
+        errorTitle: "Something went wrong",
+        unexpectedErrorText: "An unexpected error occurred.",
+        toHome: "To the home page",
+
+        /* ── Breadcrumbs, sections, offline, footer ── */
+        breadcrumbsAria: "Breadcrumb navigation",
+        sectionCram: "Study mode",
+        sectionOverview: "Overview",
+        sectionExport: "Export",
+        accountTitle: "Account",
+        offlineTitle: "You are offline",
+        offlineText:
+            "This page needs an internet connection. Your decks stay stored locally – once you are back online, you can continue.",
+        footerImprint: "Imprint",
+        footerLegalAria: "Legal",
+        footerPrivacy: "Privacy",
+        footerLicenses: "Licenses",
+
+        /* ── SEO ── */
+        siteTagline: "Learn vocabulary in decks – repeated until it sticks.",
+        docsAsideChapter: "Matching this chapter",
+        docsAsideOverview: "The app at a glance",
+
+        /* ── Document titles ── */
+        titleEdit: "Edit deck",
+        titleOverview: "Overview",
+        titleCram: "Study mode",
+        titleExport: "Export deck",
+        titlePrint: "Print deck",
+        titleCreate: "Create deck",
+        titleImport: "Import",
+        titleUpload: "Upload",
+        titleAccount: "Account",
+        tabCreate: "Create",
+        ioTabsAria: "Create, upload and import decks",
+
+        /* ── Theme ── */
+        themeSection: "Appearance",
+        themeLight: "Light",
+        themeDark: "Dark",
+        themeSystem: "System",
+
+        /* ── Account desk ── */
+        accountSubtitle: "No server – all data stays on this device.",
+        statsTitle: "Statistics",
+        legendAria: "Cards per segment",
+        inOverview: "In overview",
+        statDecks: "Decks",
+        statCards: "Cards",
+        statLearned: "Learned",
+        statOverview: "Overview",
+        statStudyTime: "Study time",
+        storageTitle: "Local storage",
+        storageNote: "Everything lives exclusively on this device – details in the",
+        storageNoteLink: "privacy policy",
+        outlineProgress: "Learning progress per card (Leitner box), per deck hash",
+        outlineSettings: "Settings: pure mode, theme, language, dismissed notices",
+        outlineFolders: "Expanded state of the folder overview on the home page",
+        outlinePrivacy: "Privacy notice dismissed (in kk-settings)",
+        outlineImpersistent: "Notice about non-persistent data dismissed (in kk-settings)",
+        outlineDecksDb: "Uploaded decks including raw markdown (key: slug)",
+        foldersCount: (n) => (n === 1 ? "1 folder" : `${n} folders`),
+        decksCount: (n) => (n === 1 ? "1 deck" : `${n} decks`),
+        settingsSummary: (pure) => `Pure mode: ${pure}`,
+        totalSize: (size) => `Total: approx. ${size}`,
+        syncTitle: "Synchronize",
+        yes: "Yes",
+        no: "No",
+        dangerTitle: "Delete all data",
+        dangerText:
+            "Irrevocably removes all data of this app on this device: decks (IndexedDB), learning progress, overview, study time, settings.",
+        deleteAll: "Delete all data",
+        deleteAllConfirm:
+            "Really delete all data? Decks, progress and settings are then gone for good – this cannot be undone.",
+
+        /* ── Deck editor ── */
+        exportMarkdown: "Export as markdown",
+        addFromMarkdown: "Add from markdown",
+        replaceWithMarkdown: "Replace with markdown",
+        mdAddTitle: "Add cards from markdown",
+        mdReplaceTitle: "Replace cards with markdown",
+        mdAddHint: "Cards from the pasted markdown are appended to the existing cards.",
+        mdReplaceCaution: "Careful:",
+        mdReplaceHint: "All existing cards are replaced by the pasted markdown.",
+        mdNoValidCards: "No valid cards found in the input.",
+        mdAddAction: "Add",
+        mdReplaceAction: "Replace",
+        exportMdTitle: "Export markdown",
+        exportMdHint: "The whole deck as markdown – copy it or save it as a file.",
+        exportPreviewAria: "Markdown preview",
+        copiedToast: "Markdown copied to the clipboard.",
+        copyFailedToast: "Copy failed – please select the text manually and copy it.",
+        saveFileTitle: "Save as .md file",
+        titleLabel: "Title",
+        titlePlaceholder: "e.g. Lesson 22",
+        cardsEditAria: "Edit cards",
+        noCardsYet: "No cards yet.",
+        selectAllCards: "Select all cards",
+        actionsCol: "Actions",
+        addCard: "+ Add card",
+        deleteOneCard: "Delete card",
+        deleteManyCards: "Delete cards",
+        skipOneNote: "A card without front or back is not saved.",
+        skipManyNote: "Cards without front or back are not saved.",
+        formatIntro: "Allowed formatting:",
+        formatSelectHint: " – select text to wrap it; click a marker to remove it.",
+        formatHintIntro: "Square brackets (e.g. ",
+        formatHintOutro:
+            ") mark a memory aid – it is hidden in pure mode. Also available per card:",
+        formatExtra: "for a context (example sentence below the answer), ",
+        formatTags: "for tags, optionally an image (",
+        formatImage:
+            ", before the moon, on both sides of the card – https:// URLs only, at most one per card) and a trailing ",
+        formatMoon: " (moon), which hides the card from every study session.",
+        selectCard: "Select card",
+        contextExamplePlaceholder: "Context (::) – e.g. an example sentence",
+        cardImageAria: "Card image",
+        cardImagePlaceholder: "Image at the end of the line: ![alt](https://…)",
+
+        /* ── SourceField style toolbar ── */
+        selectionStyleTitle: (label, delim) => `Selection ${label} (${delim}…${delim})`,
+        selectionStyleAria: (label) => `Format selection as ${label}`,
+        styleNames: {
+            bold: "bold",
+            italic: "italic",
+            code: "code",
+            underline: "underlined",
+            strike: "struck through",
+            mark: "highlighted",
+            sup: "superscript",
+            sub: "subscript",
+        },
+
+        /* ── Sync peer card ── */
+        syncConnectedToast: "Connected – the data is being synchronized.",
+        syncConnecting: "Connecting …",
+        syncHostOpen: "Host open – waiting for the other device.",
+        syncRunning: "Connected – sync is running.",
+        syncByeLog: "[sync] bye – connection closed. Bye!",
+        syncByeToast: "Bye! Until the next sync.",
+        openHostAction: "Open as host",
+        peerIdLabel: "Peer ID of the other device",
+        syncLogAria: "Sync log",
+        syncNote:
+            "Synchronize this device directly with another device (WebRTC via PeerJS – the data never leaves the devices, only the peer ID goes through the signaling server). Both devices must be online. The peer ID is the shared secret: it is transferred via QR code or by typing it in.",
+        syncHostLabel: "Peer ID of this device – enter it on the other device or scan the QR code:",
+        connectAction: "Connect",
+        disconnectAction: "Disconnect",
+
+        /* ── Export & sharing ── */
+        exportTitle: "Export deck",
+        exportSubtitleHint:
+            "Create a link with cards, progress only, or both. Channel: QR code, copy, or your device's share menu.",
+        exportScopeAria: "Export scope",
+        shareEllipsis: "Share …",
+        shareProgressOnly: "Progress only",
+        shareCardsOnly: "Cards only",
+        progressLinkTitle: "Progress link",
+        deckLinkTitle: "Deck link",
+        deckPlusProgress: "Deck + progress",
+        copyLink: "Copy link",
+        copiedMark: "Copied ✓",
+        copyFailedNote: "Copy failed – please copy the link manually from the field.",
+        copyProgressLink: "Copy progress link",
+        progressLinkHint:
+            "The link contains only the learning progress – the deck must already exist on the other device.",
+        cardsLinkHint: "The link contains only the deck's cards – without learning progress.",
+        bothLinkHint: "One link is enough: cards and learning progress travel together.",
+        progressShareText: "NSC progress:",
+        deckShareText: "NSC deck:",
+        shareVia: "Share via",
+        qrSmallHint:
+            "The link is smaller than half of the maximum QR size – a server link only pays off for larger decks.",
+        qrTooLargeWarning:
+            "The link is too long for a QR code – the deck is too large to scan. Please copy the link or share it as a server link.",
+        shareUnsupported: "Sharing is not supported on this device.",
+        enlargeQr: "Enlarge QR code",
+        qrLabel: "QR code",
+        qrNotPossible: "QR code not possible",
+        qrTooLargeText: "The deck is too large for a QR code. Copy the link or use “Share …”.",
+        qrCloseHint: "Click or Esc to close",
+        scanQrAction: "Scan QR code",
+        scannerUnsupported:
+            "This browser does not support the QR scanner – paste the link manually instead.",
+        scannerCameraFailed:
+            "Camera unavailable – please allow camera access or paste the link manually.",
+        scannerHint:
+            "Hold the QR code in front of the camera – the link is picked up automatically",
+        serverLinkEncrypted: "Server link (encrypted)",
+        copyServerLink: "Copy server link",
+        serverLinkNoteA:
+            "The server stores only the encrypted data – the key is part of the link's path (",
+        serverLinkNoteB: "); only the ",
+        serverLinkNoteC: " is sent to the server API. The link is valid for ",
+        serverLinkDays: "2 days",
+        serverLinkNoteD:
+            ". Treat it like a password: anything that logs the full URL (chat apps, link previews, browser sync) can leak the key.",
+        serverLinkTooLargeNote:
+            "This deck is too large for a link in the URL (let alone a QR code). As an encrypted server link a short QR code is enough: the data is encrypted with a key that only the link itself contains.",
+        shareAsServerLink: "Share encrypted as a server link",
+
+        /* ── Import / create / upload pages ── */
+        importSubtitle:
+            "Paste a shared link. Deck links (/c/…, /t/…) open as a draft “Draft-{n}” in the “Drafts” folder in the editor; progress links (/p/…) apply to an existing deck; server links (/k/…) are decrypted locally.",
+        linkLabel: "Link",
+        importPlaceholder: "https://…/c/…, /p/…, /t/… or server link …/k/{id}.{key}",
+        linkInvalidReason: (reason) => `The link is invalid or damaged. (${reason})`,
+        linkInvalid: "The link is invalid or damaged.",
+        linkMissing: "Please paste a link.",
+        progressAdopted: "Progress applied.",
+        createSubtitle:
+            "Creates an empty draft “Draft-{n}” in the “Drafts” folder and opens it directly in the editor.",
+        createHint:
+            "The draft is automatically named Draft-{n} (n = last draft + 1) and lives in the “Drafts” folder. After saving in the editor you choose the final folder.",
+        createNewDeck: "Create a new deck",
+        uploadSubtitle:
+            "Choose a .md file – it becomes a draft “Draft-{n}” in the “Drafts” folder that you can review and adjust in the editor.",
+        fileLabel: "File (.md)",
+        fileReadFailed: "The file could not be read.",
+        uploadFormatA: "Format: one line ",
+        uploadFormatB: " and one line per card ",
+
+        /* ── Protocol redirect pages ── */
+        openingLink: "Opening link …",
+        decryptingServerLink: "Decrypting server link …",
+
+        /* ── Draft flow toasts ── */
+        draftCreateFailed: "The draft could not be created.",
+        templateLoadFailed: "The template (barebones-deck.md) could not be loaded.",
+
+        /* ── Boot toasts ── */
+        privacyToastText: "Please read our privacy policy before using the app.",
+        privacyPolicyLink: "Privacy policy",
+        impersistentToastTitle: "Data is not stored permanently",
+        impersistentToastText:
+            "Progress and uploaded decks are lost as soon as you close the browser – for example in incognito/private mode or when the browser blocks storage.",
+
+        /* ── Deck meta ── */
+        metaLanguage: "Language",
+        metaCount: "Count",
+        metaAuthor: "Author",
+        metaSource: "Source",
+        metaDescription: "Description",
     },
 
     MIGRATION: {

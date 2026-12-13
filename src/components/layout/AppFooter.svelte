@@ -1,16 +1,17 @@
 <script lang="ts">
     import { resolve } from "$app/paths";
+    import { UI } from "#messages/locale.svelte";
 </script>
 
 <footer class="app-footer">
-    <nav class="footer-nav" aria-label="Rechtliches">
-        <a href={resolve("/(docs)/docs")}>Dokumentation</a>
+    <nav class="footer-nav" aria-label={UI.footerLegalAria}>
+        <a href={resolve("/(docs)/docs")}>{UI.docsCardTitle}</a>
         <span class="separator" aria-hidden="true">·</span>
-        <a href={resolve("/(docs)/legal/impressum")}>Impressum</a>
+        <a href={resolve("/(docs)/legal/impressum")}>{UI.footerImprint}</a>
         <span class="separator" aria-hidden="true">·</span>
-        <a href={resolve("/(docs)/legal/datenschutz")}>Datenschutz</a>
+        <a href={resolve("/(docs)/legal/datenschutz")}>{UI.footerPrivacy}</a>
         <span class="separator" aria-hidden="true">·</span>
-        <a href={resolve("/(docs)/legal/lizenzen")}>Lizenzen</a>
+        <a href={resolve("/(docs)/legal/lizenzen")}>{UI.footerLicenses}</a>
     </nav>
 </footer>
 

@@ -1,5 +1,6 @@
 <script lang="ts">
     import { BOX_COUNT } from "#lib/core/learning/leitner";
+    import MoonIcon from "#components/icons/MoonIcon.svelte";
     import type { FlashCard } from "#components/model/deckView";
 
     export interface BoxGroup {
@@ -13,40 +14,82 @@
     let {
         groups,
         activeBox = $bindable(1),
+        panelId = "box-panel",
     }: {
         groups: BoxGroup[];
         activeBox?: number;
+        /** id of the tabpanel this tablist controls (deck page). */
+        panelId?: string;
     } = $props();
+
+    // The tab pattern (roving tabindex): the selected tab is the tab stop,
+    // arrow keys move along the tabs. Tab ids link to the panel via
+    // aria-controls; the panel links back via aria-labelledby.
+    const tabId = (box: number): string => `${panelId}-tab-${box}`;
+
+    // The moon compartment is a display, not a tab: it never selects
+    // anything, so it lives outside the tablist.
+    const moonGroup = $derived(groups.find((g) => g.moon === true) ?? null);
+    const tabGroups = $derived(groups.filter((g) => g.moon !== true));
+
+    function focusTab(box: number): void {
+        document.getElementById(tabId(box))?.focus();
+    }
+
+    function handleTabKeydown(event: KeyboardEvent, box: number): void {
+        const boxes = tabGroups.map((g) => g.box);
+        const index = boxes.indexOf(box);
+        let next: number | undefined;
+        if (event.key === "ArrowRight") next = boxes[(index + 1) % boxes.length];
+        else if (event.key === "ArrowLeft") next = boxes[(index - 1 + boxes.length) % boxes.length];
+        else if (event.key === "Home") next = boxes[0];
+        else if (event.key === "End") next = boxes[boxes.length - 1];
+        if (next === undefined) return;
+        event.preventDefault();
+        activeBox = next;
+        focusTab(next);
+    }
 </script>
 
-<div class="box-tabs" role="tablist">
-    {#each groups as group (group.box)}
-        <button
-            class="box-tab box-{group.box}"
-            class:active={activeBox === group.box}
-            class:learned={BOX_COUNT === group.box}
-            class:moon={group.moon === true}
-            role="tab"
-            aria-label={group.label}
-            aria-selected={activeBox === group.box}
-            onclick={() => {
-                if (group.moon !== true) {
-                    activeBox = group.box;
-                }
-            }}
-        >
-            {#if !group.moon}
+<div class="box-tabs-strip">
+    <div class="box-tabs" role="tablist">
+        {#each tabGroups as group (group.box)}
+            <button
+                id={tabId(group.box)}
+                class="box-tab box-{group.box}"
+                class:active={activeBox === group.box}
+                class:learned={BOX_COUNT === group.box}
+                role="tab"
+                aria-label={group.label}
+                aria-selected={activeBox === group.box}
+                aria-controls={panelId}
+                tabindex={activeBox === group.box ? 0 : -1}
+                onclick={() => (activeBox = group.box)}
+                onkeydown={(event) => handleTabKeydown(event, group.box)}
+            >
                 <span class="box-label">{group.label}</span>
-            {/if}
-            <span class="box-count">{group.cards.length}</span>
-        </button>
-    {/each}
+                <span class="box-count">{group.cards.length}</span>
+            </button>
+        {/each}
+    </div>
+
+    {#if moonGroup}
+        <!-- Moon compartment: a display outside the tablist — it shows the
+             count of mooned cards but selects nothing. The label is
+             visually hidden text, so every screen reader reads it. -->
+        <div class="box-tab moon">
+            <MoonIcon size={13} />
+            <span class="vh">{moonGroup.label}: </span>
+            <span class="box-count">{moonGroup.cards.length}</span>
+        </div>
+    {/if}
 </div>
 
 <style lang="postcss">
     /* H13: the tab row is the open card box — one container, compartments
-       divided by hairlines instead of separate pills. */
-    .box-tabs {
+       divided by hairlines instead of separate pills. The strip carries
+       the box look and holds the tablist plus the moon display chip. */
+    .box-tabs-strip {
         display: flex;
         gap: 0;
 
@@ -57,6 +100,30 @@
         border-radius: var(--radius-lg);
 
         background: var(--surface-soft);
+    }
+
+    .box-tabs {
+        display: flex;
+        gap: 0;
+
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    /* Visually hidden text (the moon chip's accessible label). */
+    .vh {
+        position: absolute;
+
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+
+        border: 0;
     }
 
     .box-tab {
@@ -87,6 +154,11 @@
             background var(--transition-fast),
             color var(--transition-fast);
 
+        &:focus-visible {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: -2px;
+        }
+
         &:first-child {
             border-left: 0;
         }
@@ -106,12 +178,6 @@
 
             border-radius: var(--radius-pill);
             background: var(--tab-color, var(--primary));
-        }
-
-        &.moon::before {
-            content: "☾";
-            color: var(--stone-text);
-            font-size: var(--fs-3);
         }
 
         &.moon:hover {
@@ -180,7 +246,7 @@
         color: var(--tab-color, var(--text));
     }
 
-    /* The moon compartment: stone tones, crescent glyph, narrower. */
+    /* The moon compartment: stone tones, moon icon, narrower. */
     .box-tab.moon {
         flex: 0 0 auto;
         padding-inline: 0.55rem;
@@ -207,7 +273,7 @@
     }
 
     @media (max-width: 540px) {
-        .box-tabs {
+        .box-tabs-strip {
             margin-inline: -0.1rem;
         }
 

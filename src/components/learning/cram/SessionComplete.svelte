@@ -34,8 +34,8 @@
 </script>
 
 <div class="done" in:fade={{ duration: 250 }}>
-    <h2>Fertig!</h2>
-    <p>Alle Karten sind gelernt oder aktuell nicht verfügbar.</p>
+    <h2>{UI.doneTitle}</h2>
+    <p>{UI.doneAllLearned}</p>
 
     <div class="done-strip">
         <BoxStrip counts={boxCounts} variant="labeled" animate />
@@ -43,7 +43,8 @@
 
     {#if studyTimeMs > 0}
         <p class="done-time">
-            <ClockIcon size={14} /> Lernzeit gesamt: {UI.studyTime(studyTimeMs)}
+            <ClockIcon size={14} />
+            {UI.studyTimeTotal(UI.studyTime(studyTimeMs))}
         </p>
     {/if}
 
@@ -53,7 +54,7 @@
             class="done-btn"
             href={resolve("/(deck)/deck/[slug]", { slug })}
         >
-            Zurück zum Stapel
+            {UI.backToDeck}
         </Button>
         <ResetProgress {cardIds} {slug} class="done-btn" />
     </div>

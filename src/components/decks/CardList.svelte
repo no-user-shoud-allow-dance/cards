@@ -19,6 +19,8 @@
         pureMode,
         deckType,
         onToggleMoon,
+        activeId = null,
+        onHoverCard,
         ...rest
     }: {
         variant?: "straight" | "inverse";
@@ -27,6 +29,10 @@
         deckType: DeckType;
         /** Moon button per row: toggles the card's trailing `*`. */
         onToggleMoon?: (card: FlashCard) => void;
+        /** Row id currently highlighted (editor: the card of the active source line). */
+        activeId?: string | null;
+        /** Hover feedback per row (editor: preview row → source line). */
+        onHoverCard?: (card: FlashCard | null) => void;
     } & HTMLAttributes<HTMLUListElement> = $props();
 
     // The card's image (trailing `![alt](url)` field) renders once per row.
@@ -35,7 +41,12 @@
 
 <ul {...rest} class={["card-list", rest.class]}>
     {#each cards as card (card.id)}
-        <li class={[variant, card.hidden ? "hidden" : "", onToggleMoon ? "with-moon" : ""]}>
+        <li
+            class={[variant, card.hidden ? "hidden" : "", onToggleMoon ? "with-moon" : ""]}
+            class:active={activeId !== null && activeId === card.id}
+            onpointerenter={onHoverCard ? () => onHoverCard(card) : undefined}
+            onpointerleave={onHoverCard ? () => onHoverCard(null) : undefined}
+        >
             <span class="front"><RichText text={displayFront(card, pureMode, deckType)} /></span>
             <span class="sep"><ArrowRightIcon size={14} /></span>
             <span class="back"><RichText text={displayBack(card, pureMode)} /></span>
@@ -103,7 +114,9 @@
 
         background: var(--surface);
 
-        transition: border-color var(--transition-fast);
+        transition:
+            background var(--transition-fast),
+            border-color var(--transition-fast);
 
         cursor: default;
     }
@@ -128,6 +141,15 @@
 
     .card-list li:hover {
         border-color: var(--border-strong);
+    }
+
+    /* Editor hover-sync: the row of the hovered/active source line —
+       the active-row language of .box-tab.active (primary-soft surface,
+       primary tick on the left edge, no layout shift). */
+    .card-list li.active {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+        box-shadow: inset 3px 0 0 var(--primary);
     }
 
     /* H7: the words being learned take the serif. */

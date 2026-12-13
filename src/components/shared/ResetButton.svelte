@@ -2,6 +2,7 @@
     import type { HTMLAttributes } from "svelte/elements";
     import Button from "#components/shared/ui/Button.svelte";
     import { dialogStore } from "#lib/state/dialog.svelte";
+    import { UI } from "#messages/locale.svelte";
 
     // class/aria-*/… are forwarded to the inner Button (which merges class
     // with its own) via {...rest}.
@@ -9,7 +10,7 @@
         label,
         confirmText,
         onReset,
-        confirmLabel = "Bestätigen",
+        confirmLabel = UI.confirm,
         variant = "danger",
         ...rest
     }: {
@@ -25,7 +26,7 @@
             title: label,
             message: confirmText,
             confirmLabel,
-            cancelLabel: "Abbrechen",
+            cancelLabel: UI.cancel,
             bg: variant === "danger" ? "danger" : "surface",
         });
         if (ok) onReset();

@@ -3,6 +3,7 @@
     import { route, type RouteKind } from "#components/model/route.svelte";
     import { decks } from "#components/model/decks.svelte";
     import { folderLabel } from "#components/model/deckView";
+    import { UI } from "#messages/locale.svelte";
 
     const formatSlug = (slug: string) =>
         slug
@@ -12,50 +13,46 @@
             .join(" ");
 
     let deck = $derived(route.deckSlug ? decks.load(route.deckSlug) : null);
-    let deckName = $derived(deck?.name || formatSlug(route.deckSlug) || "Stapel");
+    let deckName = $derived(deck?.name || formatSlug(route.deckSlug) || UI.deck);
 
     // Folder crumb is only known once the deck is loaded (user decks load
     // client-side, so it stays empty during SSR for uploaded decks).
     let deckFolder = $derived(deck ? folderLabel(deck.folders) : "");
 
-    // Section crumb per deck sub-page kind.
-    const SECTION_LABELS: Partial<Record<RouteKind, string>> = {
-        cram: "Lernmodus",
-        overview: "Übersicht",
-        export: "Exportieren",
-        edit: "Bearbeiten",
-        print: "Drucken",
-    };
+    // Section crumb per deck sub-page kind (reactive: follows the locale).
+    const SECTION_LABELS = $derived<Partial<Record<RouteKind, string>>>({
+        cram: UI.sectionCram,
+        overview: UI.sectionOverview,
+        export: UI.sectionExport,
+        edit: UI.edit,
+        print: UI.print,
+    });
     let sectionLabel = $derived(SECTION_LABELS[route.kind]);
 
     // Mobile app bar (≤700px): the current position next to the back
     // button replaces the breadcrumb path.
     let mobileTitle = $derived.by(() => {
         switch (route.kind) {
-            case "cram":
-                return `${deckName} · Lernmodus`;
-            case "overview":
-                return `${deckName} · Übersicht`;
-            case "export":
-                return `${deckName} · Exportieren`;
-            case "edit":
-                return `${deckName} · Bearbeiten`;
-            case "print":
-                return `${deckName} · Drucken`;
             case "deck":
             case "draft":
                 return deckName;
+            case "cram":
+            case "overview":
+            case "export":
+            case "edit":
+            case "print":
+                return sectionLabel ? `${deckName} · ${sectionLabel}` : deckName;
             case "docs":
-                return "Dokumentation";
+                return UI.docsCardTitle;
             case "account":
-                return "Konto";
+                return UI.accountTitle;
             default:
                 return "";
         }
     });
 </script>
 
-<nav class="breadcrumbs" aria-label="Brotkrumennavigation">
+<nav class="breadcrumbs" aria-label={UI.breadcrumbsAria}>
     <ol>
         <li>
             {#if route.isDeckSubPage}
@@ -89,12 +86,12 @@
         {:else if route.kind === "docs"}
             <li>
                 <span class="separator" aria-hidden="true">/</span>
-                <span aria-current="page">Dokumentation</span>
+                <span aria-current="page">{UI.docsCardTitle}</span>
             </li>
         {:else if route.kind === "account"}
             <li>
                 <span class="separator" aria-hidden="true">/</span>
-                <span aria-current="page">Konto</span>
+                <span aria-current="page">{UI.accountTitle}</span>
             </li>
         {/if}
     </ol>

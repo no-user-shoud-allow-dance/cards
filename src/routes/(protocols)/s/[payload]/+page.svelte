@@ -55,7 +55,7 @@
                 <Button onclick={cancel}>{messages.UI.pairingConsentCancel}</Button>
             </div>
         {:else}
-            <InlineStatus error={errorText} loading="Link wird geöffnet …" />
+            <InlineStatus error={errorText} loading={messages.UI.openingLink} />
         {/if}
     </Card>
 </div>

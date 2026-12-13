@@ -3,7 +3,8 @@
     import type { Style } from "#lib/core/deck/document";
     import CheckBox from "#components/shared/ui/CheckBox.svelte";
     import SectionLabel from "#components/shared/ui/SectionLabel.svelte";
-    import { STYLE_LABELS, type PrintOptionsState } from "#components/model/print";
+    import type { PrintOptionsState } from "#components/model/print";
+    import { UI } from "#messages/locale.svelte";
 
     /**
      * All print choices of the list layout. `options` is the parent's
@@ -24,83 +25,83 @@
     }
 </script>
 
-<section class="print-options" aria-label="Druckoptionen">
-    <SectionLabel>Druckoptionen</SectionLabel>
+<section class="print-options" aria-label={UI.printOptionsLabel}>
+    <SectionLabel>{UI.printOptionsLabel}</SectionLabel>
 
     <div class="option-groups">
         <fieldset class="option-group">
-            <legend>Inhalt</legend>
+            <legend>{UI.printGroupContent}</legend>
             <CheckBox
-                label="Kontext anzeigen"
+                label={UI.printShowContext}
                 checked={options.showContext}
                 onchange={(v) => (options.showContext = v)}
             />
             <CheckBox
-                label="Bilder anzeigen"
+                label={UI.printShowImages}
                 checked={options.showImages}
                 onchange={(v) => (options.showImages = v)}
             />
             <CheckBox
-                label="Tags anzeigen"
+                label={UI.printShowTags}
                 checked={options.showTags}
                 onchange={(v) => (options.showTags = v)}
             />
         </fieldset>
 
         <fieldset class="option-group">
-            <legend>Tabelle</legend>
+            <legend>{UI.printGroupTable}</legend>
             <CheckBox
-                label="Titel anzeigen"
+                label={UI.printShowTitle}
                 checked={options.showTitle}
                 onchange={(v) => (options.showTitle = v)}
             />
             <CheckBox
-                label="Kopfzeile anzeigen"
+                label={UI.printShowHeader}
                 checked={options.showHeader}
                 onchange={(v) => (options.showHeader = v)}
             />
             <CheckBox
-                label="Nummerierung anzeigen"
+                label={UI.printShowNumbers}
                 checked={options.showNumbers}
                 onchange={(v) => (options.showNumbers = v)}
             />
             <CheckBox
-                label="Abwechselnde Zeilenfarben"
+                label={UI.printZebra}
                 checked={options.zebraRows}
                 onchange={(v) => (options.zebraRows = v)}
             />
             <CheckBox
-                label="Rahmenlinien anzeigen"
+                label={UI.printShowBorders}
                 checked={options.showBorders}
                 onchange={(v) => (options.showBorders = v)}
             />
             <CheckBox
-                label="Lernpapier (Lernfeld rechts, 50 %)"
+                label={UI.printPaperRows}
                 checked={options.paperRows}
                 onchange={(v) => (options.paperRows = v)}
             />
         </fieldset>
 
         <fieldset class="option-group">
-            <legend>Seite</legend>
+            <legend>{UI.printGroupPage}</legend>
             <CheckBox
-                label="Wasserzeichen (Favicon + „NSC“)"
+                label={UI.printWatermark}
                 checked={options.showWatermark}
                 onchange={(v) => (options.showWatermark = v)}
             />
         </fieldset>
 
         <fieldset class="option-group">
-            <legend>Formatierung</legend>
+            <legend>{UI.printGroupStyles}</legend>
             <CheckBox
-                label="Formatierung rendern"
+                label={UI.printRenderStyles}
                 checked={options.renderStyles}
                 onchange={(v) => (options.renderStyles = v)}
             />
             <div class="style-list" class:off={!options.renderStyles}>
                 {#each STYLES as style (style)}
                     <CheckBox
-                        label={STYLE_LABELS[style]}
+                        label={UI.styleNames[style]}
                         size="sm"
                         disabled={!options.renderStyles}
                         checked={options.enabledStyles.includes(style)}
@@ -111,9 +112,9 @@
         </fieldset>
 
         <fieldset class="option-group">
-            <legend>Ausblenden</legend>
+            <legend>{UI.printGroupHide}</legend>
             <CheckBox
-                label="Schlafende Karten ausblenden"
+                label={UI.printHideMooned}
                 checked={options.hideMooned}
                 onchange={(v) => (options.hideMooned = v)}
             />

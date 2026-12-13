@@ -1,4 +1,4 @@
-import { SvelteSet } from "svelte/reactivity";
+import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { decks } from "#components/model/decks.svelte";
 import {
     displayBack,
@@ -64,10 +64,13 @@ export function useCramSession(resolveDeck: () => LoadedDeck | null) {
     // kk-state override wins, else the global settings default applies.
     const pureMode = $derived(deck ? deck.pureModeEnabled : false);
 
+    // O(1) card lookup by positional id (the pattern of the decks facade).
+    const cardsById = $derived(
+        deck ? new SvelteMap(deck.cards.map((c): [string, FlashCard] => [c.id, c])) : null
+    );
+
     const currentCard = $derived<FlashCard | null>(
-        deck && currentCardId
-            ? (deck.cards.find((card) => card.id === currentCardId) ?? null)
-            : null
+        cardsById && currentCardId ? (cardsById.get(currentCardId) ?? null) : null
     );
 
     const currentBox = $derived(currentCard ? boxOfCard(currentCard) : 1);
