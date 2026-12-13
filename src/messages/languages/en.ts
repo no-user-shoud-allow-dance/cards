@@ -415,6 +415,53 @@ export const en: Messages = {
         problemLapses: (n) => `wrong ${n}×`,
         problemSessionTitle: "Remedial session",
 
+        /* ── AI prompt page (/prompt) ── */
+        promptHeading: "AI prompt",
+        promptSubtitle:
+            "A ready-made prompt for an AI: have it create a deck in the app's format – copy, fill in, import.",
+        promptHint:
+            "Adapt the prompt (topic, count, languages) and copy it into an AI chat. Paste the AI's answer into “Import” as markdown.",
+        promptAriaLabel: "Prompt for an AI",
+        promptCopy: "Copy prompt",
+        promptText: `Create a markdown file (.md) with vocabulary cards for the NSC learning app (a Leitner box flashcard app).
+
+Task:
+- Deck topic: [TOPIC]
+- Number of cards: [COUNT, e.g. 30]
+- Front in: [LANGUAGE, e.g. Latin], back in: [LANGUAGE, e.g. German]
+
+File format (follow exactly):
+- The first line with # is the deck title. No further headings.
+- After that, every line is one card: "front - back". The split happens at the first " - " (space, hyphen, space); the back itself may contain " - ".
+- Blank lines and comment lines (starting with //) are allowed and ignored. Every other line needs " - " – otherwise the deck is invalid.
+- Optional frontmatter with the deck type at the top of the file:
+  ---
+  type: latin
+  ---
+  (greek or english instead of latin)
+- Optional context (example sentence) at the end of a card after " :: ".
+- Optional tags at the end of a line, separated by spaces: #verb #lesson22. No spaces, # or * inside a tag, at most 24 characters.
+- Optional hints in square brackets, several allowed, on both sides: amor [love] - die Liebe.
+- Inline formatting: **bold**, *italic*, \`code\`, ++underline++, ~~strikethrough~~, ==highlighted==, ^superscript^, ~subscript~. No other markdown (no lists, tables, headings).
+- Write a line break inside a side as \\n (as text): poeta - the poet\\nGenitive: poetae.
+- Only on explicit request: an image at the end of the line with an https URL and alt text (nummus - the coin ![coin](https://…)), or the moon * at the end of the line (the card sleeps and appears in no study session).
+
+Example:
+
+---
+type: latin
+---
+
+# Lesson 22: amo
+
+// One card per line: front - back
+amo - ich liebe
+amo [amare] - ich liebe
+amas - du liebst :: Amo, amas, amat. #verb
+veni, vidi, vici - ich kam - ich sah - ich siegte
+
+Output only the content of the markdown file – no explanation, no code block.`,
+
         /* ── Deck editor ── */
         exportMarkdown: "Export as markdown",
         addFromMarkdown: "Add from markdown",

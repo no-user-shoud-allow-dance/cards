@@ -291,22 +291,23 @@ Link kinds — the path letter is the only version tag; bodies are unversioned (
 | statistics page                                 | Statistik / Aktivität / Lernserie: ${n} Tage / Heute / Pro Stapel                                                                             | Statistics / Activity / Streak: ${n} days / Today / Per deck                                                                           | shipped |
 | problem cards                                   | Problemkarten / Problemkarten üben / Problemrunde                                                                                             | Problem cards / Practice problem cards / Remedial session                                                                              | shipped |
 | local images                                    | Lokale Bilder / Bild / Enthält lokale Bilder, die nicht mit übertragen werden.                                                                | Local images / Image / Contains local images, which are not transferred.                                                               | shipped |
+| AI prompt page                                  | KI-Prompt                                                                                                                                     | AI prompt                                                                                                                              | shipped |
 
 ## Routing
 
 Groups under `src/routes/` (layout groups, not URL segments):
 
-| Group          | Contents                                                                                                                         |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | home: folder sections, continue-learning, create/docs cards                                                                      |
-| `(deck)/`      | `/deck`, `/cram`, `/overview`, `/edit`, `/draft`, `/export`, `/print/[slug]` — the group layout provides the typed `data.slug`   |
-| `(io)/`        | `/create`, `/import`, `/upload`                                                                                                  |
-| `(protocols)/` | `/c/…`, `/p/…`, `/t/…`, `/s/…`, `/k/…` link landings: decode once, hand off, redirect                                            |
-| `(docs)/`      | `/docs` (7 mdsvex chapters, German-only), `/legal/*` (impressum SSR from env, datenschutz, lizenzen), `/sitemap` — opts into SSR |
-| `(dynamic)/`   | favicon / apple-touch-icon / `site.webmanifest` endpoints generated on the fly (`src/lib/dynamic/`, sharp)                       |
-| `api/share/`   | the KV endpoints (see above)                                                                                                     |
-| `sets/`        | `/sets/[slug]` (+ `overview`/`cram` sub-pages) — set management and its two study modes; the layout guards set existence         |
-| top level      | `/account`, `/migrate`, `/offline`, `/stats` (+ `/stats/problem` — the „Problemrunde" remediation session), `+error.svelte`      |
+| Group          | Contents                                                                                                                                                                |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | home: folder sections, continue-learning, create/docs cards                                                                                                             |
+| `(deck)/`      | `/deck`, `/cram`, `/overview`, `/edit`, `/draft`, `/export`, `/print/[slug]` — the group layout provides the typed `data.slug`                                          |
+| `(io)/`        | `/create`, `/import`, `/upload`                                                                                                                                         |
+| `(protocols)/` | `/c/…`, `/p/…`, `/t/…`, `/s/…`, `/k/…` link landings: decode once, hand off, redirect                                                                                   |
+| `(docs)/`      | `/docs` (7 mdsvex chapters, German-only), `/legal/*` (impressum SSR from env, datenschutz, lizenzen), `/sitemap` — opts into SSR                                        |
+| `(dynamic)/`   | favicon / apple-touch-icon / `site.webmanifest` endpoints generated on the fly (`src/lib/dynamic/`, sharp)                                                              |
+| `api/share/`   | the KV endpoints (see above)                                                                                                                                            |
+| `sets/`        | `/sets/[slug]` (+ `overview`/`cram` sub-pages) — set management and its two study modes; the layout guards set existence                                                |
+| top level      | `/account`, `/migrate`, `/offline`, `/stats` (+ `/stats/problem` — the „Problemrunde" remediation session), `/prompt` (the „KI-Prompt" AI-prompt page), `+error.svelte` |
 
 `src/components/model/route.svelte.ts` is the single route classifier (`RouteKind`), derived from `$app/state` — everything that branches on the current route derives from it.
 
