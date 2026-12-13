@@ -23,6 +23,7 @@
         "build": "vite build",
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "dev": "vite dev",
+        "docs": "bun scripts/check-docs.ts",
         "fix": "bun run format && eslint --fix .",
         "format": "bunx sort-package-json && prettier --write .",
         "lint": "prettier --check . && eslint .",
