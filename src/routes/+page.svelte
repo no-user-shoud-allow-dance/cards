@@ -12,6 +12,7 @@
         PageHeader,
         ReadyGate,
         SectionLabel,
+        SetsSection,
         boxCountsOf,
         decks,
         folderLabel,
@@ -286,6 +287,10 @@
                 onToggle={() => void foldersStore.toggle(folder.folder)}
             />
         {/each}
+
+        <!-- Sets: named collections of the user's decks, studied like
+             one deck. The section appears once any deck exists. -->
+        <SetsSection />
 
         <!-- H4: the docs card sits below the user's own decks. -->
         <Card

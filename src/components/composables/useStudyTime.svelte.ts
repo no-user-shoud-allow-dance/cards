@@ -1,4 +1,5 @@
 import { onMount } from "svelte";
+import { SvelteMap } from "svelte/reactivity";
 import { decks } from "#components/model/decks.svelte";
 import { isActionKey } from "#components/model/studyActions";
 
@@ -22,8 +23,9 @@ interface CramSessionLike {
 }
 
 export function useStudyTime(getSlug: () => string) {
-    // Reactive deck slug: the page component can be reused for another
-    // deck, so the slug is read lazily.
+    // Reactive slug: a deck page keeps one slug; a set page attributes
+    // each stretch to the current card's deck (lazily, since the queue
+    // interleaves members).
     const slug = $derived(getSlug());
 
     // Current active stretch: [activeSince, activeUntil]. Opening the
@@ -31,8 +33,10 @@ export function useStudyTime(getSlug: () => string) {
     let activeSince = $state(0);
     let activeUntil = $state(0);
 
-    // Active learning time of this page visit not yet persisted.
-    let pendingMs = $state(0);
+    // Active learning time of this page visit not yet persisted, as
+    // one bucket per deck slug (D13): deck pages hold one bucket, set
+    // pages fill several — flush writes every non-empty one.
+    const pendingMs = new SvelteMap<string, number>();
 
     // Time pauses while the window is unfocused or the session is
     // finished. `pausedAt` is the start of the ongoing pause; completed
@@ -80,9 +84,10 @@ export function useStudyTime(getSlug: () => string) {
     }
 
     function flush(): void {
-        if (pendingMs <= 0) return;
-        decks.addStudyTime(slug, pendingMs);
-        pendingMs = 0;
+        for (const [deckSlug, ms] of pendingMs) {
+            decks.addStudyTime(deckSlug, ms);
+            pendingMs.delete(deckSlug);
+        }
     }
 
     function tick(): void {
@@ -118,8 +123,9 @@ export function useStudyTime(getSlug: () => string) {
         lastTickAt = t;
 
         if (counted > 0) {
-            pendingMs += counted;
-            if (pendingMs >= FLUSH_EVERY_MS) flush();
+            const bucket = (pendingMs.get(slug) ?? 0) + counted;
+            pendingMs.set(slug, bucket);
+            if (bucket >= FLUSH_EVERY_MS) flush();
         }
 
         // Once the session is complete, keep the stored total exact.

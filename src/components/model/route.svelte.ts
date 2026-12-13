@@ -9,6 +9,9 @@ export type RouteKind =
     | "draft"
     | "cram"
     | "overview"
+    | "set"
+    | "setOverview"
+    | "setCram"
     | "export"
     | "edit"
     | "print"
@@ -31,6 +34,11 @@ const isPrintPath = $derived(/^\/print\/[^/]+(\/|$)/.test(path));
 
 const kind = $derived.by((): RouteKind => {
     if (path === "/") return "home";
+    if (path.startsWith("/sets/")) {
+        if (/^\/sets\/[^/]+\/overview(\/|$)/.test(path)) return "setOverview";
+        if (/^\/sets\/[^/]+\/cram(\/|$)/.test(path)) return "setCram";
+        return "set";
+    }
     if (path.startsWith("/deck/")) return "deck";
     if (path.startsWith("/draft/")) return "draft";
     if (path.startsWith("/cram/")) return "cram";
@@ -78,6 +86,10 @@ export const route = {
     get isPrintPage() {
         return isPrintPath;
     },
+    /** Set pages and their study sub-pages (the set trail in breadcrumbs). */
+    get isSetSubPage() {
+        return kind === "set" || kind === "setOverview" || kind === "setCram";
+    },
     /** Deck pages and their sub-pages show the home link and folder crumb. */
     get isDeckSubPage() {
         return (
@@ -90,9 +102,11 @@ export const route = {
             kind === "print"
         );
     },
-    /** Study modes (overview, cram) drive the chrome auto-hide. */
+    /** Study modes (overview, cram — deck or set) drive the chrome auto-hide. */
     get isStudyPage() {
-        return kind === "overview" || kind === "cram";
+        return (
+            kind === "overview" || kind === "cram" || kind === "setOverview" || kind === "setCram"
+        );
     },
     get isDocsPage() {
         return path.startsWith("/docs");
@@ -101,6 +115,10 @@ export const route = {
         return path.startsWith("/legal/");
     },
     get deckSlug() {
+        return page.params.slug ?? "";
+    },
+    /** The set slug of /sets/[slug]/… pages. */
+    get setSlug() {
         return page.params.slug ?? "";
     },
 };

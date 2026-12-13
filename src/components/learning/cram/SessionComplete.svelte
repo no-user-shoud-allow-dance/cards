@@ -5,39 +5,66 @@
     import { ErrorCode } from "#lib/core/errors";
     import type { CardId } from "#lib/core/deck/ids";
     import { decks } from "#components/model/decks.svelte";
+    import { sets } from "#components/model/sets.svelte";
     import { errorMessage, UI } from "#messages/locale.svelte";
     import BoxStrip from "#components/learning/BoxStrip.svelte";
     import ClockIcon from "#components/icons/ClockIcon.svelte";
     import Button from "#components/shared/ui/Button.svelte";
+    import ResetButton from "#components/shared/ResetButton.svelte";
     import ResetProgress from "#components/shared/ResetProgress.svelte";
 
     let {
         slug,
         cardIds,
+        cardIdsByDeck = null,
         tag = null,
         empty = false,
     }: {
         slug: string;
         cardIds: CardId[];
+        /**
+         * Set sessions: the session's card ids grouped per member deck.
+         * Present = the slug is a set slug (back link + summed values);
+         * the progress reset dispatches once per member deck.
+         */
+        cardIdsByDeck?: Record<string, CardId[]> | null;
         /** The run's active tag filter (`?tag=`); null = the whole deck. */
         tag?: string | null;
         /** The filter matched no card (unknown tag, or all its cards mooned). */
         empty?: boolean;
     } = $props();
 
-    const studyTimeMs = $derived(decks.load(slug)?.studyTimeMs ?? 0);
+    const isSet = $derived(cardIdsByDeck !== null);
 
-    // H6: the celebration is the deck's own box strip filling up to
-    // "Gelernt" — it shows what actually happened during the session.
+    // Deck sessions read their deck, set sessions their compiled set —
+    // both arrive through the facades, fully compiled.
+    const cards = $derived((isSet ? sets.load(slug)?.cards : decks.load(slug)?.cards) ?? []);
+
+    const studyTimeMs = $derived(
+        (isSet ? sets.load(slug)?.studyTimeMs : decks.load(slug)?.studyTimeMs) ?? 0
+    );
+
+    // H6: the celebration is the box strip filling up to "Gelernt" — it
+    // shows what actually happened during the session.
     const boxCounts = $derived.by(() => {
+        const included = isSet
+            ? new Set(Object.values(cardIdsByDeck ?? {}).flat())
+            : new Set(cardIds);
         const counts = Array.from({ length: BOX_COUNT }, () => 0);
-        for (const card of decks.load(slug)?.cards ?? []) {
-            if (!cardIds.includes(card.cardId)) continue;
+        for (const card of cards) {
+            if (!included.has(card.cardId)) continue;
             const box = card.state?.box ?? 1;
             if (box >= 1 && box <= BOX_COUNT) counts[box - 1]!++;
         }
         return counts;
     });
+
+    // A set's progress lives per deck — the reset dispatches once per member.
+    function resetSetProgress(): void {
+        for (const [deckSlug, ids] of Object.entries(cardIdsByDeck ?? {})) {
+            void decks.resetCards(deckSlug, ids);
+        }
+    }
 </script>
 
 <div class="done" in:fade={{ duration: 250 }}>
@@ -64,11 +91,22 @@
         <Button
             variant="secondary"
             class="done-btn"
-            href={resolve("/(deck)/deck/[slug]", { slug })}
+            href={isSet
+                ? resolve("/sets/[slug]", { slug })
+                : resolve("/(deck)/deck/[slug]", { slug })}
         >
             {UI.backToDeck}
         </Button>
-        <ResetProgress {cardIds} {slug} class="done-btn" />
+        {#if isSet}
+            <ResetButton
+                class="done-btn"
+                label={UI.resetProgress}
+                confirmText={UI.resetProgressConfirm}
+                onReset={resetSetProgress}
+            />
+        {:else}
+            <ResetProgress {cardIds} {slug} class="done-btn" />
+        {/if}
     </div>
 </div>
 

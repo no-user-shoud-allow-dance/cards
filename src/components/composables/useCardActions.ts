@@ -5,17 +5,20 @@ import {
     openHelpSearch as openHelpSearchFor,
     openMnemonicSearch as openMnemonicSearchFor,
 } from "#components/model/studyActions";
-import type { FlashCard, LoadedDeck } from "#components/model/deckView";
+import type { FlashCard } from "#components/model/deckView";
+import type { StudySource } from "#components/model/setView";
 
 /**
  * The card actions shared by the study sessions (cram + overview):
  * moon the current card and the two Google search actions. Everything
  * is read lazily through getters, so the composable itself needs no
- * runes. The queue advance after mooning stays in the cram session —
- * the overview is not a review queue and keeps the card.
+ * runes. The source may be a deck or a set — only the deck type of the
+ * current card's language search differs, and the moon slug is always
+ * the card's own deck. The queue advance after mooning stays in the
+ * cram session — the overview is not a review queue and keeps the card.
  */
 export function useCardActions(
-    getDeck: () => LoadedDeck | null,
+    getSource: () => StudySource | null,
     getSlug: () => string,
     getCurrentCard: () => FlashCard | null
 ) {
@@ -30,10 +33,10 @@ export function useCardActions(
     }
 
     function openHelpSearch(): void {
-        const deck = getDeck();
+        const source = getSource();
         const card = getCurrentCard();
-        if (!card || !deck) return;
-        openHelpSearchFor(card, deck.deckType);
+        if (!card || !source?.deckType) return;
+        openHelpSearchFor(card, source.deckType);
     }
 
     function openMnemonicSearch(): void {

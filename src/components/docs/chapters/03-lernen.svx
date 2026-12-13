@@ -31,3 +31,13 @@ Im Lernmodus zählt die App deine **aktive Lernzeit** mit: Nur die Zeit, in der 
 ## Fortschritt zurücksetzen
 
 Ist ein Stapel komplett gelernt, kannst du den Fortschritt zurücksetzen und von vorne beginnen.
+
+## Sets
+
+Ein **Set** ist eine benannte Sammlung bestehender Stapel – etwa „Buch: Lektion 1“ und „Buch: Lektion 2“ –, die wie ein einzelner Stapel gelernt wird. Auf der Startseite legst du ein Set an und wählst seine Stapel aus; die Set-Seite verwaltet Name und Mitglieder.
+
+- **Übersicht und Lernrunde** gibt es auch für Sets: Die Warteschlange mischt die Karten aller Mitglieder-Stapel, bewertet wird wie gewohnt.
+- **Ein Set enthält nur Stapel eines Typs** – der Typ ergibt sich aus dem ersten Stapel und ändert sich erst, wenn das Set leer ist.
+- **Der Fortschritt bleibt pro Stapel:** Jede bewertete Karte schreibt in den Stapel, dem sie gehört. Lösche ich ein Stapel, verschwindet es aus seinen Sets; das Set selbst bleibt.
+- Sets sind **Geräte-Metadaten** wie Ordner: Sie werden nicht synchronisiert und lassen sich nicht teilen.
+

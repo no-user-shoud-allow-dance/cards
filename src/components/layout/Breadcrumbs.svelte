@@ -2,6 +2,7 @@
     import { resolve } from "$app/paths";
     import { route, type RouteKind } from "#components/model/route.svelte";
     import { decks } from "#components/model/decks.svelte";
+    import { sets } from "#components/model/sets.svelte";
     import { folderLabel } from "#components/model/deckView";
     import { UI } from "#messages/locale.svelte";
 
@@ -15,6 +16,9 @@
     let deck = $derived(route.deckSlug ? decks.load(route.deckSlug) : null);
     let deckName = $derived(deck?.name || formatSlug(route.deckSlug) || UI.deck);
 
+    // Set pages carry their own trail: Sets / {set name} (§ the sets plan).
+    let setName = $derived(sets.load(route.setSlug)?.name ?? "");
+
     // Folder crumb is only known once the deck is loaded (user decks load
     // client-side, so it stays empty during SSR for uploaded decks).
     let deckFolder = $derived(deck ? folderLabel(deck.folders) : "");
@@ -23,6 +27,8 @@
     const SECTION_LABELS = $derived<Partial<Record<RouteKind, string>>>({
         cram: UI.sectionCram,
         overview: UI.sectionOverview,
+        setCram: UI.sectionCram,
+        setOverview: UI.sectionOverview,
         export: UI.sectionExport,
         edit: UI.edit,
         print: UI.print,
@@ -42,6 +48,11 @@
             case "edit":
             case "print":
                 return sectionLabel ? `${deckName} · ${sectionLabel}` : deckName;
+            case "set":
+                return setName;
+            case "setOverview":
+            case "setCram":
+                return sectionLabel ? `${setName} · ${sectionLabel}` : setName;
             case "docs":
                 return UI.docsCardTitle;
             case "account":
@@ -57,7 +68,7 @@
 <nav class="breadcrumbs" aria-label={UI.breadcrumbsAria}>
     <ol>
         <li>
-            {#if route.isDeckSubPage}
+            {#if route.isDeckSubPage || route.isSetSubPage}
                 <a href={resolve("/")}>~</a>
             {:else}
                 <span aria-current="page">~</span>
@@ -80,6 +91,28 @@
             <li>
                 <span class="separator" aria-hidden="true">/</span>
                 <a href={resolve("/(deck)/deck/[slug]", { slug: route.deckSlug })}>{deckName}</a>
+            </li>
+            <li>
+                <span class="separator" aria-hidden="true">/</span>
+                <span aria-current="page">{sectionLabel}</span>
+            </li>
+        {:else if route.kind === "set"}
+            <li>
+                <span class="separator" aria-hidden="true">/</span>
+                <span class="breadcrumb-folder">{UI.setsHeading}</span>
+            </li>
+            <li>
+                <span class="separator" aria-hidden="true">/</span>
+                <span aria-current="page">{setName}</span>
+            </li>
+        {:else if route.isSetSubPage}
+            <li>
+                <span class="separator" aria-hidden="true">/</span>
+                <span class="breadcrumb-folder">{UI.setsHeading}</span>
+            </li>
+            <li>
+                <span class="separator" aria-hidden="true">/</span>
+                <a href={resolve("/sets/[slug]", { slug: route.setSlug })}>{setName}</a>
             </li>
             <li>
                 <span class="separator" aria-hidden="true">/</span>

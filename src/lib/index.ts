@@ -62,6 +62,8 @@ export {
     normalizeFolderStates,
 } from "#lib/repositories/foldersRepository";
 export type { FolderState, FoldersRepository } from "#lib/repositories/foldersRepository";
+export { createSetsRepository, normalizeSetRecords } from "#lib/repositories/setsRepository";
+export type { SetRecord, SetsRepository } from "#lib/repositories/setsRepository";
 export {
     createStatsRepository,
     normalizeDailyStats,
@@ -94,6 +96,7 @@ export type {
 // stores or records. The barrel is routes' ONLY lib import surface.
 export { settingsStore } from "#lib/state/settings.svelte";
 export { foldersStore } from "#lib/state/folders.svelte";
+export { setsStore } from "#lib/state/sets.svelte";
 export { statsStore } from "#lib/state/stats.svelte";
 // Object-URL resolver for local card images (kkimg: refs) — one place
 // creates and revokes the object URLs.

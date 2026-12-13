@@ -233,6 +233,22 @@ export const de: Messages = {
         newDeckName: "Neuer Name des Stapels",
         newDeckFolder: "Neuer Ordner des Stapels",
 
+        /* ── Sets ── */
+        setsHeading: "Sets",
+        setsSubtitle: "Mehrere Stapel zu einem Set bündeln und gemeinsam lernen.",
+        newSet: "Neues Set",
+        setNameLabel: "Name des Sets",
+        setCreateAction: "Set erstellen",
+        setCreateTypeHint: "Ein Set enthält nur Stapel eines Typs.",
+        setDeckCount: (n) => (n === 1 ? "1 Stapel" : `${n} Stapel`),
+        setEmpty: "Dieses Set enthält noch keine Stapel.",
+        setNotFound: "Set nicht gefunden.",
+        setCardsInSet: "Stapel im Set",
+        setAddDecks: "Stapel hinzufügen",
+        setLearnProgress: "Lernfortschritt",
+        setRenameAria: (name) => `Set umbenennen: ${name}`,
+        setDeleteConfirm: "Set wirklich löschen?",
+
         /* ── Study controls & flashcard arias ── */
         flip: "Umdrehen",
         next: "Weiter",

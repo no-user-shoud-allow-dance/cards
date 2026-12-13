@@ -1,19 +1,22 @@
 import { SvelteMap } from "svelte/reactivity";
 import { decks } from "#components/model/decks.svelte";
+import type { CardId } from "#lib/core/deck/ids";
 import { displayFront, displayBack } from "#components/model/display";
 import { handleStudyKeydown, useCardActions } from "#components/composables/useCardActions";
-import type { FlashCard, LoadedDeck } from "#components/model/deckView";
+import type { FlashCard } from "#components/model/deckView";
+import type { StudySource } from "#components/model/setView";
 
-export function useOverviewSession(resolveDeck: () => LoadedDeck | null, getSlug: () => string) {
-    const deck = $derived(resolveDeck());
+export function useOverviewSession(resolveSource: () => StudySource | null, getSlug: () => string) {
+    const source = $derived(resolveSource());
 
-    // Reactive deck slug: the page component can be reused for another
-    // deck, so the slug is read lazily.
+    // Reactive moon-slug: the card's own deck (sets interleave members),
+    // read lazily so the page can reuse the session for another source.
     const slug = $derived(getSlug());
 
-    // Shared card actions (moon, help/mnemonic search).
+    // Shared card actions (moon, help/mnemonic search). The moon slug is
+    // the caller's getter — the current card's deck on set pages.
     const actions = useCardActions(
-        () => deck,
+        () => source,
         () => slug,
         () => currentCard
     );
@@ -24,7 +27,7 @@ export function useOverviewSession(resolveDeck: () => LoadedDeck | null, getSlug
 
     // O(1) card lookup by positional id (the pattern of the decks facade).
     const cardsById = $derived(
-        deck ? new SvelteMap(deck.cards.map((c): [string, FlashCard] => [c.id, c])) : null
+        source ? new SvelteMap(source.cards.map((c): [string, FlashCard] => [c.id, c])) : null
     );
 
     const currentCard = $derived<FlashCard | null>(
@@ -36,7 +39,7 @@ export function useOverviewSession(resolveDeck: () => LoadedDeck | null, getSlug
     // Overview always shows the original front and back — pure mode
     // only applies to cram sessions, not to browsing. Display text strips
     // image tokens (the images render separately above the text).
-    const deckType = $derived(deck?.deckType ?? "english");
+    const deckType = $derived(source?.deckType ?? "english");
 
     const frontText = $derived(currentCard ? displayFront(currentCard, false, deckType) : "");
 
@@ -52,7 +55,7 @@ export function useOverviewSession(resolveDeck: () => LoadedDeck | null, getSlug
 
     const hidden = $derived(currentCard?.hidden ?? false);
 
-    const totalCards = $derived(deck?.cards.length ?? 0);
+    const totalCards = $derived(source?.cards.length ?? 0);
 
     // Cards seen so far, capped at the deck size.
     const seenCount = $derived(Math.min(index + 1, totalCards));
@@ -73,29 +76,45 @@ export function useOverviewSession(resolveDeck: () => LoadedDeck | null, getSlug
     }
 
     function start(): void {
-        if (!deck || deck.cards.length === 0) {
+        if (!source || source.cards.length === 0) {
             finished = true;
             return;
         }
-        // Overview completion is derived (compiled onto the deck view).
-        if (deck.overviewComplete) {
+        // Overview completion is derived (compiled onto the source view).
+        if (source.overviewComplete) {
             finished = true;
             return;
         }
-        queue = shuffled(deck.cards).map((c) => c.id);
+        queue = shuffled(source.cards).map((c) => c.id);
         index = 0;
         finished = false;
     }
 
+    /**
+     * Groups the queue's content-hash ids by the deck each card belongs
+     * to — one markOverviewDoneAll write per deck, so a set's completion
+     * lands in every member's own kk-state record.
+     */
+    function markQueueDone(): void {
+        const idsByDeck = new SvelteMap<string, CardId[]>();
+        for (const id of queue) {
+            const card = cardsById?.get(id);
+            if (!card) continue;
+            const list = idsByDeck.get(card.deckSlug) ?? [];
+            list.push(card.cardId);
+            idsByDeck.set(card.deckSlug, list);
+        }
+        for (const [deckSlug, cardIds] of idsByDeck) {
+            void decks.markOverviewDoneAll(deckSlug, cardIds);
+        }
+    }
+
     function next(): void {
-        if (!deck) return;
+        if (!source) return;
         index++;
         if (index >= queue.length) {
             finished = true;
-            void decks.markOverviewDoneAll(
-                slug,
-                deck.cards.map((c) => c.cardId)
-            );
+            markQueueDone();
         }
     }
 

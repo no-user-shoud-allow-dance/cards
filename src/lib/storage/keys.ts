@@ -23,6 +23,12 @@ export const STORAGE = {
         settings: "kk-settings",
         folders: "kk-folders",
         /**
+         * One JSON record with all device-local sets (a set is a named
+         * collection of deck slugs — UI metadata like kk-folders, never
+         * synced, never on the wire).
+         */
+        sets: "kk-sets",
+        /**
          * Device-local daily learning aggregates (one entry per active
          * day). Never on the sync/share wire, never imported — wiped by
          * the account reset with the other app-local keys.
@@ -78,6 +84,7 @@ export function isAppLocalKey(key: string): boolean {
     return (
         key === STORAGE.localStorage.settings ||
         key === STORAGE.localStorage.folders ||
+        key === STORAGE.localStorage.sets ||
         key === STORAGE.localStorage.stats ||
         key === STORAGE.localStorage.persistenceProbe ||
         key === STORAGE.localStorage.v1Migration ||
