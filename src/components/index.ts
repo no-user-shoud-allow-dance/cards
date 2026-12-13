@@ -14,8 +14,16 @@ export {
     folderLabel,
 } from "#components/model/deckView";
 export type { Deck, DeckMetaInfo, LoadedDeck, TypedRevealData } from "#components/model/deckView";
-export { deckRows, heatmapWeeks, streakDays, totals } from "#components/model/statsView";
-export type { HeatCell, StatsDeckRow, StatsTotals } from "#components/model/statsView";
+export {
+    deckRows,
+    heatmapWeeks,
+    problemRows,
+    problemSessionSource,
+    PROBLEM_SLUG,
+    streakDays,
+    totals,
+} from "#components/model/statsView";
+export type { HeatCell, ProblemRow, StatsDeckRow, StatsTotals } from "#components/model/statsView";
 export * from "#components/model/deckTypes";
 export * from "#components/model/display";
 export * from "#components/model/print";
@@ -94,6 +102,7 @@ export { default as PrintTable } from "#components/print/PrintTable.svelte";
 export { default as ResetButton } from "#components/shared/ResetButton.svelte";
 export { default as ResetProgress } from "#components/shared/ResetProgress.svelte";
 export { default as Heatmap } from "#components/stats/Heatmap.svelte";
+export { default as ProblemCards } from "#components/stats/ProblemCards.svelte";
 export { default as StatsRow } from "#components/stats/StatsRow.svelte";
 export { default as Chip } from "#components/shared/ui/Chip.svelte";
 export { default as Button } from "#components/shared/ui/Button.svelte";

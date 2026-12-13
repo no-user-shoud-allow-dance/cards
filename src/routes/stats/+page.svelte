@@ -6,12 +6,14 @@
         Heatmap,
         Page,
         PageHeader,
+        ProblemCards,
         SectionLabel,
         Spinner,
         StatsRow,
         deckRows,
         decks,
         heatmapWeeks,
+        problemRows,
         streakDays,
         totals,
         type LoadedDeck,
@@ -44,21 +46,20 @@
     const days = $derived(statsStore.days);
     const deckList = $derived(Object.values(decks.decks));
 
+    // The compiled decks feed every live section: the per-deck rows and
+    // the „Problemkarten" selection (plan #9).
+    const loadedDecks = $derived(
+        deckList
+            .map((deck) => decks.load(deck.slug))
+            .filter((deck): deck is LoadedDeck => deck !== null)
+    );
+
     // Header totals: study time and learned cards are live values
     // (consistent with the account page's Lernstand card); the streak
     // comes from the recorded history.
-    const rows = $derived(
-        deckRows(
-            deckList
-                .map((deck) => decks.load(deck.slug))
-                .filter((deck): deck is LoadedDeck => deck !== null)
-        )
-    );
-    const totalStudyMs = $derived.by(() => {
-        let sum = 0;
-        for (const deck of deckList) sum += decks.load(deck.slug)?.studyTimeMs ?? 0;
-        return sum;
-    });
+    const rows = $derived(deckRows(loadedDecks));
+    const problemList = $derived(problemRows(loadedDecks));
+    const totalStudyMs = $derived(loadedDecks.reduce((sum, deck) => sum + deck.studyTimeMs, 0));
     const learnedOverall = $derived(rows.reduce((sum, row) => sum + row.learned, 0));
     const historyTotals = $derived(totals(days));
     const streak = $derived(streakDays(days, currentDayKey()));
@@ -139,7 +140,7 @@
             </section>
         {/if}
 
-        <!-- The „Problemkarten" section (own plan, issue #9) lives here. -->
+        <ProblemCards rows={problemList} />
     {:else}
         <p class="stats-loading"><Spinner size={24} /> {UI.loadingDecks}</p>
     {/if}

@@ -18,6 +18,8 @@
             case "edit":
             case "print":
                 return resolve("/(deck)/deck/[slug]", { slug: route.deckSlug });
+            case "statsProblem":
+                return resolve("/stats");
             case "home":
                 return null;
             default:

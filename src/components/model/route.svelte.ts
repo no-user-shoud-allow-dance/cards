@@ -18,6 +18,7 @@ export type RouteKind =
     | "docs"
     | "account"
     | "stats"
+    | "statsProblem"
     | "io"
     | "protocols"
     | "legal"
@@ -49,6 +50,7 @@ const kind = $derived.by((): RouteKind => {
     if (path.startsWith("/docs")) return "docs";
     if (path.startsWith("/legal/")) return "legal";
     if (path === "/account") return "account";
+    if (path === "/stats/problem") return "statsProblem";
     if (path === "/stats") return "stats";
     // (io) routes: create/upload/import — the group name is not in the URL.
     if (/^\/(create|upload|import)(\/|$)/.test(path)) return "io";
@@ -102,10 +104,14 @@ export const route = {
             kind === "print"
         );
     },
-    /** Study modes (overview, cram — deck or set) drive the chrome auto-hide. */
+    /** Study modes (overview, cram — deck, set or problem cards) drive the chrome auto-hide. */
     get isStudyPage() {
         return (
-            kind === "overview" || kind === "cram" || kind === "setOverview" || kind === "setCram"
+            kind === "overview" ||
+            kind === "cram" ||
+            kind === "setOverview" ||
+            kind === "setCram" ||
+            kind === "statsProblem"
         );
     },
     get isDocsPage() {

@@ -415,6 +415,16 @@ export interface Messages {
         statsToStats: string;
         /** Answers phrase (total + correct/wrong split), e.g. for day tooltips. */
         statsDayCount: (correct: number, wrong: number) => string;
+        /** Heading of the „Problemkarten" section (the lapse-heavy cards). */
+        problemCardsHeading: string;
+        /** Empty state of the „Problemkarten" section. */
+        problemCardsEmpty: string;
+        /** CTA into the remediation session (/stats/problem). */
+        problemCardsPractice: string;
+        /** Wrong-answers count of one problem card, e.g. „3 × falsch". */
+        problemLapses: (n: number) => string;
+        /** Title of the remediation session (/stats/problem). */
+        problemSessionTitle: string;
 
         /* ── Deck editor (DeckEditor / EditCardRow) ── */
         exportMarkdown: string;
