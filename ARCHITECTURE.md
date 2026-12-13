@@ -2,7 +2,11 @@
 
 NSC is a local-first flashcard app for vocabulary learning (Latin, Ancient Greek, English) built on the Leitner spaced-repetition system. All learning data — decks, per-card learning state, settings — lives in the user's browser; there are no accounts. The only server is a pseudonymized, encrypted share-link KV endpoint.
 
-This is the architectural map for agents working on the codebase. It complements `AGENTS.md` (the binding working rules). Two places in the code point at this file:
+This is the architectural map for agents working on the codebase. It complements `AGENTS.md` (the binding working rules) and answers: _where does code live, and which file governs which task?_ What the concepts _mean_ is `docs/domain.md`; commits, branches and PRs are `docs/git.md`; the plan workflow is `docs/plans.md`; the numbered design decisions (H1–H17) are `docs/design-h.md`.
+
+verified: 2026-12-13 — re-verify and bump this date when you change what this file describes.
+
+Two places in the code point at this file:
 
 - `eslint.config.ts` enforces the import boundaries described in [Layers](#layers--dependency-direction).
 - `src/messages/messages.ts` refers to the [terminology table](#messages--terminology) below.
@@ -16,11 +20,11 @@ This is the architectural map for agents working on the codebase. It complements
 | Build        | Vite 8; Bun is the only package/runtime tool (`bun`, `bunx` — never `npm`/`npx`)                |
 | Deploy       | Vercel (`@sveltejs/adapter-vercel`)                                                             |
 | Server data  | Upstash Redis over plain `fetch` (share links only)                                             |
-| Docs         | mdsvex (`.svx` chapters; extensions `.svelte.md`, `.md`, `.svx`; German-only content)           |
+| Docs         | mdsvex (`.svx` chapters; extensions .svelte.md, .md, .svx; German-only content)                 |
 | CSS          | PostCSS (nesting, simple-vars, each, color functions); design tokens in `src/app.pcss`          |
 | Runtime deps | `peerjs` (device sync), `qr-code-styling` (QR codes), `detectincognitojs` (private-mode detect) |
 
-There is **no `svelte.config.js`**: the SvelteKit options — adapter, mdsvex preprocessing, extensions, forced runes mode (except libraries in `node_modules`) — live in `vite.config.ts`.
+There is **no** svelte.config.js: the SvelteKit options — adapter, mdsvex preprocessing, extensions, forced runes mode (except libraries in `node_modules`) — live in `vite.config.ts`.
 
 ### Commands
 
@@ -38,7 +42,7 @@ There is **no `svelte.config.js`**: the SvelteKit options — adapter, mdsvex pr
 Declared explicitly in `src/env.ts` (SvelteKit env vars), mirrored in `.env.example`:
 
 - **Upstash**: `UPSTASH_KV_REST_API_URL`, `UPSTASH_KV_REST_API_TOKEN` (plus a read-only token, currently reserved). Required only for server links; `kvConfig()` returns `null` when unset.
-- **Impressum**: `IMPRESSUM_NAME/STREET/ZIP/CITY/COUNTRY/EMAIL`, rendered server-side by the legal pages.
+- **Impressum**: `IMPRESSUM_NAME`, `IMPRESSUM_STREET`, `IMPRESSUM_ZIP`, `IMPRESSUM_CITY`, `IMPRESSUM_COUNTRY`, `IMPRESSUM_EMAIL` — rendered server-side by the legal pages.
 
 ## Runtime model
 
@@ -89,14 +93,14 @@ Three representations, strictly separated:
 
 **Branded types carry their invariants** — each has exactly one checked constructor; plain primitives only at the edges:
 
-| Type                                                 | Where constructed                                                    | Meaning                                                             |
-| ---------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `CardId`                                             | `core/deck/ids.ts`                                                   | 16-hex content hash of one card                                     |
-| `DeckHash`                                           | `core/deck/hash.ts`                                                  | 16-hex FNV-1a deck hash — sync identity                             |
-| `Slug`                                               | `core/deck/identity.ts`, `storage/schema.ts`                         | deck id: content hash + 4-char random suffix                        |
-| `Box`                                                | `core/learning/leitner.ts`                                           | Leitner box `0..BOX_COUNT` (= 6); only `makeBox`/`promote`/`demote` |
-| `EpochMs`                                            | `core/primitives.ts`                                                 | validated timestamp                                                 |
-| `FolderName`, `DeckTitle`, `ShareKey`, `RawMarkdown` | `core/deck/identity.ts`, `core/share/links.ts`, `core/deck/parse.ts` | validated identity / wire strings                                   |
+| Type                                                 | Where constructed                                                                            | Meaning                                                             |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `CardId`                                             | `src/lib/core/deck/ids.ts`                                                                   | 16-hex content hash of one card                                     |
+| `DeckHash`                                           | `src/lib/core/deck/hash.ts`                                                                  | 16-hex FNV-1a deck hash — sync identity                             |
+| `Slug`                                               | `src/lib/core/deck/identity.ts`, `src/lib/storage/schema.ts`                                 | deck id: content hash + 4-char random suffix                        |
+| `Box`                                                | `src/lib/core/learning/leitner.ts`                                                           | Leitner box `0..BOX_COUNT` (= 6); only `makeBox`/`promote`/`demote` |
+| `EpochMs`                                            | `src/lib/core/primitives.ts`                                                                 | validated timestamp                                                 |
+| `FolderName`, `DeckTitle`, `ShareKey`, `RawMarkdown` | `src/lib/core/deck/identity.ts`, `src/lib/core/share/links.ts`, `src/lib/core/deck/parse.ts` | validated identity / wire strings                                   |
 
 Leitner specifics: `BOX_COUNT = 6`; box 6 counts as learned („Gelernt"); UI labels are Roman numerals (`BOX_ROMANS`); cards without state count as box 1.
 
@@ -144,19 +148,67 @@ src/
 └── env.ts                   # explicit env var declarations
 ```
 
-Not code: `static/` (icons, `decks/barebones-deck.md` + `sample-deck.md`, marketing, robots.txt), `tests/`, and `.vibe/` (vendored agent skills — lint-ignored).
+Not code: `static/` (icons, `static/decks/barebones-deck.md` + `static/decks/sample-deck.md`, marketing, robots.txt), `tests/`, and `.vibe/` (vendored agent skills — lint-ignored).
+
+## Walkthrough: answering a card
+
+One annotated end-to-end trace — the layering in motion. Follow the files:
+
+1. **UI event** — `src/components/learning/StudyControls.svelte` fires the `onRight`/`onWrong` props; the cram page (`src/routes/(deck)/cram/[slug]/+page.svelte`) calls `session.answer(right)` and shows the ~150 ms grade flash (H16) on the card edge.
+2. **Session composable** — `useCramSession.answer` (`src/components/composables/useCramSession.svelte.ts`) snapshots the card's compiled progress (for undo), then fires `decks.answer(deck.slug, cardId, correct)` with the content-hash `CardId` — not the positional view id — and picks the next card from its own queue: lowest non-empty box first, uniform random, the last two seen cards excluded.
+3. **Facade** — `decks.answer` (`src/components/model/decks.svelte.ts`) forwards to the store. The facade is the UI's only deck surface; components never touch stores or records.
+4. **Store** — `learningStore.answer` (`src/lib/state/learning.svelte.ts`) reads the deck's state record, applies the pure transition `answerCard` (`src/lib/core/learning/state.ts`: promote/demote via `src/lib/core/learning/leitner.ts`, lapse counting, deck streak, `updatedAt`), and saves the result.
+5. **Persistence** — the repository writes the whole `DeckState` as the `kk-state:<slug>` record on `smallEngine` (`src/lib/storage/keys.ts`; repository interface in `src/lib/repositories/stateRepository.ts`).
+6. **Reactivity** — `learningStore.states` is `$state`, so the facade's derived maps and the compiled `LoadedDeck` (`src/components/model/deckView.ts`) recompute; every progress display (box strips, ratios) updates by itself.
+7. **Undo** — the composable replays its snapshot through `decks.restoreCard` → `learningStore.restoreCard`, writing the same record back.
+8. **Study time** — `useStudyTime.observe` (`src/components/composables/useStudyTime.svelte.ts`) wraps the session actions (mouse and keyboard) to count active time and flushes through `decks.addStudyTime` → `recordStudyTime` — the write is queued, never blocking the answer path.
+9. **Sync** — during device sync a merged remote state lands through `learningStore.mergeRemote` → `mergeDeckStates` (`src/lib/core/learning/state.ts`): per-card the newer `lastReviewed` wins; `folders`/`pureMode` stay local (first argument) verbatim.
+
+## Reverse index
+
+Problem → location. Start here when you know the _what_, not the _where_:
+
+| You are looking for…                                | It lives in…                                                                                                                 |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Deck markdown parsing / serialization (L0)          | `src/lib/core/deck/parse.ts`, `src/lib/core/deck/serialize.ts`                                                               |
+| Card / deck identity (`CardId`, `DeckHash`, `Slug`) | `src/lib/core/deck/ids.ts`, `src/lib/core/deck/hash.ts`, `src/lib/core/deck/identity.ts`                                     |
+| Leitner transitions / learning-state records        | `src/lib/core/learning/leitner.ts`, `src/lib/core/learning/state.ts`                                                         |
+| Session state machine / progress statistics         | `src/lib/core/learning/session.ts`, `src/lib/core/learning/stats.ts`                                                         |
+| Storage keys / backend detection                    | `src/lib/storage/keys.ts`, `src/lib/storage/detect.ts`                                                                       |
+| Wire bodies / link decoding                         | `src/lib/core/share/links.ts`, `src/lib/sync/protocol.ts`                                                                    |
+| Sync merge logic                                    | `src/lib/sync/merge.ts` (deck level) + `mergeDeckStates` in `src/lib/core/learning/state.ts` (state)                         |
+| The UI-facing deck surface (facade)                 | `src/components/model/decks.svelte.ts`                                                                                       |
+| View models (L2: `Deck`, `LoadedDeck`, `FlashCard`) | `src/components/model/deckView.ts`                                                                                           |
+| Route classification (`RouteKind`)                  | `src/components/model/route.svelte.ts`                                                                                       |
+| Session composables (cram / overview)               | `src/components/composables/useCramSession.svelte.ts`, `src/components/composables/useOverviewSession.svelte.ts`             |
+| i18n (contract, locales, reactive accessor)         | `src/messages/messages.ts`, `src/messages/languages/de.ts` + `src/messages/languages/en.ts`, `src/messages/locale.svelte.ts` |
+| Error codes                                         | `src/lib/core/errors.ts`                                                                                                     |
+| Design tokens / type scale                          | `src/app.pcss`                                                                                                               |
+| Migration v1 → v2                                   | `src/lib/migration-v1.0.0-v2.0.0.ts`                                                                                         |
+
+## Known traps
+
+One-liners with reasons — each cost a real session time:
+
+- `createSession` (`src/lib/core/learning/session.ts`) is a separate pure state machine — the cram UI does **not** use it; `src/components/composables/useCramSession.svelte.ts` owns its own queue. Check which one you are extending before touching session logic.
+- Svelte transition directives (`transition:` / `in:` / `out:`) cannot read CSS variables — durations and easings are plain numbers in TypeScript (`src/lib/utils/transitions.ts`), not tokens.
+- .svelte.ts runes modules are compiled by Vite and not importable under plain `bun test` — extract the pure logic into a plain `.ts` module and test that (pattern: `src/components/model/sourceFieldDom.ts` + `tests/components/sourceFieldDom.test.ts`).
+- The editor textarea's `wrap="off"` (`src/components/decks/DeckSourceEditor.svelte`) is what makes the source⇄preview line-metric math exact — do not "fix" it.
+- A `Messages` key that lands in only one locale is a failing `tests/messages.test.ts` — both locales change together, always.
+- Raw deck markdown is L0: only storage, wire payloads and the editor textarea ever see it (`getRaw`/`putRaw` — lint-enforced, no exceptions beyond the sanctioned one).
+- `deckStore`/`learningStore` are off the `#lib` barrel on purpose — the UI goes through the `decks` facade; importing a store from a route is a boundary violation.
 
 ## Storage: a capability, not a location
 
-- Everything above `storage/` sees only the `KeyValueEngine` interface and repository interfaces. No store, component, or route can tell which backend answered.
-- `storage/detect.ts` is the one place that picks backends:
+- Everything above `src/lib/storage/` sees only the `KeyValueEngine` interface and repository interfaces. No store, component, or route can tell which backend answered.
+- `src/lib/storage/detect.ts` is the one place that picks backends:
     - `largeEngine()` — deck records (large, rarely written): IndexedDB → localStorage → sessionStorage → memory.
     - `smallEngine()` — per-answer records (learning state, settings): localStorage → IndexedDB → sessionStorage → memory.
     - Worst case is `memoryEngine()` — the UI then shows the explicit data-loss notice.
-- All keys live in the central `STORAGE` map (`storage/keys.ts`): localStorage `kk-settings` / `kk-folders`, record prefixes `kk-deck:` / `kk-state:` / `kk-recovery:`, sessionStorage keys (draft + import hand-off), probe keys. Never write a key literal anywhere else; `isAppLocalKey()` enables targeted clears instead of `clear()`.
-- Deck records (`storage/schema.ts`): `{ slug, createdAt, payload }` with `payload = base64url(gzip(markdown))` — L0 handled only inside storage.
+- All keys live in the central `STORAGE` map (`src/lib/storage/keys.ts`): localStorage `kk-settings` / `kk-folders`, record prefixes `kk-deck:` / `kk-state:` / `kk-recovery:`, sessionStorage keys (draft + import hand-off), probe keys. Never write a key literal anywhere else; `isAppLocalKey()` enables targeted clears instead of `clear()`.
+- Deck records (`src/lib/storage/schema.ts`): `{ slug, createdAt, payload }` with `payload = base64url(gzip(markdown))` — L0 handled only inside storage.
 - Corrupt records are quarantined under `kk-recovery:<uuid>` (`stashForRecovery`) and the original key deleted: one bad record never breaks loading, and the data stays recoverable.
-- `storage/impersistent.ts` detects incognito/blocked storage (via `detectincognitojs`) so the UI can warn about data loss.
+- `src/lib/storage/impersistent.ts` detects incognito/blocked storage (via `detectincognitojs`) so the UI can warn about data loss.
 
 ## Repositories & state stores
 
@@ -167,11 +219,17 @@ Repositories (one per aggregate; interface convention `get / list / put / remove
 - `settingsRepository` — one versioned `kk-settings` record (locale, theme, print options, …).
 - `foldersRepository` — one versioned `kk-folders` record (home-page folder sections).
 
-State stores are Svelte 5 runes modules (`.svelte.ts`): `deckStore`, `learningStore`, `settingsStore`, `foldersStore`, plus session-only `dialogStore` (one dialog at a time; `open()` resolves with confirm/cancel) and `toastStore` (maps `ErrorCode` → text). `deckStore`/`learningStore` are deliberately not re-exported by the barrel: the UI works on the `decks` facade and compiled deck views (`components/model`), never on stores or records.
+State stores are Svelte 5 runes modules (.svelte.ts): `deckStore`, `learningStore`, `settingsStore`, `foldersStore`, plus session-only `dialogStore` (one dialog at a time; `open()` resolves with confirm/cancel) and `toastStore` (maps `ErrorCode` → text). `deckStore`/`learningStore` are deliberately not re-exported by the barrel: the UI works on the `decks` facade and compiled deck views (`src/components/model/`), never on stores or records.
+
+Store-vs-facade conventions (the pattern `src/components/model/decks.svelte.ts` established):
+
+- **Stores expose raw `$state` fields; facades expose getters** — a facade's public surface is read-only `get` properties plus async action methods, so consumers can never write around the store.
+- **Read paths are derive-once maps**: `#bySlug = $derived(new Map(...))` and friends — one store change invalidates every cache in a single pass, and readers pay a Map lookup instead of re-hashing/re-serializing a deck. Derive once, then look up.
+- **The facade compiles, the UI renders**: `LoadedDeck` joins content + folders + progress + study time (`entryToLoadedDeck` in `src/components/model/deckView.ts`); routes and components never assemble state themselves.
 
 ## Sync & sharing
 
-Link kinds — the path letter is the only version tag; bodies are unversioned (`core/share/links.ts`):
+Link kinds — the path letter is the only version tag; bodies are unversioned (`src/lib/core/share/links.ts`):
 
 | Route           | Kind     | Payload                             |
 | --------------- | -------- | ----------------------------------- |
@@ -181,48 +239,55 @@ Link kinds — the path letter is the only version tag; bodies are unversioned (
 | `/s/{peerId}`   | sync     | PeerJS pairing id                   |
 | `/k/{id}.{key}` | server   | encrypted server link (AES-256-GCM) |
 
-- Wire codec (`core/share/codec/`): `JSON → utf8 → gzip → base64url`, no padding, implemented without `atob`/`btoa` so the pure core runs under Bun tests. Incoming payloads are size-capped (gzip-bomb guard).
+- Wire codec (`src/lib/core/share/codec/`): `JSON → utf8 → gzip → base64url`, no padding, implemented without `atob`/`btoa` so the pure core runs under Bun tests. Incoming payloads are size-capped (gzip-bomb guard).
 - Server links (`/k`): the markdown is encrypted **client-side** — ciphertext = `base64url("k1" ‖ nonce(12) ‖ AES-256-GCM(gzip(markdown)) ‖ tag)`; the 256-bit key lives only in the URL path and never reaches the server.
-- Device sync (PeerJS, `sync/peer.ts`): host/join via `/s/{peerId}` links, with an explicit consent dialog before connecting; the full-sync package travels as one plain JSON string over the data channel (no gzip/base64 there). `sync/merge.ts` merges by `DeckHash`/`CardId` — new decks are added, card states merged.
-- Every share/sync link resolves through the `(protocols)` routes: `components/model/handoffFlow.ts` decodes once, writes a sessionStorage hand-off record, and redirects to the consuming flow. No consumer route parses URLs or anchors — one input source.
+- Device sync (PeerJS, `src/lib/sync/peer.ts`): host/join via `/s/{peerId}` links, with an explicit consent dialog before connecting; the full-sync package travels as one plain JSON string over the data channel (no gzip/base64 there). `src/lib/sync/merge.ts` merges by `DeckHash`/`CardId` — new decks are added, card states merged.
+- Every share/sync link resolves through the `(protocols)` routes: `src/components/model/handoffFlow.ts` decodes once, writes a sessionStorage hand-off record, and redirects to the consuming flow. No consumer route parses URLs or anchors — one input source.
 
 ## Server: one endpoint pair, privacy-first
 
 - `POST /api/share` — body `{ ciphertext }`; stores under a fresh 128-bit id (22-char base64url), returns `{ id }`. Ciphertext capped at ~4 MB; 5 uploads per IP per hour.
 - `GET /api/share/{id}` — returns ciphertext + meta (createdAt, size, downloads); 100 downloads per IP per hour; 404 once expired.
-- Records: `share:{id}` + `share:{id}:meta`, TTL **2 days**. There is no delete endpoint — links simply expire. All server keys are defined once in `server/keys.ts`.
+- Records: `share:{id}` + `share:{id}:meta`, TTL **2 days**. There is no delete endpoint — links simply expire. All server keys are defined once in `src/server/keys.ts`.
 - Rate limiting stores only `HMAC-SHA256(IP)`, keyed with the KV token (DSGVO pseudonymization; raw IPs never land in Redis); hour buckets expire after one hour.
-- The API speaks English on the wire: stable `error` codes (`bad_request`, `rate_limited`, `unavailable`, `not_found`, `server_error`) plus an English `message`. The client maps code → German via `readApiError` (`sync/serverShare.ts`).
-- Upstash access is a minimal REST client on plain `fetch` (`server/kv.ts`); no npm KV SDK. Without env vars, `kvConfig()` is `null` → server links report „not configured".
+- The API speaks English on the wire: stable `error` codes (`bad_request`, `rate_limited`, `unavailable`, `not_found`, `server_error`) plus an English `message`. The client maps code → German via `readApiError` (`src/lib/sync/serverShare.ts`).
+- Upstash access is a minimal REST client on plain `fetch` (`src/server/kv.ts`); no vendor SDK. Without env vars, `kvConfig()` is `null` → server links report „not configured".
 
 ## Messages & terminology
 
-- Every user-facing string exists in exactly one place per locale: `src/messages/languages/de.ts` / `en.ts`, both typed as `Messages` (`src/messages/messages.ts`). `tests/messages.test.ts` deep-compares the locales, so a string added to one locale is a failing test until the other matches. Known gap: the audit in the „Better frontend" plan issue (#11, item 10) lists dozens of hardcoded German literals that bypass this system — the sweep is planned there, not yet done.
-- Import the reactive accessor `#messages/locale.svelte` (stable section facades like `UI`, `SYNC`, `SHARE` over a `$state` locale) — never a language file directly; static imports cannot react to a language switch.
+- Every user-facing string exists in exactly one place per locale: `src/messages/languages/de.ts` and `src/messages/languages/en.ts`, both typed as `Messages` (`src/messages/messages.ts`). `tests/messages.test.ts` deep-compares the locales, so a string added to one locale is a failing test until the other matches. Known gap: the audit in the „Better frontend" plan issue (#11, item 10) lists dozens of hardcoded German literals that bypass this system — the sweep is planned there, not yet done.
+- Import the reactive accessor `#messages/locale.svelte` (stable section facades like `UI`, `SYNC`, `SHARE` over a `$state` locale) — never a language file directly; static imports cannot react to a language switch. The barrel re-exports the accessor as a namespace (`export * as messages` in `src/lib/index.ts`): **routes** import `messages` from `#lib`, **components** import the facades from `#messages/locale.svelte`.
 - Errors: exhaustive `Record<ErrorCode, string>` tables — a code without a message is a compile error. German sentences never live in core/sync logic; the UI catches once at the boundary and maps code → text.
-- The German UI terms are **normative** — no synonyms per concept:
+- The German UI terms are **normative** — no synonyms per concept. One table, one truth: plans list only genuinely new rows and link here; when a plan is implemented its rows flip from `planned` to `shipped` (the `bun run docs` drift check then starts asserting them against the locale files — see [Documentation & drift checks](#documentation--drift-checks)).
 
-| Concept                 | German UI term (normative)                                  |
-| ----------------------- | ----------------------------------------------------------- |
-| deck                    | Stapel                                                      |
-| card / front / back     | Karte / Vorderseite / Rückseite                             |
-| Leitner box             | Box (Roman numerals; box 6 = „Gelernt")                     |
-| cram session            | Lernrunde                                                   |
-| overview mode           | Überblick                                                   |
-| folder / special folder | Ordner / Spezial-Ordner (Prefix „#")                        |
-| hint / context / tags   | Hinweis / Kontext / Tags                                    |
-| deck type               | Stapeltyp (Latein / Altgriechisch / Englisch)               |
-| lapse / streak          | Fehler / Serie                                              |
-| pure mode               | Pur-Modus                                                   |
-| moon (hide a card)      | Schlafen legen / Aufwecken, Mond-Box                        |
-| continue learning       | Weiter lernen                                               |
-| pin / unpin             | Anheften / Lösen                                            |
-| draft                   | Entwurf (`Draft-n`)                                         |
-| pairing (host / join)   | Geräte koppeln (Host / Beitreten)                           |
-| server link / sync      | Server-Link / Synchronisieren                               |
-| editor source / preview | Markdown / Vorschau                                         |
-| format action           | Formatieren                                                 |
-| print fields            | Nr., Karte, Vorderseite, Rückseite, Kontext, Bild, Lernfeld |
+| Concept                                         | German (normative)                                                                                                                            | English                                                                                                                                | Status      |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| deck                                            | Stapel                                                                                                                                        | Deck                                                                                                                                   | shipped     |
+| card / front / back                             | Karte / Vorderseite / Rückseite                                                                                                               | Card / Front / Back                                                                                                                    | shipped     |
+| Leitner box (Roman numerals; box 6 = „Gelernt") | Box / Gelernt                                                                                                                                 | Box / Learned                                                                                                                          | shipped     |
+| cram session                                    | Lernrunde                                                                                                                                     | Study session                                                                                                                          | shipped     |
+| overview mode                                   | Überblick                                                                                                                                     | Overview                                                                                                                               | shipped     |
+| folder / special folder (prefix „#")            | Ordner / Spezial-Ordner                                                                                                                       | Folder / special folders                                                                                                               | shipped     |
+| hint / context / tags                           | Hinweis / Kontext / Tags                                                                                                                      | Hint / Context / Tags                                                                                                                  | shipped     |
+| deck type (latin / greek / english)             | Stapeltyp                                                                                                                                     | Deck type                                                                                                                              | shipped     |
+| lapse / streak                                  | Fehler / Serie                                                                                                                                | Lapse / Streak                                                                                                                         | shipped     |
+| pure mode                                       | Pur-Modus                                                                                                                                     | Pure mode                                                                                                                              | shipped     |
+| moon (hide a card)                              | Schlafen legen / Aufwecken / Mond-Box                                                                                                         | Put to sleep / Wake up / Moon box                                                                                                      | shipped     |
+| continue learning                               | Weiter lernen                                                                                                                                 | Continue learning                                                                                                                      | shipped     |
+| pin / unpin                                     | Anheften / Lösen                                                                                                                              | Pin / Unpin                                                                                                                            | shipped     |
+| draft (title form `Draft-n`)                    | Entwurf                                                                                                                                       | Draft                                                                                                                                  | shipped     |
+| pairing (host / join)                           | Geräte koppeln / Host / Beitreten                                                                                                             | Pair devices / Host / Join                                                                                                             | shipped     |
+| server link / sync                              | Server-Link / Synchronisieren                                                                                                                 | Server link / Synchronize                                                                                                              | shipped     |
+| editor source / preview                         | Markdown / Vorschau                                                                                                                           | Markdown / Preview                                                                                                                     | shipped     |
+| format action                                   | Formatieren                                                                                                                                   | Format                                                                                                                                 | shipped     |
+| print fields                                    | Nr. / Karte / Vorderseite / Rückseite / Kontext / Bild / Lernfeld                                                                             | No. / Card / Front / Back / Context / Image / Learning space                                                                           | shipped     |
+| set (named collection of decks)                 | Set / Sets / Neues Set / Set erstellen / Set nicht gefunden. / Dieses Set enthält noch keine Stapel. / Ein Set enthält nur Stapel eines Typs. | set / sets / New set / Create set / Set not found. / This set does not contain any decks yet. / A set only contains decks of one type. | planned #4  |
+| study by tag (feature label)                    | Nach Tag lernen                                                                                                                               | Study by tag                                                                                                                           | planned #5  |
+| learning direction (normal / reversed)          | Lernrichtung / Normal / Umgekehrt / Umgekehrt lernen                                                                                          | learning direction / normal / reversed / Learn reversed                                                                                | planned #6  |
+| typing mode                                     | Tipp-Modus / Tippen / Fast richtig / Antwort eingeben                                                                                         | Typing mode / Type / Almost right / Type your answer                                                                                   | planned #7  |
+| statistics page                                 | Statistik / Aktivität / Lernserie: {n} Tage / Heute / Pro Stapel                                                                              | Statistics / Activity / Streak: {n} days / Today / Per deck                                                                            | planned #8  |
+| problem cards                                   | Problemkarten / Problemkarten üben / Problemrunde                                                                                             | Problem cards / Practice problem cards / Remedial session                                                                              | planned #9  |
+| local images                                    | Lokale Bilder / Bild / Enthält lokale Bilder, die nicht mit übertragen werden.                                                                | Local images / Image / Contains local images, which are not transferred.                                                               | planned #10 |
 
 ## Routing
 
@@ -231,15 +296,15 @@ Groups under `src/routes/` (layout groups, not URL segments):
 | Group          | Contents                                                                                                                         |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `/`            | home: folder sections, continue-learning, create/docs cards                                                                      |
-| `(deck)/`      | `/deck                                                                                                                           | cram | overview | edit | draft                                               | export | print/[slug]`— the group layout provides the typed`data.slug` |
+| `(deck)/`      | `/deck`, `/cram`, `/overview`, `/edit`, `/draft`, `/export`, `/print/[slug]` — the group layout provides the typed `data.slug`   |
 | `(io)/`        | `/create`, `/import`, `/upload`                                                                                                  |
-| `(protocols)/` | `/c                                                                                                                              | p    | t        | s    | k/…` link landings: decode once, hand off, redirect |
+| `(protocols)/` | `/c/…`, `/p/…`, `/t/…`, `/s/…`, `/k/…` link landings: decode once, hand off, redirect                                            |
 | `(docs)/`      | `/docs` (7 mdsvex chapters, German-only), `/legal/*` (impressum SSR from env, datenschutz, lizenzen), `/sitemap` — opts into SSR |
-| `(dynamic)/`   | favicon / apple-touch-icon / `site.webmanifest` endpoints generated on the fly (`src/lib/dynamic`, sharp)                        |
+| `(dynamic)/`   | favicon / apple-touch-icon / `site.webmanifest` endpoints generated on the fly (`src/lib/dynamic/`, sharp)                       |
 | `api/share/`   | the KV endpoints (see above)                                                                                                     |
 | top level      | `/account`, `/migrate`, `/offline`, `+error.svelte`                                                                              |
 
-`components/model/route.svelte.ts` is the single route classifier (`RouteKind`), derived from `$app/state` — everything that branches on the current route derives from it.
+`src/components/model/route.svelte.ts` is the single route classifier (`RouteKind`), derived from `$app/state` — everything that branches on the current route derives from it.
 
 ## Styling
 
@@ -250,17 +315,51 @@ Groups under `src/routes/` (layout groups, not URL segments):
 
 `bun test` runs `tests/`, which mirrors the layers: `deck`, `learning`, `share`, `sync`, `folders`, `errors`, `primitives`, `migration`, `messages` (de/en parity), `components`. Core's purity is what makes it directly testable under Bun without a DOM.
 
+### Testing recipe
+
+- Pure `src/lib/core/` and plain `.ts` model modules run directly under `bun test` (no DOM, no Svelte) — that is the point of the layering. Put new logic where it is testable.
+- Run one file: `bun test tests/learning/state.test.ts`. Filter by test name: `bun test -t "merge"`.
+- Runes modules (.svelte.ts) and components are not bun-testable — extract the pure part into a plain `.ts` module and test that instead (`src/components/model/sourceFieldDom.ts` is the pattern).
+- New user-facing strings go into both locales in the same change; `tests/messages.test.ts` enforces the parity.
+- The full verification line is `bun run lint && bun run check && bun test` — run it before handing work over; add `bun run docs` whenever you touched documentation.
+
+## Documentation & drift checks
+
+`bun run docs` runs `scripts/check-docs.ts` — the machine-checked contract between these documents and the code. It fails when:
+
+1. a file path referenced by `AGENTS.md`, `README.md`, this file or `docs/*.md` does not exist (import aliases like `#lib` resolve through `package.json` `imports`);
+2. a `shipped` term of the terminology table is missing from `src/messages/languages/de.ts` or `src/messages/languages/en.ts` (a `planned #N` term must reference its issue; `tests/messages.test.ts` covers the reverse direction);
+3. the routing table disagrees with the directories under `src/routes/`;
+4. docs or package scripts invoke the banned package-manager commands (the tool rules in `AGENTS.md`), or a `bun run <script>` mention names a script that `package.json` does not define;
+5. a rule bullet in `AGENTS.md` carries no `[enforced: lint | check | drift | test | manual]` tag;
+6. a commit on the open task branch breaks the Conventional Commits subject contract (`docs/git.md`).
+
+Fix drift by fixing the doc or the code — never by weakening a check. Freshness: every agent doc carries a `verified: <date>` line; when you change a doc's subject files, re-verify it and bump the date.
+
+### Agent-doc style rules
+
+Every agent-facing document in this repo follows these — they make the difference between a doc an LLM can reliably quote and one it paraphrases wrongly:
+
+- Rules as bullet lists, **one fact per line**; prose only where a story is the content (the walkthrough above).
+- Inline `file` references instead of "see the barrels" — greppable and unambiguous.
+- Stable, greppable headings (`## Known traps`, `## Reverse index`) — drift checks and future agents anchor on them.
+- Invariants front-loaded before explanations; tables over prose for enumerations.
+- English; German only inside quoted UI strings.
+- Every doc opens with a one-line purpose (the question it answers) and carries a `verified: <date>` line.
+
 ## Planning documents (GitHub issues)
 
 Feature designs, audits, and fix bundles live as **GitHub issues** — approved designs, **not yet implemented**. One issue per plan (label `plan`, full plan body), one per feature request, one per bug; the status board, decision index, and dependency map live in the pinned „Index: Plans, features & bugs" issue (#21). New plans are filed through the „Plan" issue form (`.github/ISSUE_TEMPLATE/plan.yaml`), which enforces the house format: status/scope header, understanding summary, a normative terminology table (de/en, extending the table above), assumptions & non-goals, a numbered decision log (alternatives + rationale), a per-layer design following the layer cake (storage keys → repository → store → facade → components → routes → messages → docs), edge cases, testing, implementation steps as `- [ ]` task lists that end with `bun run lint && bun run check && bun test`, the code-review standards, and `/simplify`, and a required documentation-impact section.
 
-The issues cross-reference each other (`#N`, „Blocked by #N", „Fixes #N" in PRs — typing mode composes with reversed direction; problem cards depend on the Sets session generalization; the statistics page hosts the problem-card section) and explicitly reuse existing precedents (`kk-folders` for small versioned records, `pureMode` for device-local per-deck flags, the `timeQueue` write batching). Loosely scoped future candidates (Audio/TTS, importers, full backup, auto-sync) carry the `future` label — mentioned, not planned; whichever is picked up gets a full plan issue.
+The issues cross-reference each other (issue cross-references, „Blocked by #N", „Fixes #N" in PRs — typing mode composes with reversed direction; problem cards depend on the Sets session generalization; the statistics page hosts the problem-card section) and explicitly reuse existing precedents (`kk-folders` for small versioned records, `pureMode` for device-local per-deck flags, the `timeQueue` write batching). Loosely scoped future candidates (Audio/TTS, importers, full backup, auto-sync) carry the `future` label — mentioned, not planned; whichever is picked up gets a full plan issue.
+
+The full plan workflow — forms, labels, statuses, the index issue, PR semantics, maintenance triggers — is `docs/plans.md`.
 
 ## Working rules for agents
 
 The binding rules live in `AGENTS.md`; the short version:
 
-- `bun`/`bunx` only. No new dependencies without permission — afterwards document the license in **both** `src/routes/(docs)/legal/lizenzen.md` and `CREDITS.md`.
+- `bun`/`bunx` only. No new dependencies without permission — afterwards document the license in **both** `src/routes/(docs)/legal/lizenzen/+page.svelte` (it renders the root `CREDITS.md`) and `CREDITS.md`.
 - Svelte 5 runes only; explicit `Props` interfaces; no legacy `$:` or `export let`.
 - Every user-facing string ships in German **and** English in the same change, via `#messages/locale.svelte`. The terminology table above is normative.
-- Respect the layer boundaries — they are lint-enforced. Before handing work over, run `bun run lint`, `bun run check`, and `bun test`.
+- Respect the layer boundaries — they are lint-enforced. Before handing work over, run `bun run lint`, `bun run check`, `bun test` — and `bun run docs` when documentation changed.
