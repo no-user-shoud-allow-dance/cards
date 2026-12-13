@@ -255,6 +255,20 @@ export interface Messages {
         showFront: string;
         nextCard: string;
 
+        /* ── Typing mode (cram) ── */
+        /** Mode label — the toggle's tooltip. */
+        typingMode: string;
+        /** CTA of the typing toggle button. */
+        typingToggle: string;
+        /** Verdict toast: typed exactly right. */
+        typedCorrect: string;
+        /** Verdict toast: one character off, still counted correct. */
+        typedClose: string;
+        /** Verdict banner of the wrong-answer reveal. */
+        typedWrong: string;
+        /** The answer input's placeholder and label. */
+        typeAnswerLabel: string;
+
         /* ── Session completion (cram + overview) ── */
         doneTitle: string;
         doneAllLearned: string;

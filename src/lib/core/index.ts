@@ -19,6 +19,7 @@ export * from "#lib/core/learning/leitner";
 export * from "#lib/core/learning/state";
 export * from "#lib/core/learning/session";
 export * from "#lib/core/learning/stats";
+export * from "#lib/core/learning/compare";
 export * from "#lib/core/share/codec/";
 export * from "#lib/core/share/links";
 export * from "#lib/core/share/crypto";

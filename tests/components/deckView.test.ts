@@ -6,6 +6,7 @@ import { cardIdFromString } from "#lib/core/deck/ids";
 import type { CardId } from "#lib/core/deck/ids";
 import type { DeckDocument } from "#lib/core/deck/document";
 import { swappedSides, tagsOf, type FlashCard } from "#components/model/deckView";
+import { typedAnswer } from "#components/model/display";
 
 function docOf(markdown: string): DeckDocument {
     return parse(makeRawMarkdown(markdown));
@@ -102,5 +103,37 @@ describe("swappedSides", () => {
         const swapped = swappedSides(withToken);
         expect(swapped.back).toContain("![Roma](https://example.com/roma.png)");
         expect(swapped.front).toBe("lieben");
+    });
+});
+
+describe("typedAnswer", () => {
+    const card: FlashCard = {
+        id: "latein/0",
+        cardId: cardIdFromString("0000000000000002"),
+        deckSlug: "latein",
+        pureModeEnabled: false,
+        reverseEnabled: false,
+        front: "amo",
+        back: "ἀγάπη [Liebe] **!**",
+        tags: [],
+        hidden: false,
+        state: null,
+    };
+
+    test("hint brackets resolve to their content (the learner types the visible text)", () => {
+        expect(typedAnswer(card)).toBe("ἀγάπη Liebe !");
+    });
+
+    test("inline formatting is stripped and image tokens become alt text", () => {
+        const withImage: FlashCard = {
+            ...card,
+            back: "**lieben** ![Roma](https://example.com/roma.png)",
+        };
+        expect(typedAnswer(withImage)).toBe("lieben Roma");
+    });
+
+    test("on a reversed card the swapped side is the typed target (#6 composition)", () => {
+        const reversed = swappedSides({ ...card, reverseEnabled: true });
+        expect(typedAnswer(reversed)).toBe("amo");
     });
 });

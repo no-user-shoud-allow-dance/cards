@@ -1,5 +1,27 @@
 <script lang="ts">
     import { UI } from "#messages/locale.svelte";
+    import CheckIcon from "#components/icons/CheckIcon.svelte";
+
+    /**
+     * The typing-mode controls (cram pages only; undefined hides the whole
+     * typing UI). Grouped into one object per the ≤ 3-props review rule.
+     */
+    interface TypingControls {
+        /** The session's typing toggle state (the pressed state). */
+        active: boolean;
+        /** The current typed value (the input's value). */
+        value: string;
+        /** A wrong answer's reveal is up: the input becomes the advance button. */
+        reveal: boolean;
+        onToggle: () => void;
+        onInput: (value: string) => void;
+        /** Enter (input keydown, submit button, or window key). */
+        onSubmit: () => void;
+        /** Escape: clears the typed string. */
+        onClear: () => void;
+        /** Enter while the reveal is up: back to the next card. */
+        onAdvance: () => void;
+    }
 
     let {
         revealed,
@@ -12,6 +34,7 @@
         onRight,
         onHelp,
         onMnemonic,
+        typing,
     }: {
         revealed: boolean;
         isOverview?: boolean;
@@ -23,15 +46,41 @@
         onRight?: () => void;
         onHelp: () => void;
         onMnemonic: () => void;
+        typing?: TypingControls;
     } = $props();
+
+    // The input owns the keyboard while it is on screen: focus it when it
+    // appears (toggle on, reveal dismissed). The element itself persists
+    // across card changes, so the focus — and the learner's typing flow —
+    // persists with it.
+    let inputEl = $state<HTMLInputElement | null>(null);
+    const typingActive = $derived(typing?.active ?? false);
+    const typingReveal = $derived(typing?.reveal ?? false);
+
+    $effect(() => {
+        if (typingActive && !typingReveal) inputEl?.focus();
+    });
+
+    // Enter submits, Escape clears — both stop here; the window-level
+    // study handler ignores editable targets either way.
+    function handleInputKeydown(event: KeyboardEvent): void {
+        if (!typing) return;
+        if (event.key === "Enter") {
+            event.preventDefault();
+            typing.onSubmit();
+        } else if (event.key === "Escape") {
+            event.preventDefault();
+            typing.onClear();
+        }
+    }
 </script>
 
-<div class="actions" class:is-overview={isOverview}>
+<div class="actions" class:is-overview={isOverview} class:is-typing={typingActive}>
     <button type="button" class="secondary undo" onclick={onGoBack} disabled={!canGoBack}>
         {UI.back}
     </button>
 
-    {#if !isOverview}
+    {#if !isOverview && !typingActive}
         <button type="button" class="flip" onclick={onFlip}>
             {UI.flip}
             <kbd>Space</kbd>
@@ -43,6 +92,36 @@
             {UI.next}
             <kbd>Space</kbd>
         </button>
+    {:else if typingReveal}
+        <button type="button" class="next" onclick={typing?.onAdvance}>
+            {UI.next}
+            <kbd>Enter</kbd>
+        </button>
+    {:else if typingActive}
+        <div class="typing-group">
+            <input
+                bind:this={inputEl}
+                class="typed-input"
+                type="text"
+                value={typing?.value ?? ""}
+                placeholder={UI.typeAnswerLabel}
+                aria-label={UI.typeAnswerLabel}
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                oninput={(event) => typing?.onInput(event.currentTarget.value)}
+                onkeydown={handleInputKeydown}
+            />
+            <button
+                type="button"
+                class="submit"
+                onclick={typing?.onSubmit}
+                aria-label={UI.typeAnswerLabel}
+                title={UI.typeAnswerLabel}
+            >
+                <CheckIcon size={16} />
+            </button>
+        </div>
     {:else}
         <div class="answer-group">
             <button
@@ -90,13 +169,25 @@
         <span aria-hidden="true">M</span>
         <kbd>M</kbd>
     </button>
+
+    {#if !isOverview && typing}
+        <button
+            type="button"
+            class="typing-toggle"
+            onclick={typing.onToggle}
+            aria-pressed={typing.active}
+            title={UI.typingMode}
+        >
+            {UI.typingToggle}
+        </button>
+    {/if}
 </div>
 
 <style lang="postcss">
     .actions {
         display: grid;
-        grid-template-columns: auto 1fr auto auto auto;
-        grid-template-areas: "undo flip answers help mnemonic";
+        grid-template-columns: auto 1fr auto auto auto auto;
+        grid-template-areas: "undo flip answers help mnemonic typing";
         gap: 0.6rem;
         align-items: stretch;
 
@@ -131,6 +222,13 @@
         grid-template-areas: "undo answers help mnemonic";
     }
 
+    /* Typing mode: no flip button — the input (or the reveal's Weiter)
+       takes the center column; the toggle stays at the row's end. */
+    .actions.is-typing {
+        grid-template-columns: auto 1fr auto auto auto;
+        grid-template-areas: "undo answers help mnemonic typing";
+    }
+
     .undo {
         grid-area: undo;
     }
@@ -151,12 +249,24 @@
         grid-area: answers;
     }
 
+    .typing-group {
+        grid-area: answers;
+
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.6rem;
+    }
+
     .help {
         grid-area: help;
     }
 
     .mnemonic {
         grid-area: mnemonic;
+    }
+
+    .typing-toggle {
+        grid-area: typing;
     }
 
     .actions button:disabled {
@@ -230,7 +340,8 @@
     }
 
     .actions .help,
-    .actions .mnemonic {
+    .actions .mnemonic,
+    .actions .typing-toggle {
         padding-inline: 0.65rem;
 
         border-color: var(--border);
@@ -242,7 +353,58 @@
     }
 
     .actions .help:hover:not(:disabled),
-    .actions .mnemonic:hover:not(:disabled) {
+    .actions .mnemonic:hover:not(:disabled),
+    .actions .typing-toggle:hover:not(:disabled) {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+        color: var(--primary);
+    }
+
+    /* The pressed toggle marks the active mode (same tones as a hover). */
+    .actions .typing-toggle[aria-pressed="true"] {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    /* The typed answer mirrors the primary buttons' weight without
+       competing with the card's prompt. */
+    .typed-input {
+        min-width: 0;
+        padding: 0 0.85rem;
+
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+
+        background: var(--surface);
+        color: var(--text);
+
+        font-size: var(--fs-4);
+        font-weight: 500;
+
+        transition:
+            border-color var(--transition-fast),
+            background var(--transition-fast);
+
+        &::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 3px;
+        }
+    }
+
+    .typing-group .submit {
+        border-color: var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .typing-group .submit:hover {
         border-color: var(--primary);
         background: var(--primary-soft);
         color: var(--primary);
@@ -265,7 +427,7 @@
             grid-template-areas:
                 "answers answers"
                 "help mnemonic"
-                "undo undo";
+                "undo typing";
 
             & .flip {
                 display: none;
@@ -290,7 +452,8 @@
             }
 
             & .help,
-            & .mnemonic {
+            & .mnemonic,
+            & .typing-toggle {
                 width: 100%;
                 border-radius: var(--radius-md);
             }
@@ -300,7 +463,8 @@
             }
 
             & .help,
-            & .mnemonic {
+            & .mnemonic,
+            & .typing-toggle {
                 justify-self: stretch;
             }
         }

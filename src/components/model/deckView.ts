@@ -1,5 +1,6 @@
 import { isOverviewComplete, type CardState, type DeckState } from "#lib/core/learning/state";
 import { tagStats, type TagStats } from "#lib/core/learning/stats";
+import type { DiffSpan } from "#lib/core/learning/compare";
 import { makeTag } from "#lib/core/deck/parse";
 import { serializeInlineSide } from "#lib/core/deck/inline";
 import type { Card, CardImage, DeckDocument, DeckType, Tag } from "#lib/core/deck/document";
@@ -75,6 +76,21 @@ export interface FlashCard {
     image?: CardImage;
     /** Compiled learning progress; null when the card was never answered or overviewed. */
     state: CardProgress | null;
+}
+
+/**
+ * The wrong-answer reveal of the typing mode: what the just-graded card
+ * asked and expected. Captured at submit time (the queue advances with
+ * the answer), so the reveal keeps showing the graded card until Enter
+ * moves on.
+ */
+export interface TypedRevealData {
+    /** The prompt side the learner answered (display text). */
+    prompt: string;
+    /** The expected answer (plain text, brackets resolved). */
+    answer: string;
+    /** Character-level diff of the expected answer against the typed string. */
+    spans: DiffSpan[];
 }
 
 /** Frontmatter meta of a deck, shown on the deck page. */

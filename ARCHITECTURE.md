@@ -113,7 +113,8 @@ src/
 │   │   ├── deck/            # document (L1), parse, serialize, identity, ids, hash,
 │   │   │                    #   inline (styles), hints, normalize, editor, format, highlight
 │   │   ├── learning/        # leitner (boxes), state (DeckState/CardState),
-│   │   │                    #   session (cram state machine), stats
+│   │   │                    #   session (cram state machine), stats,
+│   │   │                    #   compare (typing mode: normalization + grading + diff)
 │   │   ├── share/           # links (kinds c/p/t/s/k), crypto (AES-256-GCM),
 │   │   │                    #   codec (JSON → utf8 → gzip → base64url)
 │   │   ├── errors.ts        # NscError + the closed ErrorCode set
@@ -154,7 +155,7 @@ Not code: `static/` (icons, `static/decks/barebones-deck.md` + `static/decks/sam
 
 One annotated end-to-end trace — the layering in motion. Follow the files:
 
-1. **UI event** — `src/components/learning/StudyControls.svelte` fires the `onRight`/`onWrong` props; the cram page (`src/routes/(deck)/cram/[slug]/+page.svelte`) calls `session.answer(right)` and shows the ~150 ms grade flash (H16) on the card edge.
+1. **UI event** — `src/components/learning/StudyControls.svelte` fires the `onRight`/`onWrong` props; the cram page (`src/routes/(deck)/cram/[slug]/+page.svelte`) calls `session.answer(right)` and shows the ~150 ms grade flash (H16) on the card edge. In typing mode the same row fires `session.submitTyped()` instead: it grades the typed string through core `compare` and calls the same `answer` below.
 2. **Session composable** — `useCramSession.answer` (`src/components/composables/useCramSession.svelte.ts`) snapshots the card's compiled progress (for undo), then fires `decks.answer(deck.slug, cardId, correct)` with the content-hash `CardId` — not the positional view id — and picks the next card from its own queue: lowest non-empty box first, uniform random, the last two seen cards excluded.
 3. **Facade** — `decks.answer` (`src/components/model/decks.svelte.ts`) forwards to the store. The facade is the UI's only deck surface; components never touch stores or records.
 4. **Store** — `learningStore.answer` (`src/lib/state/learning.svelte.ts`) reads the deck's state record, applies the pure transition `answerCard` (`src/lib/core/learning/state.ts`: promote/demote via `src/lib/core/learning/leitner.ts`, lapse counting, deck streak, `updatedAt`), and saves the result.
@@ -174,6 +175,7 @@ Problem → location. Start here when you know the _what_, not the _where_:
 | Card / deck identity (`CardId`, `DeckHash`, `Slug`) | `src/lib/core/deck/ids.ts`, `src/lib/core/deck/hash.ts`, `src/lib/core/deck/identity.ts`                                     |
 | Leitner transitions / learning-state records        | `src/lib/core/learning/leitner.ts`, `src/lib/core/learning/state.ts`                                                         |
 | Session state machine / progress statistics         | `src/lib/core/learning/session.ts`, `src/lib/core/learning/stats.ts`                                                         |
+| Typing mode: normalization, grading, reveal diff    | `src/lib/core/learning/compare.ts` (dictionaries re-exported by `src/components/model/replacements.ts`)                      |
 | Storage keys / backend detection                    | `src/lib/storage/keys.ts`, `src/lib/storage/detect.ts`                                                                       |
 | Wire bodies / link decoding                         | `src/lib/core/share/links.ts`, `src/lib/sync/protocol.ts`                                                                    |
 | Sync merge logic                                    | `src/lib/sync/merge.ts` (deck level) + `mergeDeckStates` in `src/lib/core/learning/state.ts` (state)                         |
@@ -285,7 +287,7 @@ Link kinds — the path letter is the only version tag; bodies are unversioned (
 | set (named collection of decks)                 | Set / Sets / Neues Set / Set erstellen / Set nicht gefunden. / Dieses Set enthält noch keine Stapel. / Ein Set enthält nur Stapel eines Typs. | set / sets / New set / Create set / Set not found. / This set does not contain any decks yet. / A set only contains decks of one type. | shipped    |
 | study by tag (feature label)                    | Nach Tag lernen                                                                                                                               | Study by tag                                                                                                                           | shipped    |
 | learning direction (normal / reversed)          | Umgekehrt lernen                                                                                                                              | Learn reversed                                                                                                                         | shipped    |
-| typing mode                                     | Tipp-Modus / Tippen / Fast richtig / Antwort eingeben                                                                                         | Typing mode / Type / Almost right / Type your answer                                                                                   | planned #7 |
+| typing mode                                     | Tipp-Modus / Tippen / Fast richtig / Antwort eingeben                                                                                         | Typing mode / Type / Almost right / Type your answer                                                                                   | shipped    |
 | statistics page                                 | Statistik / Aktivität / Lernserie: ${n} Tage / Heute / Pro Stapel                                                                             | Statistics / Activity / Streak: ${n} days / Today / Per deck                                                                           | shipped    |
 | problem cards                                   | Problemkarten / Problemkarten üben / Problemrunde                                                                                             | Problem cards / Practice problem cards / Remedial session                                                                              | planned #9 |
 | local images                                    | Lokale Bilder / Bild / Enthält lokale Bilder, die nicht mit übertragen werden.                                                                | Local images / Image / Contains local images, which are not transferred.                                                               | shipped    |

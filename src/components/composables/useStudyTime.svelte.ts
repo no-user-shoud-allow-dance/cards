@@ -16,6 +16,8 @@ const RESUME_DELAY_MS = 300;
 interface CramSessionLike {
     toggleFlip: () => void;
     answer: (correct: boolean) => void;
+    /** Typing mode: the submit is the learning action (it grades + answers). */
+    submitTyped: () => unknown;
     openHelpSearch: () => void;
     openMnemonicSearch: () => void;
     handleKeydown: (event: KeyboardEvent) => void;
@@ -147,6 +149,7 @@ export function useStudyTime(getSlug: () => string) {
 
         session.toggleFlip = wrap(session.toggleFlip);
         session.answer = wrap(session.answer);
+        session.submitTyped = wrap(session.submitTyped);
         session.openHelpSearch = wrap(session.openHelpSearch);
         session.openMnemonicSearch = wrap(session.openMnemonicSearch);
 
