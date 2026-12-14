@@ -92,6 +92,7 @@ export { default as ImpersistentToast } from "#components/layout/ImpersistentToa
 export { default as PrivacyToast } from "#components/layout/PrivacyToast.svelte";
 export { default as ToastHost } from "#components/layout/ToastHost.svelte";
 export { default as StudyControls } from "#components/learning/StudyControls.svelte";
+export { default as StudyHero } from "#components/learning/StudyHero.svelte";
 export { default as StudyLayout } from "#components/learning/StudyLayout.svelte";
 export { default as FlashCard } from "#components/learning/FlashCard.svelte";
 export { default as SessionComplete } from "#components/learning/cram/SessionComplete.svelte";

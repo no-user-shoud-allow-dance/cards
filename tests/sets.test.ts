@@ -1,10 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { normalizeSetRecords } from "#lib/repositories/setsRepository";
+import { makeEpochMs } from "#lib/core/primitives";
+import { makeRawMarkdown, parse } from "#lib/core/deck/parse";
+import { DRAFT_FOLDER, makeSlug, parseDeckTitle, type Slug } from "#lib/core/deck/identity";
+import { normalizeSetRecords, type SetRecord } from "#lib/repositories/setsRepository";
+import { entryToLoadedDeck, type LoadedDeck } from "#components/model/deckView";
+import { compileLoadedSet, isLoadedSet, memberWriteTargets } from "#components/model/setView";
 
 // Slugs of the existing shape: 16 hex chars + "-" + 4 base36 chars.
-const SLUG_A = "0123456789abcdef-ab12";
-const SLUG_B = "0123456789abcdef-cd34";
-const SLUG_C = "ffffffffffffffff-ef56";
+const SLUG_A = makeSlug("0123456789abcdef", "ab12");
+const SLUG_B = makeSlug("0123456789abcdef", "cd34");
+const SLUG_C = makeSlug("ffffffffffffffff", "ef56");
 
 describe("normalizeSetRecords", () => {
     test("valid entries survive with order and pick order kept", () => {
@@ -56,5 +61,73 @@ describe("normalizeSetRecords", () => {
         expect(normalizeSetRecords(null)).toEqual([]);
         expect(normalizeSetRecords({ slug: SLUG_A })).toEqual([]);
         expect(normalizeSetRecords("kk-sets")).toEqual([]);
+    });
+});
+
+// ── The set hero's dispatch seam and learning-write targets ──────────
+
+/** A compiled member deck: parse runs the L1 pipeline, folders as given. */
+function loadedDeckOf(markdown: string, slug: Slug, folders: string[] = []): LoadedDeck {
+    return entryToLoadedDeck(
+        { slug, createdAt: makeEpochMs(0), doc: parse(makeRawMarkdown(markdown)) },
+        { errors: [], folders, state: undefined, pureModeDefault: false }
+    );
+}
+
+/** A stored set record over the given member slugs, in pick order. */
+function setRecordOf(deckSlugs: Slug[]): SetRecord {
+    return {
+        slug: makeSlug("aaaaaaaaaaaaaaaa", "aa11"),
+        name: parseDeckTitle("Buch: Lektion 1"),
+        deckSlugs,
+        createdAt: makeEpochMs(0),
+    };
+}
+
+/** A deck resolver over a slug → deck map (absent or null = ghost). */
+function resolverOf(decks: Record<string, LoadedDeck | null>): (slug: string) => LoadedDeck | null {
+    return (slug) => decks[slug] ?? null;
+}
+
+describe("isLoadedSet", () => {
+    test("separates compiled sets from compiled decks", () => {
+        const deck = loadedDeckOf("# A\namo - lieben\n", SLUG_A);
+        const set = compileLoadedSet(setRecordOf([SLUG_A]), [deck]);
+        expect(isLoadedSet(deck)).toBe(false);
+        expect(isLoadedSet(set)).toBe(true);
+    });
+});
+
+describe("memberWriteTargets", () => {
+    test("one write target per member deck, in pick order", () => {
+        const deckA = loadedDeckOf("# A\namo - lieben\nportare - tragen\n", SLUG_A);
+        const deckB = loadedDeckOf("# B\nhello - hallo\n", SLUG_B);
+        const targets = memberWriteTargets(
+            setRecordOf([SLUG_A, SLUG_B]),
+            resolverOf({ [SLUG_A as string]: deckA, [SLUG_B as string]: deckB })
+        );
+        expect(targets).toEqual([
+            [SLUG_A, deckA.cards.map((card) => card.cardId)],
+            [SLUG_B, deckB.cards.map((card) => card.cardId)],
+        ]);
+    });
+
+    test("ghost and draft members drop out — no write for them", () => {
+        const deckA = loadedDeckOf("# A\namo - lieben\n", SLUG_A);
+        const ghost = makeSlug("dddddddddddddddd", "dead");
+        const draft = loadedDeckOf("# D\nnope - nein\n", SLUG_C, [DRAFT_FOLDER]);
+        const targets = memberWriteTargets(
+            setRecordOf([SLUG_A, ghost, SLUG_C]),
+            resolverOf({ [SLUG_A as string]: deckA, [SLUG_C as string]: draft })
+        );
+        expect(targets).toEqual([[SLUG_A, deckA.cards.map((card) => card.cardId)]]);
+    });
+
+    test("unknown slug, empty set and cardless members yield no targets", () => {
+        const cardless = loadedDeckOf("# E\n", SLUG_B);
+        const resolver = resolverOf({ [SLUG_B as string]: cardless });
+        expect(memberWriteTargets(undefined, resolver)).toEqual([]);
+        expect(memberWriteTargets(setRecordOf([]), resolver)).toEqual([]);
+        expect(memberWriteTargets(setRecordOf([SLUG_B]), resolver)).toEqual([]);
     });
 });

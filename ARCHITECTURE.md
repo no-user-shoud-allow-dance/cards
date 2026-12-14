@@ -141,9 +141,10 @@ src/
 │   ├── shared/ui/           # primitives: Button, Card, Dialog, Toast, TextInput, Spinner, …
 │   ├── layout/              # AppHeader/Footer, Breadcrumbs, ToastHost, DialogHost,
 │   │                        #   PrivacyToast, ImpersistentToast
-│   ├── home/ decks/ learning/ print/ sharing/ sync/   # feature components; the shared
+│   ├── home/ decks/ print/ sharing/ sync/             # feature components; the shared
 │   │                                                    #   folder-choosing dialog lives in
 │   │                                                    #   decks/FolderPickerDialog.svelte
+│   ├── learning/            # StudyHero (the deck/set pages' shared hero), study sessions
 │   └── docs/                # chapters/*.svx (German-only) + chapters.ts registry
 ├── routes/                  # see Routing
 ├── service-worker/          # announce-and-confirm update flow

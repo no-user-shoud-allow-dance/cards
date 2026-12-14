@@ -1,14 +1,6 @@
 <script lang="ts">
     import { resolve } from "$app/paths";
-    import {
-        Card,
-        Chip,
-        Page,
-        SectionLabel,
-        ProgressBar,
-        computeProgressRatio,
-        sets,
-    } from "#components";
+    import { Chip, Page, SectionLabel, StudyHero, sets } from "#components";
     import type { LoadedSet, SetDeckSummary } from "#components";
     import WarningIcon from "#components/icons/WarningIcon.svelte";
     import { toastStore } from "#lib";
@@ -23,8 +15,6 @@
     // The sets layout renders this page only when the set exists —
     // fully compiled: members, cards, summed progress and study time.
     let set = $derived(sets.load(data.slug) as LoadedSet);
-
-    const learningRatio = $derived(computeProgressRatio(set.cards));
 
     // Current members (existing decks only — ghost slugs of deleted
     // decks are compiled away and pruned on the next membership write).
@@ -55,21 +45,11 @@
     <SetManager {set} />
 
     {#if set.cards.length > 0}
-        <!-- Progress hero: summed over the member decks (the deck page's
-             hero, without its actions — those live in SetManager). -->
-        <Card class="hero" padding="lg">
-            <div class="hero-info">
-                <span class="hero-label">{UI.setLearnProgress}</span>
-                <span class="hero-count">{UI.learnedOf(set.learnedCount, set.totalCount)}</span>
-                <ProgressBar ratio={learningRatio} height="5px" />
-                <span class="hero-note">{UI.overviewState(set.overviewComplete)}</span>
-                {#if set.studyTimeMs > 0}
-                    <span class="hero-note">
-                        {UI.studyTimeTotal(UI.studyTime(set.studyTimeMs))}
-                    </span>
-                {/if}
-            </div>
-        </Card>
+        <!-- The shared study hero — the deck page's component over the
+             set's summed progress; its actions dispatch per member deck
+             through the sets facade. An empty set gets no hero (deck
+             parity: the hero renders only when cards exist). -->
+        <StudyHero source={set} />
     {/if}
 
     <section class="members" aria-label={UI.setCardsInSet}>
@@ -118,37 +98,6 @@
 </Page>
 
 <style lang="postcss">
-    :global(.hero) {
-        margin-bottom: 2rem;
-    }
-
-    .hero-info {
-        display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-        min-width: 0;
-    }
-
-    .hero-label {
-        color: var(--text-muted);
-        font-size: var(--fs-2);
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-    }
-
-    .hero-count {
-        font-size: 1.15rem;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .hero-note {
-        color: var(--text-muted);
-        font-size: var(--fs-2);
-        font-weight: 500;
-    }
-
     .members {
         margin-bottom: 2rem;
     }

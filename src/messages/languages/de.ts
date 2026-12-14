@@ -236,7 +236,6 @@ export const de: Messages = {
         setNotFound: "Set nicht gefunden.",
         setCardsInSet: "Stapel im Set",
         setAddDecks: "Stapel hinzufügen",
-        setLearnProgress: "Lernfortschritt",
         setRenameAria: (name) => `Set umbenennen: ${name}`,
         setDeleteConfirm: "Set wirklich löschen?",
 

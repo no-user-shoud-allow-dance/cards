@@ -14,11 +14,6 @@
 
     let { set }: { set: LoadedSet } = $props();
 
-    // CTA logic mirrors the deck page: a fresh set starts with the
-    // overview ("Karten ansehen" + "Lernmodus starten"), a set with any
-    // progress continues in the cram session.
-    const isOverviewCta = $derived(!set.hasProgress && !set.overviewComplete);
-
     let editing = $state(false);
     let renameValue = $state("");
     let renameInput = $state<HTMLInputElement | null>(null);
@@ -93,35 +88,11 @@
 </PageHeader>
 
 <!-- The rename form takes over the title; the action row waits it
-     out (the DeckManager swap pattern). -->
+     out (the DeckManager swap pattern). The study CTAs live in the
+     page's hero (StudyHero), not here. -->
 {#if !editing}
     <div class="set-actions" transition:fly={{ y: -6, duration: 160 }}>
         <div class="set-actions-row">
-            {#if set.cards.length > 0}
-                {#if isOverviewCta}
-                    <Button
-                        variant="overview"
-                        href={resolve("/sets/[slug]/overview", { slug: set.slug })}
-                    >
-                        {UI.ctaViewCards}
-                        <span aria-hidden="true">→</span>
-                    </Button>
-                    <Button
-                        variant="secondary"
-                        href={resolve("/sets/[slug]/cram", { slug: set.slug })}
-                    >
-                        {UI.startStudy}
-                    </Button>
-                {:else}
-                    <Button
-                        variant="primary"
-                        href={resolve("/sets/[slug]/cram", { slug: set.slug })}
-                    >
-                        {UI.ctaContinue}
-                        <span aria-hidden="true">→</span>
-                    </Button>
-                {/if}
-            {/if}
             <Button onclick={startRename}>
                 {#snippet leading()}<PencilIcon size={15} />{/snippet}
                 {UI.rename}
