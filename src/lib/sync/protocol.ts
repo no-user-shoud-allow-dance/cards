@@ -1,20 +1,25 @@
 import { ErrorCode, NscError } from "#lib/core/errors";
 import { cardIdFromString, type CardId } from "#lib/core/deck/ids";
-import { deckHashFromString, type DeckHash } from "#lib/core/deck/hash";
+import { deckHashFromString, isDeckHash, type DeckHash } from "#lib/core/deck/hash";
+import { isSlug, makeSlug, type Slug } from "#lib/core/deck/identity";
 import { makeRawMarkdown, parse } from "#lib/core/deck/parse";
 import { serialize, serializeCard } from "#lib/core/deck/serialize";
 import type { DeckDocument } from "#lib/core/deck/document";
 import { makeBox } from "#lib/core/learning/leitner";
 import type { CardState, DeckState } from "#lib/core/learning/state";
-import { makeEpochMs } from "#lib/core/primitives";
+import { makeEpochMs, type EpochMs } from "#lib/core/primitives";
 import { validateBody, type ProgressBody, type TogetherBody } from "#lib/core/share/links";
 import type { DeckEntry } from "#lib/repositories/decksRepository";
+import type { SetRecord } from "#lib/repositories/setsRepository";
 
 /**
  * Sync payload schema (the `t`/`p` bodies), versioned. Payloads carry
  * gzipped markdown on the wire (share links) — over the PeerJS data
  * channel the full-sync payload travels as one plain JSON string, no
- * gzip/base64, because the channel is binary and stays debuggable.
+ * gzip/base64, because the channel is binary and stays debuggable. That
+ * message is a versioned envelope (`{ v: 2, decks, sets }`); a bare
+ * array of `t` bodies is the v1 shape (decks only), still accepted so a
+ * new client can sync with an already-open older peer.
  */
 
 export function buildProgressBody(state: DeckState): ProgressBody {
@@ -118,23 +123,120 @@ export interface FullSyncItem {
     hash: DeckHash;
 }
 
-/** The full-sync message: one JSON string with all t bodies. */
-export function encodeFullSync(items: FullSyncItem[]): string {
-    return JSON.stringify(
-        items.map((item) => buildTogetherBody(item.entry, item.state, item.hash))
-    );
+/**
+ * One set body on the full-sync wire (#38). Members travel as deck
+ * content hashes, never slugs — deck slugs are per-device and would not
+ * resolve on the other side; the receiver maps hashes to its local
+ * slugs after the deck merge.
+ */
+export interface SetsBody {
+    /** Set slug — the stable identity (renames never touch it). */
+    s: Slug;
+    /** Set name — plain text here; the receiver parses it like a deck title. */
+    n: string;
+    /** Member deck content hashes in pick order; ghost members were skipped by the sender. */
+    m: DeckHash[];
+    /** Created-at timestamp. */
+    c: EpochMs;
+    /** Updated-at timestamp — the last-write-wins clock of the set merge. */
+    u: EpochMs;
 }
 
-/** Validates and decodes a full-sync message from the data channel. */
-export function decodeFullSync(json: string): DecodedTogether[] {
+/**
+ * Maps local set records to wire bodies: each member slug resolves to
+ * its deck's content hash via `hashOfSlug`; member slugs without a deck
+ * (deleted since — ghosts) are skipped, the same lazy filtering the set
+ * compiler does.
+ */
+export function buildSetsBodies(
+    records: readonly SetRecord[],
+    hashOfSlug: ReadonlyMap<Slug, DeckHash>
+): SetsBody[] {
+    return records.map((record) => ({
+        s: record.slug,
+        n: record.name,
+        m: record.deckSlugs.flatMap((slug) => {
+            const hash = hashOfSlug.get(slug);
+            return hash ? [hash] : [];
+        }),
+        c: record.createdAt,
+        u: record.updatedAt,
+    }));
+}
+
+/** The full-sync message: one JSON string — the v2 envelope with deck t bodies and set bodies. */
+export function encodeFullSync(items: FullSyncItem[], sets: readonly SetsBody[]): string {
+    return JSON.stringify({
+        v: 2,
+        decks: items.map((item) => buildTogetherBody(item.entry, item.state, item.hash)),
+        sets,
+    });
+}
+
+export interface DecodedFullSync {
+    decks: DecodedTogether[];
+    /** Set bodies — empty for the v1 bare-array shape (sets stay untouched then). */
+    sets: SetsBody[];
+}
+
+/**
+ * Validates and decodes a full-sync message from the data channel: the
+ * v2 envelope, or a bare `t`-body array (v1 — decks only, sets
+ * untouched). Malformed set bodies throw LINK_BAD_SHAPE (kind "sets").
+ */
+export function decodeFullSync(json: string): DecodedFullSync {
     let parsed: unknown;
     try {
         parsed = JSON.parse(json);
     } catch {
         throw new NscError(ErrorCode.LINK_INVALID_ENCODING, { reason: "json" });
     }
-    if (!Array.isArray(parsed)) {
-        throw new NscError(ErrorCode.LINK_BAD_SHAPE, { kind: "sync", field: "array" });
+    if (Array.isArray(parsed)) return { decks: decodeDeckBodies(parsed), sets: [] };
+    if (isV2Envelope(parsed)) {
+        return { decks: decodeDeckBodies(parsed.decks), sets: parsed.sets.map(validateSetsBody) };
     }
-    return parsed.map((raw) => decodeTogetherBody(validateBody("t", raw) as TogetherBody));
+    throw new NscError(ErrorCode.LINK_BAD_SHAPE, { kind: "sync", field: "envelope" });
+}
+
+function decodeDeckBodies(bodies: readonly unknown[]): DecodedTogether[] {
+    return bodies.map((raw) => decodeTogetherBody(validateBody("t", raw) as TogetherBody));
+}
+
+/** Narrows a parsed value to the v2 envelope shape. */
+function isV2Envelope(v: unknown): v is { decks: unknown[]; sets: unknown[] } {
+    if (typeof v !== "object" || v === null) return false;
+    const env = v as Record<string, unknown>;
+    return env.v === 2 && Array.isArray(env.decks) && Array.isArray(env.sets);
+}
+
+/** A validated epoch-ms wire field (non-negative integer). */
+function isEpochField(v: unknown): v is number {
+    return typeof v === "number" && Number.isInteger(v) && v >= 0;
+}
+
+/**
+ * Field-by-field validation of one set body — a malformed body throws
+ * the closed LINK_BAD_SHAPE error (kind "sets"). Content-level checks
+ * (the name as a deck title) run in normalizeSetRecords on the record
+ * path, so an over-long name drops the entry there instead of throwing.
+ */
+function validateSetsBody(raw: unknown): SetsBody {
+    const bad = (field: string): NscError =>
+        new NscError(ErrorCode.LINK_BAD_SHAPE, { kind: "sets", field });
+    if (typeof raw !== "object" || raw === null) throw bad("body");
+    const b = raw as Record<string, unknown>;
+    if (typeof b.s !== "string" || !isSlug(b.s)) throw bad("s");
+    if (typeof b.n !== "string") throw bad("n");
+    if (!Array.isArray(b.m) || !b.m.every((h) => typeof h === "string" && isDeckHash(h))) {
+        throw bad("m");
+    }
+    if (!isEpochField(b.c)) throw bad("c");
+    if (!isEpochField(b.u)) throw bad("u");
+    return {
+        s: makeSlug(b.s.slice(0, 16), b.s.slice(17)),
+        n: b.n,
+        m: (b.m as string[]).map((h) => deckHashFromString(h)),
+        c: makeEpochMs(b.c),
+        u: makeEpochMs(b.u),
+    };
 }

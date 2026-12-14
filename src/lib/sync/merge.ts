@@ -1,11 +1,13 @@
 import { deckHashFromString, hashDeckContent, type DeckHash } from "#lib/core/deck/hash";
+import type { Slug } from "#lib/core/deck/identity";
 import { serializeCard } from "#lib/core/deck/serialize";
 import type { CardId } from "#lib/core/deck/ids";
 import type { DeckDocument } from "#lib/core/deck/document";
 import { mergeDeckStates, type CardState, type DeckState } from "#lib/core/learning/state";
 import { nowEpochMs } from "#lib/core/primitives";
 import type { DeckEntry } from "#lib/repositories/decksRepository";
-import type { FullSyncItem } from "#lib/sync/protocol";
+import { normalizeSetRecords, type SetRecord } from "#lib/repositories/setsRepository";
+import type { FullSyncItem, SetsBody } from "#lib/sync/protocol";
 
 /**
  * Field-level merge on updatedAt — decks and CardStates. Decks are
@@ -74,4 +76,77 @@ export function applyRemoteDecks(
 
 export function localHash(entry: DeckEntry): DeckHash {
     return deckHashFromString(hashDeckContent(entry.doc, serializeCard));
+}
+
+/**
+ * Set merge (#38) — union by set slug, last-write-wins by `updatedAt`:
+ * unknown remote slugs are added, a known slug takes the newer record
+ * wholesale, and an equal `updatedAt` keeps the local record (the
+ * deterministic tie-break). No delete propagation — parity with decks:
+ * a deleted set returns when syncing with a device that still has it.
+ */
+export interface SetsMergeResult {
+    records: SetRecord[];
+    added: number;
+    merged: number;
+}
+
+export function mergeSyncSets(local: SetRecord[], remote: SetRecord[]): SetsMergeResult {
+    const bySlug = new Map<string, SetRecord>();
+    for (const record of local) bySlug.set(record.slug, record);
+    let added = 0;
+    let merged = 0;
+    for (const remoteRecord of remote) {
+        const existing = bySlug.get(remoteRecord.slug);
+        if (!existing) {
+            bySlug.set(remoteRecord.slug, remoteRecord);
+            added++;
+        } else if (remoteRecord.updatedAt > existing.updatedAt) {
+            bySlug.set(remoteRecord.slug, remoteRecord);
+            merged++;
+        }
+    }
+    return { records: [...bySlug.values()], added, merged };
+}
+
+/** Resolved set records plus the count of skipped zero-member bodies. */
+export interface ResolvedSets {
+    records: SetRecord[];
+    /** Bodies whose member hashes all failed to resolve — skipped, logged by the caller. */
+    skipped: number;
+}
+
+/**
+ * Resolves decoded set bodies against the post-merge deck list: each
+ * member content hash maps to the local slug behind `slugOfHash` (the
+ * caller picks the first deck per hash); unresolvable hashes drop —
+ * the same lazy ghost-filtering the set compiler does. A body with zero
+ * resolvable members is skipped and counted; it returns with its decks
+ * on a later sync. Surviving candidates pass through
+ * normalizeSetRecords, which brands and drops invalid entries.
+ */
+export function resolveSyncSets(
+    bodies: readonly SetsBody[],
+    slugOfHash: ReadonlyMap<DeckHash, Slug>
+): ResolvedSets {
+    let skipped = 0;
+    const candidates: unknown[] = [];
+    for (const body of bodies) {
+        const deckSlugs = body.m.flatMap((hash) => {
+            const slug = slugOfHash.get(hash);
+            return slug ? [slug] : [];
+        });
+        if (deckSlugs.length === 0) {
+            skipped++;
+            continue;
+        }
+        candidates.push({
+            slug: body.s,
+            name: body.n,
+            deckSlugs,
+            createdAt: body.c,
+            updatedAt: body.u,
+        });
+    }
+    return { records: normalizeSetRecords(candidates), skipped };
 }
