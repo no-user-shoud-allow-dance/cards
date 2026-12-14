@@ -25,6 +25,8 @@ Auf der Konto-Seite kannst du zwei deiner Geräte direkt miteinander verbinden:
 
 Auch deine **Sets** reisen mit: Die Mitglieds-Stapel werden über den Inhalts-Hash zugeordnet, und wenn dasselbe Set auf beiden Geräten geändert wurde, gewinnt die zuletzt bearbeitete Version.
 
+Der Raum bleibt nur geöffnet, solange diese Seite geöffnet und im Vordergrund ist.
+
 **Datenschutz dabei:** Beim Verbindungsaufbau hilft kurz ein Signalisierungs-Server (PeerJS) – er sieht nur Verbindungsdaten wie die IP-Adresse, niemals Inhalte. Danach läuft die Übertragung direkt zwischen den beiden Geräten, verschlüsselt über WebRTC. Die Peer-ID (Format `nsc-…`) ist der einzige Zugangsschlüssel. Duplikate werden am Inhalts-Hash erkannt, beim Fortschritt gewinnt die höhere Box; die Lernzeit bleibt auf jedem Gerät lokal. Details stehen in der Datenschutzerklärung im Footer.
 
 ## Lokale Bilder und Übertragung

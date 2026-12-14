@@ -12,6 +12,8 @@ Ein **Stapel** ist eine Sammlung von Karteikarten – zum Beispiel eine Lektion 
 - **Hochladen** – eine Markdown-Datei (`.md`) von deinem Gerät hochladen. Das Format ist im Kapitel [Deck-Format](/docs/05-deck-format) beschrieben.
 - **Importieren** – einen geteilten Link oder QR-Code eines Stapels öffnen.
 
+Verlässt du den **Editor** mit ungespeicherten Änderungen, fragt NSC nach – Verwerfen passiert nie versehentlich.
+
 Doppelte Stapel werden automatisch erkannt: Beim Hinzufügen wird geprüft, ob der Inhalt schon vorhanden ist – du bekommst dann keinen Duplikat.
 
 ## Ordner
