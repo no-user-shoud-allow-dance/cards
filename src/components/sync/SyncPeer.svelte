@@ -1,6 +1,6 @@
 <script lang="ts">
     import { syncStore } from "#lib/sync/store.svelte";
-    import { hostSync, joinSync } from "#lib/sync/peer";
+    import { hostSync, joinSync, teardownSync } from "#lib/sync/peer";
     import { toastStore } from "#lib/state/toasts.svelte";
     import Button from "#components/shared/ui/Button.svelte";
     import TextInput from "#components/shared/ui/TextInput.svelte";
@@ -17,6 +17,26 @@
             toastStore.success(UI.syncConnectedToast);
         }
         wasConnected = syncStore.status === "connected";
+    });
+
+    // The peer's lifetime is this card's mounted lifetime × page
+    // visibility (#39): pagehide (tab close), visibilitychange → hidden
+    // (backgrounding — hidden, not bare blur, so desktop dual-window
+    // hosting survives focus switches) and the unmount cleanup all run
+    // the one guarded teardown in peer.ts. Silent by design: navigating
+    // away is a normal act, no toast.
+    $effect(() => {
+        const teardownOnPageHide = (): void => teardownSync();
+        const teardownWhenHidden = (): void => {
+            if (document.visibilityState === "hidden") teardownSync();
+        };
+        window.addEventListener("pagehide", teardownOnPageHide);
+        document.addEventListener("visibilitychange", teardownWhenHidden);
+        return () => {
+            window.removeEventListener("pagehide", teardownOnPageHide);
+            document.removeEventListener("visibilitychange", teardownWhenHidden);
+            teardownSync();
+        };
     });
 
     const busy = $derived(
@@ -65,6 +85,9 @@
             <QrCode value={syncStore.peerId} size={160} />
             <code class="peer-id">{syncStore.peerId}</code>
         </div>
+        <p class="host-hint">
+            {UI.syncHostScopeHint}
+        </p>
     {/if}
 
     {#if statusText}
@@ -137,6 +160,16 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 1rem;
+    }
+
+    /* The room's lifetime is page-scoped (#39) — say so, or the silent
+       teardown reads as a bug. */
+    .host-hint {
+        margin: 0;
+
+        color: var(--text-muted);
+        font-size: var(--fs-2);
+        line-height: 1.5;
     }
 
     .peer-id {

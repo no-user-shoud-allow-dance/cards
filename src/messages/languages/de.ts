@@ -475,6 +475,8 @@ export const de: Messages = {
         syncNote:
             "Synchronisiere dieses Gerät direkt mit einem anderen Gerät (WebRTC über PeerJS – die Daten verlassen die Geräte nicht, nur die Peer-ID läuft über den Signalisierungs-Server). Beide Geräte müssen online sein. Die Peer-ID ist das gemeinsame Secret: sie wird per QR-Code oder abgetippt übertragen.",
         syncHostLabel: "Peer-ID dieses Geräts – auf dem anderen Gerät eingeben oder QR scannen:",
+        syncHostScopeHint:
+            "Der Raum bleibt nur geöffnet, solange diese Seite geöffnet und im Vordergrund ist.",
         connectAction: "Verbinden",
         disconnectAction: "Trennen",
 

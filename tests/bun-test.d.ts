@@ -25,4 +25,8 @@ declare module "bun:test" {
     export function expect<T>(value: T): Matchers;
     export function beforeEach(fn: () => void): void;
     export function afterEach(fn: () => void): void;
+    /** Bun's mock registry: replaces a module's exports before its first import. */
+    export const mock: {
+        module(specifier: string, factory: () => unknown): void;
+    };
 }
