@@ -20,7 +20,14 @@ class ImagesStore {
     #pending = new Set<string>();
 
     async init(): Promise<void> {
-        this.#ready ??= this.#load();
+        // A failed open (e.g. a blocked v1→v2 IndexedDB upgrade while an
+        // old tab still holds the connection) must not poison the cache
+        // for the whole session — clear #ready so the next call retries
+        // (#24); the error still propagates to this call's caller.
+        this.#ready ??= this.#load().catch((error: unknown) => {
+            this.#ready = null;
+            throw error;
+        });
         return this.#ready;
     }
 
