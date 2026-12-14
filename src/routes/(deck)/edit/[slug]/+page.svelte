@@ -6,12 +6,14 @@
         Chip,
         DeckPreview,
         DeckSourceEditor,
+        Dialog,
         FolderPickerDialog,
         ImageIcon,
         IMAGE_ACCEPT,
         Spinner,
         decks,
         storeImageToken,
+        useLeaveGuard,
     } from "#components";
     import type { LoadedDeck } from "#components";
     import type { FlashCard } from "#components/model/deckView";
@@ -31,6 +33,9 @@
     // (L0) directly. Everything below the editor works on the parsed
     // DeckDocument (preview) or on error codes (validation).
     let raw = $state("");
+    // The source snapshot the editor initialized with — the leave guard's
+    // clean baseline (dirty means `initialized && raw !== loadedRaw`).
+    let loadedRaw = $state("");
     let initialized = $state(false);
     let busy = $state(false);
     let saveError = $state<string | null>(null);
@@ -56,6 +61,7 @@
                 // editor instead of the stored barebones source.
                 const draft = readDraftDeck();
                 raw = draft?.raw ?? stored;
+                loadedRaw = raw;
                 initialized = true;
             }
         });
@@ -148,6 +154,9 @@
                     dropFolders: [core.DRAFT_FOLDER],
                 });
             }
+            // Mark clean before leaving (#41, D3): a successful save must
+            // never prompt — the truth, not a suppression flag.
+            loadedRaw = raw;
             goto(resolve("/(deck)/deck/[slug]", { slug: deck.slug }));
         } catch (error) {
             // Map the code at the boundary (e.g. FOLDER_RESERVED_PREFIX
@@ -157,6 +166,10 @@
             choosingFolder = false;
         }
     }
+
+    // Leave guard (#41): leaving with unsaved changes asks first — the app's
+    // confirm dialog for in-app navigation, the native prompt for tab close.
+    const guard = useLeaveGuard(() => initialized && raw !== loadedRaw);
 </script>
 
 <svelte:head>
@@ -276,6 +289,22 @@
         {busy}
         onselect={(folder) => void persist({ folder })}
     />
+
+    {#if guard.open}
+        <!-- Leave guard (#41, D4): stay is the default — Escape, backdrop
+             and the close button all mean keep editing. -->
+        <Dialog open={true} title={UI.unsavedChangesTitle} onclose={guard.stay}>
+            <p class="leave-hint">{UI.unsavedChangesHint}</p>
+            {#snippet footer()}
+                <Button variant="secondary" onclick={guard.stay}>
+                    {UI.keepEditing}
+                </Button>
+                <Button variant="danger" onclick={guard.confirmLeave}>
+                    {UI.discardAndLeave}
+                </Button>
+            {/snippet}
+        </Dialog>
+    {/if}
 </div>
 
 <style lang="postcss">
@@ -291,6 +320,12 @@
         padding: 0rem clamp(1rem, 2.5dvw, 2.5rem) 2rem;
     }
 
+    /* Leave guard: the one hint sentence inside the confirm dialog. */
+    .leave-hint {
+        margin: 0;
+
+        color: var(--text-muted);
+    }
     .header-actions {
         display: flex;
         flex-wrap: wrap;

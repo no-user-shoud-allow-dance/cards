@@ -179,6 +179,11 @@ export const de: Messages = {
             `Der Stapel „${deckName}“ wird in diesem Ordner gespeichert.`,
         saveBlocked: "Der Stapel enthält noch Fehler – bitte zuerst beheben.",
         saveFailed: "Der Stapel konnte nicht gespeichert werden.",
+        unsavedChangesTitle: "Ungespeicherte Änderungen",
+        unsavedChangesHint:
+            "Deine Änderungen sind noch nicht gespeichert. Wenn du den Editor verlässt, gehen sie verloren.",
+        discardAndLeave: "Verwerfen und verlassen",
+        keepEditing: "Weiter bearbeiten",
         sectionLearning: "Lernstand",
         sectionSyncSettings: "Sync & Einstellungen",
         editorSourceAria: "Stapel-Markdown bearbeiten",

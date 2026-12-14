@@ -58,6 +58,7 @@ export {
     type StudyKeymap,
 } from "#components/composables/useCardActions";
 export { useCramSession } from "#components/composables/useCramSession.svelte";
+export { useLeaveGuard, type LeaveGuardModel } from "#components/composables/useLeaveGuard.svelte";
 export { useMediaQuery } from "#components/composables/useMediaQuery.svelte";
 export { useOverviewSession } from "#components/composables/useOverviewSession.svelte";
 export { useStudyTime, type StudyTime } from "#components/composables/useStudyTime.svelte";
