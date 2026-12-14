@@ -119,6 +119,7 @@ export const de: Messages = {
         draftName: (n) => `Draft-${n}`,
         pureMode: "Pur-Modus",
         pureModeDefault: "Pur-Modus – Standard für neue Stapel",
+        pureModeMixedHint: "Standardmäßig aus",
         reverseLearning: "Umgekehrt lernen",
         directionLabel: (reversed) => `Richtung: ${reversed ? "umgekehrt" : "normal"}`,
         languageSection: "Sprache",

@@ -145,4 +145,34 @@ describe("compileLoadedSet", () => {
         expect(partial.overviewComplete).toBe(false);
         expect(partial.hasProgress).toBe(true);
     });
+
+    test("member summaries carry each member's effective pure mode (#44)", () => {
+        // All four quadrants: default on/off, pinned on/off.
+        const followsDefaultOn = loadedDeckOf(
+            "# A\namo - lieben\n",
+            SLUG_A,
+            { pureModeDefault: true },
+            "latin"
+        );
+        const pinnedOff = loadedDeckOf(
+            "# B\namo - lieben\n",
+            SLUG_B,
+            { state: { ...deckStateOf([]), pureMode: false }, pureModeDefault: true },
+            "latin"
+        );
+        const followsDefaultOff = loadedDeckOf("# C\namo - lieben\n", SLUG_A, {}, "latin");
+        const pinnedOn = loadedDeckOf(
+            "# D\namo - lieben\n",
+            SLUG_B,
+            { state: { ...deckStateOf([]), pureMode: true } },
+            "latin"
+        );
+        const set = compileLoadedSet(setRecordOf([SLUG_A, SLUG_B, SLUG_A, SLUG_B]), [
+            followsDefaultOn,
+            pinnedOff,
+            followsDefaultOff,
+            pinnedOn,
+        ]);
+        expect(set.decks.map((deck) => deck.pureModeEnabled)).toEqual([true, false, false, true]);
+    });
 });

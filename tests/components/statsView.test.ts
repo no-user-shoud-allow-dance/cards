@@ -157,6 +157,8 @@ describe("problemSessionSource", () => {
                 learnedCount: 0,
                 studyTimeMs: 0,
                 hasErrors: false,
+                // Latin offers a pure mode; default off, no override.
+                pureModeEnabled: false,
             },
             {
                 slug: SLUG_B,
@@ -165,6 +167,7 @@ describe("problemSessionSource", () => {
                 learnedCount: 0,
                 studyTimeMs: 0,
                 hasErrors: false,
+                pureModeEnabled: false,
             },
         ]);
         expect(source.cards).toHaveLength(3);

@@ -6,17 +6,27 @@
         checked = $bindable(false),
         onchange,
         disabled = false,
+        indeterminate = false,
         variant = "primary",
         size = "md",
+        "aria-describedby": describedBy,
         ...rest
     }: {
         label: string;
         checked?: boolean;
         onchange?: (checked: boolean) => void;
         disabled?: boolean;
+        /**
+         * Renders the in-between state: knob centered; the native
+         * checkbox property reports `aria-checked="mixed"`, and a
+         * click checks the input (the caller's write resolves it).
+         */
+        indeterminate?: boolean;
         variant?: "primary" | "success" | "danger" | "warning" | "info" | "overview" | "tertiary";
         size?: "sm" | "md" | "lg";
-    } & Omit<HTMLAttributes<HTMLLabelElement>, "onchange"> = $props();
+        /** Wired onto the input (the control), never the label. */
+        "aria-describedby"?: string;
+    } & Omit<HTMLAttributes<HTMLLabelElement>, "onchange" | "aria-describedby"> = $props();
 </script>
 
 <label {...rest} class={["toggle", variant, size, rest.class]} class:disabled>
@@ -24,6 +34,8 @@
         type="checkbox"
         bind:checked
         {disabled}
+        {indeterminate}
+        aria-describedby={describedBy}
         onchange={(e) => onchange?.(e.currentTarget.checked)}
     />
     <span>{label}</span>
@@ -82,6 +94,14 @@
         outline-offset: 3px;
     }
 
+    /* Between (md): the knob parks at the travel's midpoint while
+       indeterminate. The checked rule follows, so a click on an
+       in-between checkbox (native: checks it, `indeterminate` stays)
+       immediately renders the on position. */
+    .toggle input:indeterminate::after {
+        transform: translateX(0.45rem) translateY(1px);
+    }
+
     /* Default (md) thumb travel when checked. */
     .toggle input:checked::after {
         transform: translateX(0.9rem) translateY(1px);
@@ -100,6 +120,9 @@
         width: 0.6rem;
         height: 0.6rem;
     }
+    .toggle.sm input:indeterminate::after {
+        transform: translateX(0.36rem) translateY(1px);
+    }
     .toggle.sm input:checked::after {
         transform: translateX(0.72rem) translateY(1px);
     }
@@ -115,6 +138,9 @@
     .toggle.lg input::after {
         width: 0.95rem;
         height: 0.95rem;
+    }
+    .toggle.lg input:indeterminate::after {
+        transform: translateX(0.54rem) translateY(1px);
     }
     .toggle.lg input:checked::after {
         transform: translateX(1.08rem) translateY(1px);

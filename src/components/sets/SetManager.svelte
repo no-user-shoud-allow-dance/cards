@@ -3,9 +3,11 @@
     import { resolve } from "$app/paths";
     import { fade, fly } from "svelte/transition";
     import { sets } from "#components/model/sets.svelte";
+    import { DECK_TYPES } from "#components/model/deckTypes";
     import type { LoadedSet } from "#components/model/setView";
     import PageHeader from "#components/shared/ui/PageHeader.svelte";
     import Button from "#components/shared/ui/Button.svelte";
+    import Toggle from "#components/shared/ui/Toggle.svelte";
     import PencilIcon from "#components/icons/PencilIcon.svelte";
     import TrashIcon from "#components/icons/TrashIcon.svelte";
     import { toastStore } from "#lib/state/toasts.svelte";
@@ -29,6 +31,31 @@
     $effect(() => {
         if (editing) renameInput?.focus();
     });
+
+    // The set's pure-mode switch (#44): the aggregate over the members'
+    // EFFECTIVE modes — all on, all off, or in-between when mixed. It
+    // views effective state and writes per-deck overrides; no set-level
+    // record exists (a member added later keeps its own mode, so the
+    // switch may go in-between again). Capability gate in DeckManager
+    // parity: empty sets and english-typed sets show no switch.
+    const showsPureSwitch = $derived(
+        set.deckType !== undefined && DECK_TYPES[set.deckType].pureMode && set.decks.length > 0
+    );
+    const pureAllOn = $derived(set.decks.every((deck) => deck.pureModeEnabled));
+    const pureMixed = $derived(!pureAllOn && set.decks.some((deck) => deck.pureModeEnabled));
+    // The hint id travels with the slug (the component survives set
+    // navigation) and only renders while mixed.
+    const pureHintId = $derived(`set-pure-mode-hint-${set.slug}`);
+
+    // The bulk write: one per-deck override per existing member, ghosts
+    // dropped inside the facade. Errors surface once, here.
+    async function writePureMode(value: boolean): Promise<void> {
+        try {
+            await sets.setPureMode(set.slug, value);
+        } catch (error) {
+            if (isNscError(error)) toastStore.errorCode(error.code);
+        }
+    }
 
     function startRename(): void {
         renameValue = set.name;
@@ -97,6 +124,20 @@
                 {#snippet leading()}<PencilIcon size={15} />{/snippet}
                 {UI.rename}
             </Button>
+            {#if showsPureSwitch}
+                <div class="pure-switch">
+                    <Toggle
+                        label={UI.pureMode}
+                        checked={pureAllOn}
+                        indeterminate={pureMixed}
+                        aria-describedby={pureMixed ? pureHintId : undefined}
+                        onchange={(value) => void writePureMode(value)}
+                    />
+                    {#if pureMixed}
+                        <span class="pure-hint" id={pureHintId}>{UI.pureModeMixedHint}</span>
+                    {/if}
+                </div>
+            {/if}
             {#key confirmDelete}
                 <div class="delete-action" in:fade={{ duration: 120 }}>
                     <Button
@@ -172,6 +213,18 @@
 
     .delete-action {
         display: flex;
+    }
+
+    /* Switch + hint wrap as one row item; the hint rides along. */
+    .pure-switch {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .pure-hint {
+        color: var(--text-muted);
+        font-size: var(--fs-3);
     }
 
     .inline-form {
