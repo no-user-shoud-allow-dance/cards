@@ -39,6 +39,7 @@ Ein **Set** ist eine benannte Sammlung bestehender Stapel – etwa „Buch: Lekt
 - **Übersicht und Lernrunde** gibt es auch für Sets: Die Warteschlange mischt die Karten aller Mitglieder-Stapel, bewertet wird wie gewohnt.
 - Die Set-Seite zeigt eine **Box-Übersicht** wie die Stapel-Seite: alle Karten der Mitglieder, nach Boxen sortiert, zum Durchsehen und Schlafenlegen.
 - Auf der Set-Seite schaltet der **Pur-Modus-Schalter** alle Mitglieder-Stapel gemeinsam: Bei gemischtem Zustand zeigt er „Standardmäßig aus“, und ein Klick schreibt die Einstellung für jedes Mitglied.
+- Die Auswahlliste **„Stapel hinzufügen“** gruppiert die wählbaren Stapel nach ihren Ordnern.
 - **Ein Set enthält nur Stapel eines Typs** – der Typ ergibt sich aus dem ersten Stapel und ändert sich erst, wenn das Set leer ist.
 - **Der Fortschritt bleibt pro Stapel:** Jede bewertete Karte schreibt in den Stapel, dem sie gehört. Lösche ich ein Stapel, verschwindet es aus seinen Sets; das Set selbst bleibt.
 - **Archivierte Stapel nehmen nicht teil:** Ein archiviertes Mitglied verschwindet aus dem Set (die Mitgliedschaft bleibt gespeichert); mit „Aus dem Archiv holen“ auf der Stapel-Seite kehrt es zurück.

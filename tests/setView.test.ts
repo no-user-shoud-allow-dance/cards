@@ -4,11 +4,12 @@ import type { CardState, DeckState } from "#lib/core/learning/state";
 import { makeRawMarkdown, parse } from "#lib/core/deck/parse";
 import type { CardId } from "#lib/core/deck/ids";
 import { makeEpochMs } from "#lib/core/primitives";
-import { makeSlug, parseDeckTitle, type Slug } from "#lib/core/deck/identity";
+import { FOLDER_DEFAULT, makeSlug, parseDeckTitle, type Slug } from "#lib/core/deck/identity";
 import type { DeckDocument, DeckType } from "#lib/core/deck/document";
 import { entryToLoadedDeck, type LoadedDeck } from "#components/model/deckView";
 import type { DeckViewInput } from "#components/model/deckView";
-import { compileLoadedSet } from "#components/model/setView";
+import type { SetPickerRow } from "#components/model/sets.svelte";
+import { compileLoadedSet, groupRowsByFolder } from "#components/model/setView";
 import type { SetRecord } from "#lib/repositories/setsRepository";
 
 const SLUG_A = makeSlug("0123456789abcdef", "ab12");
@@ -174,5 +175,51 @@ describe("compileLoadedSet", () => {
             pinnedOn,
         ]);
         expect(set.decks.map((deck) => deck.pureModeEnabled)).toEqual([true, false, false, true]);
+    });
+});
+
+/** A picker row with the given slug + folder; stats are irrelevant here. */
+function pickerRowOf(slug: string, folder: string): SetPickerRow {
+    return {
+        slug,
+        name: slug,
+        deckType: "latin",
+        folder,
+        count: 1,
+        learnedCount: 0,
+        hasErrors: false,
+    };
+}
+
+describe("groupRowsByFolder — the picker's folder groups (#49)", () => {
+    test("groups by folder key, locale-sorted; within-group order is preserved", () => {
+        const rows = [
+            pickerRowOf("b1", "Buch"),
+            pickerRowOf("a1", "Aktion"),
+            pickerRowOf("b2", "Buch"),
+            pickerRowOf("a2", "Aktion"),
+        ];
+        const groups = groupRowsByFolder(rows);
+        expect(groups.map((g) => g.folder)).toEqual(["Aktion", "Buch"]);
+        // The facade's newest-first order survives the grouping.
+        expect(groups[0]!.rows.map((r) => r.slug)).toEqual(["a1", "a2"]);
+        expect(groups[1]!.rows.map((r) => r.slug)).toEqual(["b1", "b2"]);
+    });
+
+    test("folder keys sort locale-aware, not by code point (home parity)", () => {
+        // Code points would put "Zoo" (Z = 90) before "abc" (a = 97).
+        const groups = groupRowsByFolder([pickerRowOf("z", "Zoo"), pickerRowOf("a", "abc")]);
+        expect(groups.map((g) => g.folder)).toEqual(["abc", "Zoo"]);
+    });
+
+    test("an empty folder label never becomes a heading — »Eigene« takes it", () => {
+        const groups = groupRowsByFolder([pickerRowOf("a", ""), pickerRowOf("e", FOLDER_DEFAULT)]);
+        expect(groups).toHaveLength(1);
+        expect(groups[0]!.folder).toBe(FOLDER_DEFAULT);
+        expect(groups[0]!.rows.map((r) => r.slug)).toEqual(["a", "e"]);
+    });
+
+    test("no rows, no groups", () => {
+        expect(groupRowsByFolder([])).toEqual([]);
     });
 });
