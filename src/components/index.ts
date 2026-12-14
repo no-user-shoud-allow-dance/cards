@@ -65,6 +65,7 @@ export { default as DocsChapterBody } from "#components/docs/DocsChapterBody.sve
 export {
     handleStudyKeydown,
     useCardActions,
+    type PreventableKeyEvent,
     type StudyKeymap,
 } from "#components/composables/useCardActions";
 export { useCramSession } from "#components/composables/useCramSession.svelte";
