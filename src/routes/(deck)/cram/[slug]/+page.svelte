@@ -9,7 +9,6 @@
         StatusBar,
         StudyControls,
         StudyLayout,
-        TypedReveal,
         decks,
         useCramSession,
         useMediaQuery,
@@ -71,17 +70,6 @@
         flashGrade(right);
         session.answer(right);
     }
-
-    // Typing mode: the submit grades — the verdict drives the flash and
-    // toast; a wrong answer additionally keeps the reveal up (the session
-    // owns that state).
-    function submitTyped(): void {
-        const verdict = session.submitTyped();
-        if (verdict === null) return;
-        flashGrade(verdict !== "wrong");
-        if (verdict === "correct") toastStore.success(messages.UI.typedCorrect);
-        else if (verdict === "close") toastStore.success(messages.UI.typedClose);
-    }
 </script>
 
 <svelte:head>
@@ -117,10 +105,6 @@
     {#snippet center()}
         {#if deck.cards.length === 0}
             <DeckEmpty />
-        {:else if session.typing && session.typedReveal}
-            <!-- The wrong answer's reveal shows before everything else —
-                 even over the finished state (the last card's reveal). -->
-            <TypedReveal reveal={session.typedReveal} />
         {:else if session.currentCard}
             {#key session.currentCardId}
                 <FlashCard
@@ -149,7 +133,7 @@
     {/snippet}
 
     {#snippet bottom()}
-        {#if session.currentCard || session.typedReveal}
+        {#if session.currentCard}
             <StudyControls
                 revealed={session.revealed}
                 canGoBack={session.undoStack.length > 0}
@@ -157,16 +141,6 @@
                 onFlip={session.toggleFlip}
                 onWrong={() => answer(false)}
                 onRight={() => answer(true)}
-                typing={{
-                    active: session.typing,
-                    value: session.typedValue,
-                    reveal: session.typedReveal !== null,
-                    onToggle: session.toggleTyping,
-                    onInput: session.setTyped,
-                    onSubmit: submitTyped,
-                    onClear: session.clearTyped,
-                    onAdvance: session.dismissTyped,
-                }}
             />
             {#if isMobile.matches}
                 <BoxStrip
