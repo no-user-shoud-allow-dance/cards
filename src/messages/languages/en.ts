@@ -161,6 +161,9 @@ export const en: Messages = {
         heroFlipHint: "Flip the card",
         foldersHeading: "Folders",
         foldersSubtitle: "Choose a deck to study.",
+        draftsHeading: "Drafts",
+        archiveHeading: "Archive",
+        deckCountLabel: (n) => (n === 1 ? "1 deck" : `${n} decks`),
         createDeck: "Create deck",
         docsCardTitle: "Documentation",
         docsCardText:
@@ -230,6 +233,8 @@ export const en: Messages = {
         renameDeck: "Rename deck",
         renameDeckAria: (name) => `Rename deck: ${name}`,
         newDeckName: "New name of the deck",
+        archive: "Archive",
+        unarchive: "Unarchive",
 
         /* ── Sets ── */
         setsHeading: "Sets",

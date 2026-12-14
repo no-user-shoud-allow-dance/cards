@@ -15,6 +15,7 @@
     import ShareIcon from "#components/icons/ShareIcon.svelte";
     import TrashIcon from "#components/icons/TrashIcon.svelte";
     import EyeOffIcon from "#components/icons/EyeOffIcon.svelte";
+    import BoxIcon from "#components/icons/BoxIcon.svelte";
     import { toastStore } from "#lib/state/toasts.svelte";
     import { isNscError } from "#lib/core/errors";
     import { core } from "#lib";
@@ -28,6 +29,11 @@
 
     const pinned = $derived(deck.folders.includes(core.SPECIAL_FOLDERS.pinned));
     const excluded = $derived(deck.folders.includes(core.SPECIAL_FOLDERS.excludeFromContinue));
+
+    // Deep archive (`#archive`): reversible retirement from the learning
+    // surfaces — home sections, »Weiterlernen«, sets. Data (cards,
+    // progress, study time, set memberships) stays untouched.
+    const archived = $derived(deck.folders.includes(core.SPECIAL_FOLDERS.archive));
 
     // Drafts (special `#drafts` folder) are unsaved work-in-progress:
     // sharing, printing, pinning and continue-exclusion make no sense
@@ -173,6 +179,13 @@
                         {excluded ? UI.showInContinue : UI.hideFromContinue}
                     </Button>
                 {/if}
+
+                <!-- Neutral, not danger: archiving is reversible — one
+                     tap on the flipped label brings everything back. -->
+                <Button onclick={() => void decks.toggleArchived(deck.slug)}>
+                    {#snippet leading()}<BoxIcon size={15} />{/snippet}
+                    {archived ? UI.unarchive : UI.archive}
+                </Button>
             {/if}
             {#if !isDraft && deck.pureMode}
                 <Toggle

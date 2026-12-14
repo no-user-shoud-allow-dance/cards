@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { makeEpochMs } from "#lib/core/primitives";
 import { makeRawMarkdown, parse } from "#lib/core/deck/parse";
-import { DRAFT_FOLDER, makeSlug, parseDeckTitle, type Slug } from "#lib/core/deck/identity";
+import {
+    DRAFT_FOLDER,
+    makeSlug,
+    parseDeckTitle,
+    SPECIAL_FOLDERS,
+    type Slug,
+} from "#lib/core/deck/identity";
 import { normalizeSetRecords, type SetRecord } from "#lib/repositories/setsRepository";
 import { entryToLoadedDeck, type LoadedDeck } from "#components/model/deckView";
 import {
@@ -149,6 +155,31 @@ describe("memberWriteTargets", () => {
             resolverOf({ [SLUG_A as string]: deckA, [SLUG_C as string]: draft })
         );
         expect(targets).toEqual([[SLUG_A, deckA.cards.map((card) => card.cardId)]]);
+    });
+
+    test("an archived member drops out — unarchiving restores its writes (#50)", () => {
+        const deckA = loadedDeckOf("# A\namo - lieben\n", SLUG_A);
+        const record = setRecordOf([SLUG_A, SLUG_C]);
+        // #archive on the member: the record keeps the slug, the write
+        // targets skip the deck (deep archive, membership survives).
+        const archived = loadedDeckOf("# D\nnope - nein\n", SLUG_C, [SPECIAL_FOLDERS.archive]);
+        expect(
+            memberWriteTargets(
+                record,
+                resolverOf({ [SLUG_A as string]: deckA, [SLUG_C as string]: archived })
+            )
+        ).toEqual([[SLUG_A, deckA.cards.map((card) => card.cardId)]]);
+        // Unarchive (the tag leaves the folder list): the member returns.
+        const unarchived = loadedDeckOf("# D\nnope - nein\n", SLUG_C, ["Lektion 1"]);
+        expect(
+            memberWriteTargets(
+                record,
+                resolverOf({ [SLUG_A as string]: deckA, [SLUG_C as string]: unarchived })
+            )
+        ).toEqual([
+            [SLUG_A, deckA.cards.map((card) => card.cardId)],
+            [SLUG_C, unarchived.cards.map((card) => card.cardId)],
+        ]);
     });
 
     test("unknown slug, empty set and cardless members yield no targets", () => {

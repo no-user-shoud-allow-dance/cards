@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { ErrorCode, NscError } from "#lib/core/errors";
 import {
+    blocksSetMembership,
     DRAFT_FOLDER,
     FOLDER_DEFAULT,
     SPECIAL_FOLDER_PATTERN,
@@ -162,6 +163,21 @@ describe("folder kinds", () => {
             expect(SPECIAL_FOLDER_PATTERN.test(value)).toBe(true);
         }
         expect(DRAFT_FOLDER).toBe("#drafts");
+        expect(SPECIAL_FOLDERS.archive).toBe("#archive");
+    });
+
+    test("blocksSetMembership: drafts and #archive block, nothing else", () => {
+        expect(blocksSetMembership([DRAFT_FOLDER])).toBe(true);
+        expect(blocksSetMembership([SPECIAL_FOLDERS.archive])).toBe(true);
+        expect(blocksSetMembership([DRAFT_FOLDER, SPECIAL_FOLDERS.archive])).toBe(true);
+        expect(
+            blocksSetMembership([
+                FOLDER_DEFAULT,
+                SPECIAL_FOLDERS.pinned,
+                SPECIAL_FOLDERS.excludeFromContinue,
+            ])
+        ).toBe(false);
+        expect(blocksSetMembership([])).toBe(false);
     });
 
     test("withSimpleFolder replaces simple folders, keeps special, drops on request", () => {

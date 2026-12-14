@@ -132,6 +132,12 @@ export interface Messages {
         /** Home hierarchy (H4) + docs card. */
         foldersHeading: string;
         foldersSubtitle: string;
+        /** Collapsible drafts section („Entwürfe“) above the folders. */
+        draftsHeading: string;
+        /** Collapsible archive section below the folders. */
+        archiveHeading: string;
+        /** Plural-aware deck count of a section header line. */
+        deckCountLabel: (n: number) => string;
         createDeck: string;
         docsCardTitle: string;
         docsCardText: string;
@@ -217,6 +223,10 @@ export interface Messages {
         renameDeck: string;
         renameDeckAria: (name: string) => string;
         newDeckName: string;
+        /** Deck page action: toggle the deep archive (#archive). */
+        archive: string;
+        /** Deck page action: leave the deep archive. */
+        unarchive: string;
 
         /* ── Sets (home section, set page, set sessions) ── */
         /** Home section label. */

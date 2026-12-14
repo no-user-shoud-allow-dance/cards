@@ -16,6 +16,7 @@
         pinned = false,
         excluded = false,
         draft = false,
+        archived = false,
         onTogglePin,
     }: {
         slug: string;
@@ -26,6 +27,8 @@
         excluded?: boolean;
         /** Drafts preview on /(deck)/draft/[slug] and cannot be pinned. */
         draft?: boolean;
+        /** Archived decks render in the home archive section; the pin has no effect while archived. */
+        archived?: boolean;
         onTogglePin?: () => void;
     } = $props();
 
@@ -53,7 +56,7 @@
             {/if}
         </span>
         <span class="deck-count" class:empty={count === 0}>{UI.countCards(count)}</span>
-        {#if !draft && onTogglePin}
+        {#if !draft && !archived && onTogglePin}
             <button
                 type="button"
                 class="pin-button"

@@ -161,6 +161,9 @@ export const de: Messages = {
         heroFlipHint: "Karte umdrehen",
         foldersHeading: "Ordner",
         foldersSubtitle: "Wähle einen Stapel zum Lernen.",
+        draftsHeading: "Entwürfe",
+        archiveHeading: "Archiv",
+        deckCountLabel: (n) => (n === 1 ? "1 Stapel" : `${n} Stapel`),
         createDeck: "Stapel erstellen",
         docsCardTitle: "Dokumentation",
         docsCardText:
@@ -230,6 +233,8 @@ export const de: Messages = {
         renameDeck: "Stapel umbenennen",
         renameDeckAria: (name) => `Stapel umbenennen: ${name}`,
         newDeckName: "Neuer Name des Stapels",
+        archive: "Archivieren",
+        unarchive: "Aus dem Archiv holen",
 
         /* ── Sets ── */
         setsHeading: "Sets",

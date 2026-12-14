@@ -22,7 +22,7 @@
     import { canonicalUrl } from "#messages/seo";
     import { BOX_COUNT, STORAGE, core, dialogStore, foldersStore, toastStore } from "#lib";
     import type { DeckType } from "#lib";
-    import type { LoadedDeck } from "#components";
+    import type { Deck, LoadedDeck } from "#components";
 
     import { resolve } from "$app/paths";
 
@@ -145,6 +145,9 @@
         const pinnedItems: ContinueItem[] = [];
         const progressItems: ContinueItem[] = [];
         for (const entry of allEntries) {
+            // Archive beats the pin: an archived deck never continues,
+            // even with progress and even pinned (#50, D2).
+            if (entry.folders.includes(core.SPECIAL_FOLDERS.archive)) continue;
             const pinned = entry.folders.includes(core.SPECIAL_FOLDERS.pinned);
             const excluded = entry.folders.includes(core.SPECIAL_FOLDERS.excludeFromContinue);
             if (!pinned && excluded) continue;
@@ -192,41 +195,73 @@
         return [...pinnedItems.sort(recency), ...progressItems.sort(recency)];
     });
 
+    // One deck row of a home-page section (FolderSection's card shape).
+    // Drafts and archived decks carry their flag so DeckCard can hide
+    // the pin toggle for them.
+    interface DeckInfo {
+        slug: string;
+        name: string;
+        count: number;
+        deckType: DeckType;
+        pinned: boolean;
+        excluded: boolean;
+        draft: boolean;
+        archived: boolean;
+    }
+
+    /** Reduces a stored deck to its section-card shape. */
+    function deckInfoOf(deck: Deck): DeckInfo {
+        return {
+            slug: deck.slug,
+            name: deck.name,
+            count: deck.count,
+            deckType: deck.deckType,
+            pinned: deck.folders.includes(core.SPECIAL_FOLDERS.pinned),
+            excluded: deck.folders.includes(core.SPECIAL_FOLDERS.excludeFromContinue),
+            draft: deck.folders.includes(core.DRAFT_FOLDER),
+            archived: deck.folders.includes(core.SPECIAL_FOLDERS.archive),
+        };
+    }
+
     // User-uploaded decks grouped by their simple folder, newest first
     // within a folder. `#special` folders are tags, not sections: decks
-    // without a simple folder fall under the default folder.
+    // without a simple folder fall under the default folder. Drafts and
+    // archived decks (the set-blocking tags) render in their own
+    // sections below, never inside a folder.
     const folders = $derived.by(() => {
-        const sorted = Object.values(decks.decks).sort((a, b) => b.createdAt - a.createdAt);
-        const groups = new SvelteMap<
-            string,
-            {
-                slug: string;
-                name: string;
-                count: number;
-                deckType: DeckType;
-                pinned: boolean;
-                excluded: boolean;
-                draft: boolean;
-            }[]
-        >();
+        const sorted = Object.values(decks.decks)
+            .filter((deck) => !core.blocksSetMembership(deck.folders))
+            .sort((a, b) => b.createdAt - a.createdAt);
+        const groups = new SvelteMap<string, DeckInfo[]>();
         for (const deck of sorted) {
             const key = core.firstSimpleFolder(deck.folders) ?? core.FOLDER_DEFAULT;
             const list = groups.get(key) ?? [];
-            list.push({
-                slug: deck.slug,
-                name: deck.name,
-                count: deck.count,
-                deckType: deck.deckType,
-                pinned: deck.folders.includes(core.SPECIAL_FOLDERS.pinned),
-                excluded: deck.folders.includes(core.SPECIAL_FOLDERS.excludeFromContinue),
-                draft: deck.folders.includes(core.DRAFT_FOLDER),
-            });
+            list.push(deckInfoOf(deck));
             groups.set(key, list);
         }
         return [...groups.entries()]
             .map(([folder, decks]) => ({ folder, decks }))
             .sort((a, b) => a.folder.localeCompare(b.folder));
     });
+
+    // Unsaved drafts (`#drafts`): actionable work, so they lead the
+    // finished library in their own collapsible section — newest first.
+    const drafts = $derived(
+        Object.values(decks.decks)
+            .filter((deck) => deck.folders.includes(core.DRAFT_FOLDER))
+            .sort((a, b) => b.createdAt - a.createdAt)
+            .map(deckInfoOf)
+    );
+
+    // Deep-archived decks (`#archive`): retired from every learning
+    // surface, collected below the folders — the deck page's unarchive
+    // button is the way back. Newest first, like the drafts.
+    const archived = $derived(
+        Object.values(decks.decks)
+            .filter((deck) => deck.folders.includes(core.SPECIAL_FOLDERS.archive))
+            .sort((a, b) => b.createdAt - a.createdAt)
+            .map(deckInfoOf)
+    );
 
     function togglePin(slug: string): void {
         void decks.togglePinned(slug);
@@ -289,11 +324,25 @@
             </section>
         {/if}
 
+        {#if drafts.length > 0}
+            <!-- Drafts are unfinished work (finish or discard in the
+                 editor), so their section sits above the finished
+                 library. Expansion persists under the literal `#drafts`
+                 name — special names can never collide with user folders. -->
+            <FolderSection
+                folder={UI.draftsHeading}
+                decks={drafts}
+                onTogglePin={togglePin}
+                opened={foldersStore.openedOf(String(core.DRAFT_FOLDER))}
+                onToggle={() => void foldersStore.toggle(String(core.DRAFT_FOLDER))}
+            />
+        {/if}
+
         <!-- The hero carries the page's h1; the folders header is an h2. -->
         <PageHeader title={UI.foldersHeading} subtitle={UI.foldersSubtitle} level={2} oneliner
         ></PageHeader>
 
-        {#if folders.length === 0}
+        {#if folders.length === 0 && drafts.length === 0 && archived.length === 0}
             <EmptyState
                 message={UI.emptyHome}
                 action={{ href: resolve("/(io)/upload"), label: UI.emptyHomeAction }}
@@ -313,6 +362,20 @@
                 onToggle={() => void foldersStore.toggle(folder.folder)}
             />
         {/each}
+
+        {#if archived.length > 0}
+            <!-- Archived decks are retired from every learning surface
+                 (home, »Weiterlernen«, sets); this section is the way
+                 back — unarchive on the deck page. Expansion persists
+                 under the literal `#archive` name (the drafts pattern). -->
+            <FolderSection
+                folder={UI.archiveHeading}
+                decks={archived}
+                onTogglePin={togglePin}
+                opened={foldersStore.openedOf(String(core.SPECIAL_FOLDERS.archive))}
+                onToggle={() => void foldersStore.toggle(String(core.SPECIAL_FOLDERS.archive))}
+            />
+        {/if}
 
         <!-- Sets: named collections of the user's decks, studied like
              one deck. The section appears once any deck exists. -->

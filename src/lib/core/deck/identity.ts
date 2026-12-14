@@ -43,6 +43,7 @@ export const SPECIAL_FOLDERS = {
         allowSpecial: true,
     }),
     pinned: parseFolderName("#pinned", { allowSpecial: true }),
+    archive: parseFolderName("#archive", { allowSpecial: true }),
 } as const;
 
 /** Folder every new draft deck (`Draft-{n}`) starts in: the special `#drafts`. */
@@ -149,6 +150,18 @@ export function toggleSpecialFolder(
     const rest = folders.filter((f) => f !== special);
     const next = folders.includes(special) ? rest : [...rest, special];
     return [...next.filter((f) => !isSpecialFolder(f)), ...next.filter((f) => isSpecialFolder(f))];
+}
+
+/**
+ * Whether a deck's folder list carries a tag that blocks set
+ * membership: drafts (`#drafts`, unsaved work) and deep-archived
+ * decks (`#archive`, retired from the learning surfaces). Both are
+ * compile-time filters — set records keep the slugs, so saving a
+ * draft or unarchiving restores membership. The one predicate behind
+ * the picker, member-compile, candidate and write-target filters.
+ */
+export function blocksSetMembership(folders: readonly string[]): boolean {
+    return folders.includes(SPECIAL_FOLDERS.archive) || folders.includes(DRAFT_FOLDER);
 }
 
 /**
