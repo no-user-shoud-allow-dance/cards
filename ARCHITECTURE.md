@@ -4,7 +4,7 @@ NSC is a local-first flashcard app for vocabulary learning (Latin, Ancient Greek
 
 This is the architectural map for agents working on the codebase. It complements `AGENTS.md` (the binding working rules) and answers: _where does code live, and which file governs which task?_ What the concepts _mean_ is `docs/domain.md`; commits, branches and PRs are `docs/git.md`; the plan workflow is `docs/plans.md`; the numbered design decisions (H1–H17) are `docs/design-h.md`.
 
-verified: 2026-12-13 — re-verify and bump this date when you change what this file describes.
+verified: 2026-12-14 — re-verify and bump this date when you change what this file describes.
 
 Two places in the code point at this file:
 
@@ -141,7 +141,9 @@ src/
 │   ├── shared/ui/           # primitives: Button, Card, Dialog, Toast, TextInput, Spinner, …
 │   ├── layout/              # AppHeader/Footer, Breadcrumbs, ToastHost, DialogHost,
 │   │                        #   PrivacyToast, ImpersistentToast
-│   ├── home/ decks/ learning/ print/ sharing/ sync/   # feature components
+│   ├── home/ decks/ learning/ print/ sharing/ sync/   # feature components; the shared
+│   │                                                    #   folder-choosing dialog lives in
+│   │                                                    #   decks/FolderPickerDialog.svelte
 │   └── docs/                # chapters/*.svx (German-only) + chapters.ts registry
 ├── routes/                  # see Routing
 ├── service-worker/          # announce-and-confirm update flow
@@ -291,6 +293,7 @@ Link kinds — the path letter is the only version tag; bodies are unversioned (
 | statistics page                                 | Statistik / Aktivität / Lernserie: ${n} Tage / Heute / Pro Stapel                                                                             | Statistics / Activity / Streak: ${n} days / Today / Per deck                                                                           | shipped |
 | problem cards                                   | Problemkarten / Problemkarten üben / Problemrunde                                                                                             | Problem cards / Practice problem cards / Remedial session                                                                              | shipped |
 | local images                                    | Lokale Bilder / Bild / Enthält lokale Bilder, die nicht mit übertragen werden.                                                                | Local images / Image / Contains local images, which are not transferred.                                                               | shipped |
+| move-dialog hint (deck page)                    | „${deckName}“ wird in diesen Ordner verschoben.                                                                                               | “${deckName}” will be moved to this folder.                                                                                            | shipped |
 
 ## Routing
 

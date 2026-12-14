@@ -176,8 +176,6 @@ export const en: Messages = {
         saveAction: "Save",
         folderChooseTitle: "Choose folder",
         folderChooseHint: (deckName) => `The deck “${deckName}” will be saved in this folder.`,
-        folderInputLabel: "Folder",
-        backToEditor: "Back to editor",
         saveBlocked: "The deck still has errors – please fix them first.",
         saveFailed: "The deck could not be saved.",
         sectionLearning: "Learning",
@@ -217,15 +215,14 @@ export const en: Messages = {
 
         /* ── Deck actions ── */
         rename: "Rename",
-        move: "Move",
         delete: "Delete",
         deleteConfirm: "Really delete?",
         changeFolder: "Change folder",
         changeFolderAria: (folder) => `Change folder: ${folder}`,
+        folderMoveHint: (deckName) => `“${deckName}” will be moved to this folder.`,
         renameDeck: "Rename deck",
         renameDeckAria: (name) => `Rename deck: ${name}`,
         newDeckName: "New name of the deck",
-        newDeckFolder: "New folder of the deck",
 
         /* ── Sets ── */
         setsHeading: "Sets",

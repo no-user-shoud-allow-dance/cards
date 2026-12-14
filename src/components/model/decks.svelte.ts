@@ -20,6 +20,7 @@ import { makeEpochMs } from "#lib/core/primitives";
 import type { DeckType } from "#lib/core/deck/document";
 import { makeDeckEntry, type DeckEntry } from "#lib/repositories/decksRepository";
 import { deckStore } from "#lib/state/decks.svelte";
+import { deriveSimpleFolders } from "#components/model/simpleFolders";
 import { imagesStore } from "#lib/state/images.svelte";
 import { learningStore } from "#lib/state/learning.svelte";
 import { settingsStore } from "#lib/state/settings.svelte";
@@ -153,6 +154,17 @@ class DecksFacade {
      */
     foldersOf(slug: string): FolderName[] {
         return learningStore.foldersFor(slug) ?? [FOLDER_DEFAULT];
+    }
+
+    /**
+     * The unique simple folders of all non-draft decks, locale-sorted;
+     * always contains the default folder — the folder-picker grid is
+     * never empty, even on a fresh account. The one folder list every
+     * folder-choosing surface (draft save, edit first save, deck move)
+     * renders.
+     */
+    get simpleFolders(): string[] {
+        return deriveSimpleFolders(deckStore.entries.map((e) => this.foldersOf(e.slug)));
     }
 
     /** Editor-only markdown passthrough — the single L0 exception. */

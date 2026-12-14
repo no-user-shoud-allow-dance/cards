@@ -5,6 +5,7 @@
     import { decks } from "#components/model/decks.svelte";
     import { folderLabel, type LoadedDeck } from "#components/model/deckView";
     import DeckMeta from "#components/decks/DeckMeta.svelte";
+    import FolderPickerDialog from "#components/decks/FolderPickerDialog.svelte";
     import PageHeader from "#components/shared/ui/PageHeader.svelte";
     import Button from "#components/shared/ui/Button.svelte";
     import Toggle from "#components/shared/ui/Toggle.svelte";
@@ -33,24 +34,23 @@
     // until the deck is saved in the editor (which drops `#drafts`).
     const isDraft = $derived(deck.folders.includes(core.DRAFT_FOLDER));
 
-    let editing = $state<"rename" | "move" | null>(null);
+    let editing = $state<"rename" | null>(null);
     let renameValue = $state("");
-    let moveValue = $state("");
     let renameInput = $state<HTMLInputElement | null>(null);
-    let moveInput = $state<HTMLInputElement | null>(null);
+    let moveOpen = $state(false);
     let confirmDelete = $state(false);
 
     // Reset per-deck action state when navigating to another deck.
     $effect(() => {
         void deck.slug;
         editing = null;
+        moveOpen = false;
         confirmDelete = false;
     });
 
     // Focus the inline edit input once it appears.
     $effect(() => {
         if (editing === "rename") renameInput?.focus();
-        if (editing === "move") moveInput?.focus();
     });
 
     function startRename(): void {
@@ -60,9 +60,8 @@
     }
 
     function startMove(): void {
-        moveValue = folder;
         confirmDelete = false;
-        editing = "move";
+        moveOpen = true;
     }
 
     async function submitRename(event: SubmitEvent): Promise<void> {
@@ -76,16 +75,17 @@
         editing = null;
     }
 
-    async function submitMove(event: SubmitEvent): Promise<void> {
-        event.preventDefault();
+    // The move dialog's confirm: the chosen folder replaces the deck's
+    // simple folder; a failure (e.g. FOLDER_RESERVED_PREFIX on a "#…"
+    // name) toasts and leaves the dialog open for a retry.
+    async function moveTo(target: string): Promise<void> {
         try {
-            await decks.update(deck.slug, { folder: moveValue });
+            await decks.update(deck.slug, { folder: target });
         } catch (error) {
-            // e.g. FOLDER_RESERVED_PREFIX when the name starts with "#"
             if (isNscError(error)) toastStore.errorCode(error.code);
             return;
         }
-        editing = null;
+        moveOpen = false;
     }
 
     async function deleteDeck(): Promise<void> {
@@ -100,7 +100,6 @@
             <button
                 type="button"
                 class="title-part"
-                class:editing={editing === "move"}
                 title={UI.changeFolder}
                 aria-label={UI.changeFolderAria(folder)}
                 onclick={startMove}
@@ -142,18 +141,6 @@
                 aria-label={UI.newDeckName}
             />
             <Button variant="primary" type="submit">{UI.rename}</Button>
-            <Button onclick={() => (editing = null)}>{UI.cancel}</Button>
-        </form>
-    {:else if editing === "move"}
-        <form class="inline-form" onsubmit={submitMove} transition:fly={{ y: -6, duration: 160 }}>
-            <input
-                class="inline-input"
-                type="text"
-                bind:this={moveInput}
-                bind:value={moveValue}
-                aria-label={UI.newDeckFolder}
-            />
-            <Button variant="tertiary" type="submit">{UI.move}</Button>
             <Button onclick={() => (editing = null)}>{UI.cancel}</Button>
         </form>
     {:else}
@@ -215,6 +202,18 @@
         </div>
     {/if}
 </div>
+
+<!-- The title's folder button opens the shared folder dialog; the deck's
+     current folder is offered disabled, a failed move toasts and leaves
+     the dialog open. -->
+<FolderPickerDialog
+    bind:open={moveOpen}
+    title={UI.changeFolder}
+    hint={UI.folderMoveHint(deck.name)}
+    folders={decks.simpleFolders}
+    currentFolder={folder}
+    onselect={moveTo}
+/>
 
 <style lang="postcss">
     /* Wraps the title snippet inside PageHeader's h1; snippet content is

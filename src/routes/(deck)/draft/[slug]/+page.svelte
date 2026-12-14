@@ -1,7 +1,6 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
     import { resolve } from "$app/paths";
-    import { SvelteSet } from "svelte/reactivity";
     import {
         Button,
         Card,
@@ -9,10 +8,8 @@
         CheckIcon,
         DeckErrors,
         DeckManager,
-        Dialog,
-        FolderIcon,
+        FolderPickerDialog,
         Page,
-        PlusIcon,
         SectionLabel,
         decks,
     } from "#components";
@@ -35,21 +32,6 @@
     // becomes a normal deck (and /deck becomes reachable for it).
 
     let dialogOpen = $state(false);
-    let creatingFolder = $state(false);
-    let newFolderName = $state("");
-    let newFolderInput = $state<HTMLInputElement | null>(null);
-
-    // All unique simple folders of the existing decks (drafts carry only
-    // `#drafts` and contribute nothing); default folder ("Eigene") makes
-    // the list usable from the very first draft.
-    const folders = $derived.by(() => {
-        const set = new SvelteSet<string>();
-        for (const entry of Object.values(decks.decks)) {
-            if (entry.folders.includes(core.DRAFT_FOLDER)) continue;
-            set.add(core.firstSimpleFolder(entry.folders) ?? core.FOLDER_DEFAULT);
-        }
-        return [...set].sort((a, b) => a.localeCompare(b));
-    });
 
     async function saveDraftTo(folder: string): Promise<void> {
         try {
@@ -65,22 +47,6 @@
         dialogOpen = false;
         void goto(resolve("/(deck)/deck/[slug]", { slug: deck.slug }));
     }
-
-    function startNewFolder(): void {
-        creatingFolder = true;
-        newFolderName = "";
-    }
-
-    function submitNewFolder(event: SubmitEvent): void {
-        event.preventDefault();
-        // An empty name saves into the default folder ("Eigene").
-        void saveDraftTo(newFolderName.trim());
-    }
-
-    // Focus the inline input once it appears.
-    $effect(() => {
-        if (creatingFolder) newFolderInput?.focus();
-    });
 
     // Moon button per card row: writes the trailing `*` via the store
     // (raw markdown stays inside storage).
@@ -129,45 +95,13 @@
     {/if}
 </Page>
 
-<Dialog bind:open={dialogOpen} title={UI.saveDraft}>
-    <p class="save-hint">{UI.saveDraftBody}</p>
-    <div class="folder-grid">
-        {#each folders as folder (folder)}
-            <button
-                type="button"
-                class="folder-choice"
-                aria-label="{UI.saveDraft}: {folder}"
-                onclick={() => void saveDraftTo(folder)}
-            >
-                <FolderIcon size={16} />
-                {folder}
-            </button>
-        {/each}
-        {#if creatingFolder}
-            <form class="folder-new-form" onsubmit={submitNewFolder}>
-                <input
-                    class="folder-new-input"
-                    type="text"
-                    bind:this={newFolderInput}
-                    bind:value={newFolderName}
-                    aria-label={UI.newFolderName}
-                />
-                <Button
-                    type="submit"
-                    variant="success"
-                    aria-label="{UI.saveDraft}: {newFolderName.trim()}"
-                >
-                    <CheckIcon size={15} />
-                </Button>
-            </form>
-        {:else}
-            <button type="button" class="folder-choice new" onclick={startNewFolder}>
-                <PlusIcon size={16} />
-                {UI.newFolder}
-            </button>
-        {/if}
-    </div>
-</Dialog>
+<FolderPickerDialog
+    bind:open={dialogOpen}
+    title={UI.saveDraft}
+    hint={UI.saveDraftBody}
+    folders={decks.simpleFolders}
+    onselect={saveDraftTo}
+/>
 
 <style lang="postcss">
     .draft-save {
@@ -189,89 +123,6 @@
 
         & :global(.draft-list) {
             margin: 0;
-        }
-    }
-
-    /* ── Save dialog ───────────────────────────────────────────────── */
-
-    .save-hint {
-        margin: 0;
-        color: var(--text-muted);
-        font-size: var(--fs-4);
-    }
-
-    .folder-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-        gap: 0.5rem;
-        margin-top: 0.9rem;
-    }
-
-    .folder-choice {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 0.5rem;
-
-        min-height: 2.5rem;
-        padding: 0.5rem 0.8rem;
-
-        border: 1px solid var(--border);
-        border-radius: var(--radius-md);
-
-        background: var(--surface);
-        color: var(--text);
-
-        font: inherit;
-        font-weight: 600;
-
-        overflow-wrap: anywhere;
-
-        cursor: pointer;
-
-        transition:
-            border-color var(--transition-fast),
-            background var(--transition-fast),
-            color var(--transition-fast);
-
-        &:hover {
-            border-color: var(--primary);
-            background: var(--surface-hover);
-        }
-
-        &.new {
-            border-style: dashed;
-            color: var(--text-muted);
-
-            &:hover {
-                color: var(--primary);
-            }
-        }
-    }
-
-    .folder-new-form {
-        grid-column: 1 / -1;
-
-        display: flex;
-        gap: 0.5rem;
-    }
-
-    .folder-new-input {
-        flex: 1 1 auto;
-
-        padding: 0.55rem 0.65rem;
-
-        border: 1px solid var(--border);
-        border-radius: var(--radius-md);
-
-        background: var(--surface);
-        color: var(--text);
-
-        font: inherit;
-
-        &:focus {
-            border-color: var(--primary);
-            outline: 2px solid var(--focus-ring);
         }
     }
 </style>

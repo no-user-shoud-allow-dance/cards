@@ -176,8 +176,6 @@ export const de: Messages = {
         folderChooseTitle: "Ordner wählen",
         folderChooseHint: (deckName) =>
             `Der Stapel „${deckName}“ wird in diesem Ordner gespeichert.`,
-        folderInputLabel: "Ordner",
-        backToEditor: "Zurück zum Editor",
         saveBlocked: "Der Stapel enthält noch Fehler – bitte zuerst beheben.",
         saveFailed: "Der Stapel konnte nicht gespeichert werden.",
         sectionLearning: "Lernstand",
@@ -217,15 +215,14 @@ export const de: Messages = {
 
         /* ── Deck actions ── */
         rename: "Umbenennen",
-        move: "Verschieben",
         delete: "Löschen",
         deleteConfirm: "Wirklich löschen?",
         changeFolder: "Ordner ändern",
         changeFolderAria: (folder) => `Ordner ändern: ${folder}`,
+        folderMoveHint: (deckName) => `„${deckName}“ wird in diesen Ordner verschoben.`,
         renameDeck: "Stapel umbenennen",
         renameDeckAria: (name) => `Stapel umbenennen: ${name}`,
         newDeckName: "Neuer Name des Stapels",
-        newDeckFolder: "Neuer Ordner des Stapels",
 
         /* ── Sets ── */
         setsHeading: "Sets",
