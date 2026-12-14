@@ -29,6 +29,8 @@ export * from "#components/model/display";
 export * from "#components/model/print";
 export { route } from "#components/model/route.svelte";
 export type { RouteKind } from "#components/model/route.svelte";
+export { folderMembers } from "#components/model/folderMembers";
+export type { DeckInfo } from "#components/model/folderMembers";
 export { provideSettingsReady, useSettingsReady } from "#components/model/settingsReady.svelte";
 export type { SettingsReady } from "#components/model/settingsReady.svelte";
 export * from "#components/model/studyActions";
@@ -80,6 +82,7 @@ export { default as FolderPickerDialog } from "#components/decks/FolderPickerDia
 export { default as TagSection } from "#components/decks/TagSection.svelte";
 export { default as ContinueCard } from "#components/home/ContinueCard.svelte";
 export { default as DeckCard } from "#components/home/DeckCard.svelte";
+export { default as DeckGrid } from "#components/home/DeckGrid.svelte";
 export { default as FolderSection } from "#components/home/FolderSection.svelte";
 export { default as SetCard } from "#components/home/SetCard.svelte";
 export { default as SetsSection } from "#components/home/SetsSection.svelte";

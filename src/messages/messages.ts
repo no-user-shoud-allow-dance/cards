@@ -241,6 +241,24 @@ export interface Messages {
         /** Two-step delete confirm of the set page. */
         setDeleteConfirm: string;
 
+        /* ── Folder pages (/folder/[name]) ── */
+        /** Folder-section title link: opens the folder page. */
+        openFolderPage: (folder: string) => string;
+        /** Action: rename the folder (bulk rewrite over its decks). */
+        renameFolder: string;
+        /** Rename form input label (the folder's new name). */
+        renameFolderName: string;
+        /** Action: delete the folder (members fall back to »Eigene«). */
+        deleteFolder: string;
+        /** Delete confirm title. */
+        deleteFolderTitle: (folder: string) => string;
+        /** Delete confirm body: all members move to »Eigene«. */
+        deleteFolderBody: (n: number) => string;
+        /** Empty folder page message. */
+        emptyFolderPage: string;
+        /** Plural-aware "n Stapel" count (folder sections, page subtitle). */
+        deckCountLabel: (n: number) => string;
+
         /* ── Study controls & flashcard arias ── */
         flip: string;
         next: string;

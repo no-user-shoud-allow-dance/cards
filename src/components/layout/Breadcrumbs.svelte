@@ -42,6 +42,8 @@
             case "deck":
             case "draft":
                 return deckName;
+            case "folder":
+                return route.folderName;
             case "cram":
             case "overview":
             case "export":
@@ -70,7 +72,7 @@
 <nav class="breadcrumbs" aria-label={UI.breadcrumbsAria}>
     <ol>
         <li>
-            {#if route.isDeckSubPage || route.isSetSubPage}
+            {#if route.isDeckSubPage || route.isSetSubPage || route.kind === "folder"}
                 <a href={resolve("/")}>~</a>
             {:else}
                 <span aria-current="page">~</span>
@@ -119,6 +121,11 @@
             <li>
                 <span class="separator" aria-hidden="true">/</span>
                 <span aria-current="page">{sectionLabel}</span>
+            </li>
+        {:else if route.kind === "folder"}
+            <li>
+                <span class="separator" aria-hidden="true">/</span>
+                <span aria-current="page">{route.folderName}</span>
             </li>
         {:else if route.kind === "docs"}
             <li>

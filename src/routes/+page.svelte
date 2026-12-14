@@ -17,6 +17,7 @@
         boxCountsOf,
         decks,
         folderLabel,
+        type DeckInfo,
     } from "#components";
     import { UI } from "#messages/locale.svelte";
     import { canonicalUrl } from "#messages/seo";
@@ -197,18 +198,7 @@
     // without a simple folder fall under the default folder.
     const folders = $derived.by(() => {
         const sorted = Object.values(decks.decks).sort((a, b) => b.createdAt - a.createdAt);
-        const groups = new SvelteMap<
-            string,
-            {
-                slug: string;
-                name: string;
-                count: number;
-                deckType: DeckType;
-                pinned: boolean;
-                excluded: boolean;
-                draft: boolean;
-            }[]
-        >();
+        const groups = new SvelteMap<string, DeckInfo[]>();
         for (const deck of sorted) {
             const key = core.firstSimpleFolder(deck.folders) ?? core.FOLDER_DEFAULT;
             const list = groups.get(key) ?? [];

@@ -1,18 +1,10 @@
 <script lang="ts">
+    import { resolve } from "$app/paths";
     import { fade } from "svelte/transition";
-    import type { DeckType } from "#lib/core/deck/document";
     import SectionLabel from "#components/shared/ui/SectionLabel.svelte";
-    import DeckCard from "#components/home/DeckCard.svelte";
-
-    interface DeckInfo {
-        slug: string;
-        name: string;
-        count: number;
-        deckType: DeckType;
-        pinned: boolean;
-        excluded: boolean;
-        draft: boolean;
-    }
+    import DeckGrid from "#components/home/DeckGrid.svelte";
+    import type { DeckInfo } from "#components/model/folderMembers";
+    import { UI } from "#messages/locale.svelte";
 
     let {
         folder,
@@ -32,36 +24,34 @@
 
 <section class="folder">
     <SectionLabel>
-        <button
-            type="button"
-            class="folder-toggle"
-            aria-expanded={opened}
-            aria-controls="folder-{folder}"
-            onclick={onToggle}
-        >
-            <span class="folder-title">{folder} · {decks.length} Stapel</span>
-            <span class="folder-chevron" class:closed={!opened} aria-hidden="true">▾</span>
-        </button>
+        <div class="folder-head">
+            <a
+                class="folder-title"
+                href={resolve("/folder/[name]", { name: encodeURIComponent(folder) })}
+                aria-label={UI.openFolderPage(folder)}
+            >
+                {folder}
+            </a>
+            <button
+                type="button"
+                class="folder-toggle"
+                aria-expanded={opened}
+                aria-controls="folder-{folder}"
+                onclick={onToggle}
+            >
+                <span class="folder-count">· {UI.deckCountLabel(decks.length)}</span>
+                <span class="folder-chevron" class:closed={!opened} aria-hidden="true">▾</span>
+            </button>
+        </div>
     </SectionLabel>
     {#if opened}
         <div
-            class="deck-grid"
+            class="folder-body"
             id="folder-{folder}"
             in:fade={{ duration: 150 }}
             out:fade={{ duration: 150 }}
         >
-            {#each decks as deck (deck.slug)}
-                <DeckCard
-                    slug={deck.slug}
-                    name={deck.name}
-                    count={deck.count}
-                    deckType={deck.deckType}
-                    pinned={deck.pinned}
-                    excluded={deck.excluded}
-                    draft={deck.draft}
-                    onTogglePin={() => onTogglePin(deck.slug)}
-                />
-            {/each}
+            <DeckGrid {decks} {onTogglePin} />
         </div>
     {/if}
 </section>
@@ -71,10 +61,39 @@
         margin-top: 1.75rem;
     }
 
+    .folder-head {
+        display: grid;
+        align-items: center;
+        width: 100%;
+    }
+
+    /* The title link and the toggle share one grid cell: the button
+       keeps its full-width touch target for the collapse, the link
+       sits on top at the left and keeps its own clicks. */
+    .folder-head > * {
+        grid-area: 1 / 1;
+    }
+
+    .folder-title {
+        justify-self: start;
+        z-index: 1;
+
+        min-width: 0;
+        hyphens: auto;
+        overflow-wrap: break-word;
+
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            color: var(--primary);
+        }
+    }
+
     .folder-toggle {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-end;
         gap: 0.75rem;
 
         width: 100%;
@@ -88,7 +107,7 @@
 
         cursor: pointer;
 
-        &:hover .folder-title {
+        &:hover .folder-count {
             color: var(--text);
         }
 
@@ -97,10 +116,10 @@
         }
     }
 
-    .folder-title {
-        min-width: 0;
-        hyphens: auto;
-        overflow-wrap: break-word;
+    .folder-count {
+        flex: 0 0 auto;
+
+        color: var(--text-muted);
     }
 
     .folder-chevron {
@@ -115,32 +134,6 @@
 
         &.closed {
             transform: rotate(-90deg);
-        }
-    }
-
-    /* Gallery instead of a grid: CSS columns place the cards in three
-       masonry columns; each card keeps its natural (possibly different)
-       height and rows never align across columns. Cards are child
-       component roots, hence the anchored :global. */
-    .deck-grid {
-        columns: 3;
-        column-gap: 0.8rem;
-
-        & :global(.deck-card) {
-            break-inside: avoid;
-            margin-bottom: 0.8rem;
-        }
-    }
-
-    @media (max-width: 900px) {
-        .deck-grid {
-            columns: 2;
-        }
-    }
-
-    @media (max-width: 540px) {
-        .deck-grid {
-            columns: 1;
         }
     }
 </style>
