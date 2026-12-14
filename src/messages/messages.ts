@@ -477,6 +477,8 @@ export interface Messages {
         /** How direct device sync works (WebRTC/PeerJS note). */
         syncNote: string;
         syncHostLabel: string;
+        /** Host-scope hint: the room lives only while this page is open and visible. */
+        syncHostScopeHint: string;
         connectAction: string;
         disconnectAction: string;
 

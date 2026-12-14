@@ -120,6 +120,7 @@ export type { SyncStatus } from "#lib/sync/store.svelte";
 export {
     hostSync,
     joinSync,
+    teardownSync,
     makePeerId,
     generatePeerId,
     normalizePeerId,

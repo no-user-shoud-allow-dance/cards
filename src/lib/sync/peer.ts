@@ -17,7 +17,13 @@ import {
     type FullSyncItem,
     type SetsBody,
 } from "#lib/sync/protocol";
-import { applyRemoteDecks, localHash, mergeSyncSets, resolveSyncSets } from "#lib/sync/merge";
+import {
+    applyRemoteDecks,
+    localHash,
+    mergeSyncSets,
+    resolveSyncSets,
+    type MergeResult,
+} from "#lib/sync/merge";
 import { syncStore } from "#lib/sync/store.svelte";
 
 /**
@@ -108,6 +114,14 @@ const FATAL_PEER_ERRORS: ReadonlySet<string> = new Set([
 /** Monotonic session counter: superseded retry loops stop quietly. */
 let syncSession = 0;
 
+/**
+ * In-flight teardown guard (#39): while a payload is applying, a
+ * teardown request parks instead of destroying mid-apply — the apply's
+ * finally runs it once the exchange settles.
+ */
+let applying = false;
+let pendingTeardown = false;
+
 interface SignalingPlan {
     /** Host room ID; null = server-assigned ID (join side). */
     peerId: PeerId | null;
@@ -139,15 +153,8 @@ async function localFullSync(): Promise<string> {
     return encodeFullSync(items, buildSetsBodies(setsStore.list, hashOfSlug));
 }
 
-async function applyRemotePayload(data: string): Promise<void> {
-    const decoded = decodeFullSync(data); // throws NscError on bad payloads
-    await deckStore.init();
-    await learningStore.init();
-    const local: FullSyncItem[] = deckStore.entries.map((entry) => {
-        const hash = localHash(entry);
-        return { hash, entry, state: learningStore.states[entry.slug as string] ?? null };
-    });
-    const result = applyRemoteDecks(local, decoded.decks, (doc) => makeDeckEntry(doc));
+/** Writes a merge result into the stores: unknown decks, merged states. */
+async function applyItems(result: MergeResult): Promise<void> {
     for (const item of result.items) {
         const existing = deckStore.entries.find((e) => localHash(e) === item.hash);
         if (!existing) await deckStore.put(item.entry);
@@ -156,12 +163,36 @@ async function applyRemotePayload(data: string): Promise<void> {
             await learningStore.mergeRemote(slug, item.state);
         }
     }
-    await deckStore.refresh();
-    // Sets resolve after the deck merge: both sides' decks are present,
-    // so every member hash can map to a local slug.
-    const setsApplied = await applyRemoteSets(decoded.sets);
-    log(SYNC.applied(result.added, result.merged, setsApplied));
-    toastStore.success(result.added === 1 ? SYNC.doneOne : SYNC.doneMany(result.added));
+}
+
+async function applyRemotePayload(data: string): Promise<void> {
+    // Guarded apply (#39): a teardown requested mid-exchange parks and
+    // runs in the finally — the lifecycle triggers never cut an apply
+    // in half (a pagehide mid-apply stays #29's finding 4).
+    applying = true;
+    try {
+        const decoded = decodeFullSync(data); // throws NscError on bad payloads
+        await deckStore.init();
+        await learningStore.init();
+        const local: FullSyncItem[] = deckStore.entries.map((entry) => {
+            const hash = localHash(entry);
+            return { hash, entry, state: learningStore.states[entry.slug as string] ?? null };
+        });
+        const result = applyRemoteDecks(local, decoded.decks, (doc) => makeDeckEntry(doc));
+        await applyItems(result);
+        await deckStore.refresh();
+        // Sets resolve after the deck merge: both sides' decks are present,
+        // so every member hash can map to a local slug.
+        const setsApplied = await applyRemoteSets(decoded.sets);
+        log(SYNC.applied(result.added, result.merged, setsApplied));
+        toastStore.success(result.added === 1 ? SYNC.doneOne : SYNC.doneMany(result.added));
+    } finally {
+        applying = false;
+        if (pendingTeardown) {
+            pendingTeardown = false;
+            syncStore.destroyPeer();
+        }
+    }
 }
 
 /**
@@ -348,6 +379,24 @@ async function openSignaling(plan: SignalingPlan, session: number): Promise<Peer
     }
     surfaceSignalingFailure("network");
     return null;
+}
+
+/**
+ * The sync lifecycle teardown (#39): page close (pagehide),
+ * backgrounding (visibilitychange → hidden) and leaving /account all
+ * run this one seam. Deferred while an exchange is applying — the
+ * request parks and the apply's finally runs it — so the room's cloud
+ * registration is released without cutting an apply in half. Silent by
+ * design: destroyPeer resets the store without a toast; the manual
+ * disconnect button keeps its friendly bye. Idempotent: a no-op when
+ * no session is live.
+ */
+export function teardownSync(): void {
+    if (applying) {
+        pendingTeardown = true;
+        return;
+    }
+    syncStore.destroyPeer();
 }
 
 /** Opens the host side: the peer ID is the room; QR/paste carries it via the `s` route. */
