@@ -259,7 +259,6 @@ export const en: Messages = {
         deleteFolderTitle: (folder) => `Delete folder "${folder}"?`,
         deleteFolderBody: (n) => `All ${n} decks move to "Eigene".`,
         emptyFolderPage: "No deck in this folder.",
-        deckCountLabel: (n) => (n === 1 ? "1 deck" : `${n} decks`),
 
         /* ── Study controls & flashcard arias ── */
         flip: "Flip",

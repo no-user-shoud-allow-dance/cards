@@ -1,5 +1,4 @@
 import {
-    DRAFT_FOLDER,
     FOLDER_DEFAULT,
     blocksSetMembership,
     firstSimpleFolder,

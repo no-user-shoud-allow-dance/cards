@@ -136,7 +136,7 @@ export interface Messages {
         draftsHeading: string;
         /** Collapsible archive section below the folders. */
         archiveHeading: string;
-        /** Plural-aware deck count of a section header line. */
+        /** Plural-aware „n Stapel" count (section header lines, folder pages). */
         deckCountLabel: (n: number) => string;
         createDeck: string;
         docsCardTitle: string;
@@ -266,8 +266,6 @@ export interface Messages {
         deleteFolderBody: (n: number) => string;
         /** Empty folder page message. */
         emptyFolderPage: string;
-        /** Plural-aware "n Stapel" count (folder sections, page subtitle). */
-        deckCountLabel: (n: number) => string;
 
         /* ── Study controls & flashcard arias ── */
         flip: string;
