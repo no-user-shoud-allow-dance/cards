@@ -115,13 +115,6 @@ export const en: Messages = {
         },
         deckTypeLabel: (type) =>
             type === "greek" ? "Ancient Greek" : type === "latin" ? "Latin" : "English",
-        deckTypeLanguage: (type) =>
-            type === "greek" ? "Ancient Greek" : type === "latin" ? "Latin" : "English",
-        helpSearchQuery: (answer, language, prompt) =>
-            `"${answer}" in context in English with examples? ` +
-            `And what about the translation from ${language} "${prompt}" (with examples too)?`,
-        mnemonicSearchQuery: (prompt) =>
-            `"${prompt}" mnemonics or related words in other languages`,
         draftName: (n) => `Draft-${n}`,
         pureMode: "Pure mode",
         pureModeDefault: "Pure mode – default for new decks",
@@ -256,10 +249,6 @@ export const en: Messages = {
         wrong: "Wrong",
         right: "Right",
         revealFirst: "Flip first",
-        helpSearchAria: "Open help search",
-        helpSearchTitle: "Open help search (H)",
-        mnemonicSearchAria: "Open mnemonic search",
-        mnemonicSearchTitle: "Open mnemonic search (M)",
         showAnswer: "Show answer",
         showFront: "Show front",
         nextCard: "Next card",

@@ -14,10 +14,9 @@ export function useOverviewSession(resolveSource: () => StudySource | null, getS
     // read lazily so the page can reuse the session for another source.
     const slug = $derived(getSlug());
 
-    // Shared card actions (moon, help/mnemonic search). The moon slug is
-    // the caller's getter — the current card's deck on set pages.
+    // Shared card action (moon). The moon slug is the caller's getter —
+    // the current card's deck on set pages.
     const actions = useCardActions(
-        () => source,
         () => slug,
         () => currentCard
     );
@@ -135,8 +134,6 @@ export function useOverviewSession(resolveSource: () => StudySource | null, getS
             currentCard,
             space: next,
             arrowRight: next,
-            help: actions.openHelpSearch,
-            mnemonic: actions.openMnemonicSearch,
         });
     }
 
@@ -187,8 +184,6 @@ export function useOverviewSession(resolveSource: () => StudySource | null, getS
         // marker, the card stays in the queue — so the shared action
         // without a queue advance is exactly right here.
         moonCurrent: actions.moonCurrent,
-        openHelpSearch: actions.openHelpSearch,
-        openMnemonicSearch: actions.openMnemonicSearch,
         handleKeydown,
     };
 }

@@ -94,8 +94,6 @@
                 canGoBack={session.canGoBack}
                 onGoBack={session.goBack}
                 onNext={session.next}
-                onHelp={session.openHelpSearch}
-                onMnemonic={session.openMnemonicSearch}
             />
         {/if}
     {/snippet}

@@ -115,14 +115,6 @@ export const de: Messages = {
         },
         deckTypeLabel: (type) =>
             type === "greek" ? "Altgriechisch" : type === "latin" ? "Latein" : "Englisch",
-        deckTypeLanguage: (type) =>
-            type === "greek" ? "Altgriechischen" : type === "latin" ? "Lateinischen" : "Englischen",
-        helpSearchQuery: (answer, language, prompt) =>
-            `"${answer}" im Kontext im Deutschen und Vergleich mit Beispielen? ` +
-            `Und wie ist der Fall, wenn es um die Übersetzung aus dem ${language} ` +
-            `"${prompt}" geht (auch mit Beispielen)?`,
-        mnemonicSearchQuery: (prompt) =>
-            `"${prompt}" Mnemotechnik oder verwandte Wörter in anderen Sprachen`,
         draftName: (n) => `Draft-${n}`,
         pureMode: "Pur-Modus",
         pureModeDefault: "Pur-Modus – Standard für neue Stapel",
@@ -257,10 +249,6 @@ export const de: Messages = {
         wrong: "Falsch",
         right: "Richtig",
         revealFirst: "Erst umdrehen",
-        helpSearchAria: "Hilfe-Suche öffnen",
-        helpSearchTitle: "Hilfe-Suche öffnen (H)",
-        mnemonicSearchAria: "Mnemotechnik-Suche öffnen",
-        mnemonicSearchTitle: "Mnemotechnik-Suche öffnen (M)",
         showAnswer: "Antwort anzeigen",
         showFront: "Vorderseite anzeigen",
         nextCard: "Nächste Karte",

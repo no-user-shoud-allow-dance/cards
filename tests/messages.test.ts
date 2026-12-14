@@ -56,11 +56,6 @@ describe("messages locale parity", () => {
             expect(locale.UI.studyTime(65_000).length).toBeGreaterThan(0);
             expect(locale.UI.studyTime(3_700_000).length).toBeGreaterThan(0);
             expect(locale.UI.deckTypeLabel("greek").length).toBeGreaterThan(0);
-            expect(locale.UI.deckTypeLanguage("latin").length).toBeGreaterThan(0);
-            expect(
-                locale.UI.helpSearchQuery("Haus", "Lateinischen", "domus").length
-            ).toBeGreaterThan(0);
-            expect(locale.UI.mnemonicSearchQuery("domus").length).toBeGreaterThan(0);
             expect(locale.UI.draftName(2).length).toBeGreaterThan(0);
             expect(locale.UI.tagSessionOf("verb").length).toBeGreaterThan(0);
             expect(locale.SYNC.applied(1, 2).length).toBeGreaterThan(0);
