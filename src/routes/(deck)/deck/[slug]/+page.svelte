@@ -11,11 +11,12 @@
         SectionLabel,
         StudyHero,
         TagSection,
-        boxOfCard,
+        boxGroupsOf,
         decks,
+        MOON_BOX,
     } from "#components";
-    import type { BoxGroup, LoadedDeck } from "#components";
-    import { BOX_COUNT, messages } from "#lib";
+    import type { LoadedDeck } from "#components";
+    import { messages } from "#lib";
     import { canonicalUrl } from "#messages/seo";
 
     import { fade } from "svelte/transition";
@@ -27,38 +28,20 @@
 
     const studyTimeMs = $derived(deck.studyTimeMs);
 
-    // Effective pure mode, compiled into the deck: the per-deck kk-state
-    // override wins, else the global settings default applies.
-    const pureMode = $derived(deck.pureModeEnabled);
-
     const hasProgress = $derived(deck.hasProgress);
 
     const overviewDone = $derived(deck.overviewComplete);
 
     let activeBox = $state<number>(1);
 
-    // Box key of the moon box: 0 is unused by the Leitner boxes (1..BOX_COUNT).
-    const MOON_BOX = 0;
-
-    const boxGroups = $derived.by((): BoxGroup[] => {
-        const groups: BoxGroup[] = [];
-        for (let b = 1; b <= BOX_COUNT; b++) {
-            groups.push({
-                box: b,
-                label: messages.UI.boxLabel(b),
-                cards: deck.cards.filter((c) => boxOfCard(c) === b),
-            });
-        }
-        // The moon box lists every mooned card (trailing `*`); the tab shows
-        // only the count, the label stays as the accessible name.
-        groups.push({
-            box: MOON_BOX,
-            label: messages.UI.moonBox,
-            cards: deck.cards.filter((c) => c.hidden),
-            moon: true,
-        });
-        return groups;
-    });
+    // Box groups for the browse section: one per Leitner box plus the
+    // moon box, derived through the shared display helper.
+    const boxGroups = $derived(
+        boxGroupsOf(deck.cards, {
+            box: (n) => messages.UI.boxLabel(n),
+            moon: messages.UI.moonBox,
+        })
+    );
 
     const activeGroup = $derived(boxGroups.find((g) => g.box === activeBox) ?? null);
 
@@ -126,7 +109,6 @@
                                 <CardList
                                     class="box-list"
                                     cards={activeGroup.cards}
-                                    {pureMode}
                                     deckType={deck.deckType}
                                     onToggleMoon={toggleMoon}
                                 />

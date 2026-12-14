@@ -23,10 +23,6 @@
     // a draft (`#drafts`): saved decks bounce back to /deck/[slug].
     let deck = $derived(decks.load(data.slug) as LoadedDeck);
 
-    // Effective pure mode is compiled into the deck, same rule as on
-    // the saved-deck page — it only affects how fronts are displayed.
-    const pureMode = $derived(deck.pureModeEnabled);
-
     // ── Save flow ──────────────────────────────────────────────────
     // Saving picks a simple folder and drops the `#drafts` tag — the deck
     // becomes a normal deck (and /deck becomes reachable for it).
@@ -86,7 +82,6 @@
                 <CardList
                     class="draft-list"
                     cards={deck.cards}
-                    {pureMode}
                     deckType={deck.deckType}
                     onToggleMoon={toggleMoon}
                 />

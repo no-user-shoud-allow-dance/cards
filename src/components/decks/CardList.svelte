@@ -16,7 +16,6 @@
     let {
         variant = "straight",
         cards,
-        pureMode,
         deckType,
         onToggleMoon,
         activeId = null,
@@ -25,7 +24,6 @@
     }: {
         variant?: "straight" | "inverse";
         cards: FlashCard[];
-        pureMode: boolean;
         deckType: DeckType;
         /** Moon button per row: toggles the card's trailing `*`. */
         onToggleMoon?: (card: FlashCard) => void;
@@ -47,9 +45,11 @@
             onpointerenter={onHoverCard ? () => onHoverCard(card) : undefined}
             onpointerleave={onHoverCard ? () => onHoverCard(null) : undefined}
         >
-            <span class="front"><RichText text={displayFront(card, pureMode, deckType)} /></span>
+            <span class="front">
+                <RichText text={displayFront(card, card.pureModeEnabled, deckType)} />
+            </span>
             <span class="sep"><ArrowRightIcon size={14} /></span>
-            <span class="back"><RichText text={displayBack(card, pureMode)} /></span>
+            <span class="back"><RichText text={displayBack(card, card.pureModeEnabled)} /></span>
             {#if onToggleMoon}
                 <span class="row-end">
                     <Button

@@ -1,6 +1,18 @@
 <script lang="ts">
     import { resolve } from "$app/paths";
-    import { Chip, Page, SectionLabel, StudyHero, sets } from "#components";
+    import {
+        BoxTabs,
+        Card,
+        CardList,
+        Chip,
+        Page,
+        SectionLabel,
+        StudyHero,
+        boxGroupsOf,
+        decks,
+        MOON_BOX,
+        sets,
+    } from "#components";
     import type { LoadedSet, SetDeckSummary } from "#components";
     import WarningIcon from "#components/icons/WarningIcon.svelte";
     import { toastStore } from "#lib";
@@ -9,6 +21,8 @@
 
     import SetManager from "#components/sets/SetManager.svelte";
     import SetDeckPicker from "#components/sets/SetDeckPicker.svelte";
+
+    import { fade } from "svelte/transition";
 
     let { data } = $props();
 
@@ -20,8 +34,29 @@
     // decks are compiled away and pruned on the next membership write).
     const memberSlugs = $derived(set.decks.map((deck) => deck.slug));
 
+    let activeBox = $state<number>(1);
+
+    // Box groups for the browse section: one per Leitner box plus the
+    // moon box, derived through the shared display helper — the deck
+    // page's section over the set's concatenated cards.
+    const boxGroups = $derived(
+        boxGroupsOf(set.cards, {
+            box: (n) => UI.boxLabel(n),
+            moon: UI.moonBox,
+        })
+    );
+
+    const activeGroup = $derived(boxGroups.find((g) => g.box === activeBox) ?? null);
+
     function studyTimeNote(summary: SetDeckSummary): string {
         return UI.studyTimeTotal(UI.studyTime(summary.studyTimeMs));
+    }
+
+    // Moon button per card row: writes the member deck's trailing `*`
+    // through the slug-parametrized store (raw markdown stays inside
+    // storage).
+    async function toggleMoon(card: { deckSlug: string; id: string }): Promise<void> {
+        await decks.toggleCardHidden(card.deckSlug, card.id);
     }
 
     // Toggling one checkbox persists the whole membership immediately.
@@ -86,6 +121,46 @@
         {/if}
     </section>
 
+    {#if set.cards.length > 0 && set.deckType !== undefined}
+        <!-- Box overview: the deck page's browse section, 1:1 over the
+             set's concatenated cards. The deckType check is implied by
+             the card count (the type lock compiles from the first
+             member) — the browse rows need it narrowed; an empty set
+             shows no section (deck-page parity). -->
+        <section class="box-section" aria-label={UI.browseCards}>
+            <SectionLabel>{UI.browseCards}</SectionLabel>
+            <BoxTabs groups={boxGroups} bind:activeBox />
+
+            <Card class="box-panel" padding="sm" bg="soft">
+                <div
+                    role="tabpanel"
+                    id="box-panel"
+                    aria-labelledby="box-panel-tab-{activeBox}"
+                    tabindex="0"
+                >
+                    {#key activeBox}
+                        <div in:fade={{ duration: 200 }}>
+                            {#if !activeGroup || activeGroup.cards.length === 0}
+                                <p class="empty">
+                                    {activeGroup?.box === MOON_BOX
+                                        ? UI.noCardsInMoonBox
+                                        : UI.noCardsInBox}
+                                </p>
+                            {:else}
+                                <CardList
+                                    class="box-list"
+                                    cards={activeGroup.cards}
+                                    deckType={set.deckType}
+                                    onToggleMoon={toggleMoon}
+                                />
+                            {/if}
+                        </div>
+                    {/key}
+                </div>
+            </Card>
+        </section>
+    {/if}
+
     <section class="picker" aria-label={UI.setAddDecks}>
         <SectionLabel>{UI.setAddDecks}</SectionLabel>
         <SetDeckPicker
@@ -100,6 +175,19 @@
 <style lang="postcss">
     .members {
         margin-bottom: 2rem;
+    }
+
+    .box-section {
+        margin-bottom: 1rem;
+    }
+
+    /* Card provides border, radius, bg-soft, padding. */
+    :global(.box-panel) {
+        min-width: 0;
+
+        & :global(.box-list) {
+            margin: 0;
+        }
     }
 
     .picker {

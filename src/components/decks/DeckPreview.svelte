@@ -20,6 +20,7 @@
         onHoverCard,
     }: {
         doc: DeckDocument | null;
+        /** The editor's live pure mode — compiled into the preview cards. */
         pureMode?: boolean;
         /** Row id highlighted in the list (editor: active source line). */
         activeId?: string | null;
@@ -45,9 +46,11 @@
                   hidden: card.hidden,
                   image: card.image,
                   // The preview shows unsaved content — no deck dispatch
-                  // and no learning state.
+                  // and no learning state. The live pure mode feeds the
+                  // compile, so rows show unsaved content under the
+                  // editor's current mode.
                   deckSlug: "",
-                  pureModeEnabled: false,
+                  pureModeEnabled: pureMode,
                   reverseEnabled: false,
                   state: null,
               }))
@@ -72,7 +75,6 @@
                 class="preview-list"
                 variant="inverse"
                 cards={flashCards}
-                {pureMode}
                 deckType={doc.type}
                 {activeId}
                 {onHoverCard}

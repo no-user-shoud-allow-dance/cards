@@ -49,7 +49,8 @@ export interface FlashCard {
     deckSlug: string;
     /**
      * The member deck's compiled effective pure mode (per-deck override
-     * or global default) — sessions display through this per card.
+     * or global default) — sessions and card lists display through this
+     * per card.
      */
     pureModeEnabled: boolean;
     /**

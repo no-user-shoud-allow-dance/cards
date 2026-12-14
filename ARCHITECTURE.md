@@ -135,7 +135,8 @@ src/
 │                            #   locale.svelte.ts (reactive accessor)
 ├── components/
 │   ├── model/               # ui-model layer: decks facade, deckView (L2), route classifier,
-│   │                        #   flows (draftFlow, handoffFlow), studyActions, display, print
+│   │                        #   flows (draftFlow, handoffFlow), studyActions, display
+│   │                        #   (boxGroupsOf), print
 │   ├── composables/         # useCramSession, useOverviewSession, useCardActions,
 │   │                        #   useStudyTime, useMediaQuery
 │   ├── shared/ui/           # primitives: Button, Card, Dialog, Toast, TextInput, Spinner, …

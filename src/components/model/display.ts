@@ -49,6 +49,46 @@ export function boxCountsOf(cards: FlashCard[]): number[] {
     return counts;
 }
 
+/** Box key of the moon box: 0 is unused by the Leitner boxes (1..BOX_COUNT). */
+export const MOON_BOX = 0;
+
+/** One browse tab's group: a Leitner box's (or the moon box's) cards. */
+export interface BoxGroup {
+    box: number;
+    label: string;
+    cards: FlashCard[];
+    /** Moon box: the label is hidden (aria-label only), count shows alone. */
+    moon?: boolean;
+}
+
+/**
+ * The browse section's groups: one per Leitner box (1..BOX_COUNT,
+ * never-touched cards sit in box 1) plus the trailing moon box of
+ * mooned cards. The labels are parameters — display imports no UI.
+ */
+export function boxGroupsOf(
+    cards: FlashCard[],
+    labels: { box: (n: number) => string; moon: string }
+): BoxGroup[] {
+    const groups: BoxGroup[] = [];
+    for (let b = 1; b <= BOX_COUNT; b++) {
+        groups.push({
+            box: b,
+            label: labels.box(b),
+            cards: cards.filter((c) => boxOfCard(c) === b),
+        });
+    }
+    // The moon box lists every mooned card (trailing `*`); the tab shows
+    // only the count, the label stays as the accessible name.
+    groups.push({
+        box: MOON_BOX,
+        label: labels.moon,
+        cards: cards.filter((c) => c.hidden),
+        moon: true,
+    });
+    return groups;
+}
+
 // ── Bracket helpers ──────────────────────────────────────────────
 
 /**
