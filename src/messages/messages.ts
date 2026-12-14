@@ -146,8 +146,6 @@ export interface Messages {
         saveAction: string;
         folderChooseTitle: string;
         folderChooseHint: (deckName: string) => string;
-        folderInputLabel: string;
-        backToEditor: string;
         saveBlocked: string;
         saveFailed: string;
         /** Account desk section labels (H11). */
@@ -199,15 +197,15 @@ export interface Messages {
 
         /* ── Deck actions (DeckManager title row + buttons) ── */
         rename: string;
-        move: string;
         delete: string;
         deleteConfirm: string;
         changeFolder: string;
         changeFolderAria: (folder: string) => string;
+        /** Move-dialog hint: the deck will be moved to the chosen folder. */
+        folderMoveHint: (deckName: string) => string;
         renameDeck: string;
         renameDeckAria: (name: string) => string;
         newDeckName: string;
-        newDeckFolder: string;
 
         /* ── Sets (home section, set page, set sessions) ── */
         /** Home section label. */

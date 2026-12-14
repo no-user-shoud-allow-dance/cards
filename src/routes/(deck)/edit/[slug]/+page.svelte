@@ -3,16 +3,14 @@
     import { resolve } from "$app/paths";
     import {
         Button,
-        Card,
         Chip,
         DeckPreview,
         DeckSourceEditor,
+        FolderPickerDialog,
         ImageIcon,
         IMAGE_ACCEPT,
         Spinner,
-        TextInput,
         decks,
-        folderLabel,
         storeImageToken,
     } from "#components";
     import type { LoadedDeck } from "#components";
@@ -37,10 +35,9 @@
     let busy = $state(false);
     let saveError = $state<string | null>(null);
 
-    // Save flow: "Speichern" first switches to the folder-choosing scene;
+    // Save flow: "Speichern" first switches to the folder-choosing dialog;
     // only the confirm there persists content + folder.
     let choosingFolder = $state(false);
-    let folderValue = $state("");
 
     // H14: the error strip lives at the bottom of the editor pane and
     // scrolls into view when errors appear/change.
@@ -125,7 +122,7 @@
     }
 
     // "Speichern": a draft picks its folder on the first save (the
-    // overlay); a saved deck keeps its folder and persists directly.
+    // dialog); a saved deck keeps its folder and persists directly.
     function save(): void {
         saveError = null;
         if (errors.length > 0) {
@@ -133,7 +130,6 @@
             return;
         }
         if (deck.folders.includes(core.DRAFT_FOLDER)) {
-            folderValue = folderLabel(deck.folders);
             choosingFolder = true;
             return;
         }
@@ -160,12 +156,6 @@
             busy = false;
             choosingFolder = false;
         }
-    }
-
-    // The folder scene's confirm: persist content, then move the deck to
-    // the chosen folder — the `#drafts` tag is dropped on the first save.
-    function confirmSave(): void {
-        void persist({ folder: folderValue });
     }
 </script>
 
@@ -276,32 +266,16 @@
         </Button>
     </div>
 
-    {#if choosingFolder}
-        <!-- H14: the folder-choosing save step is an overlay dialog — the
-             markdown stays visible behind it. -->
-        <div class="folder-overlay">
-            <Card class="folder-scene" padding="lg" aria-label={UI.folderChooseTitle}>
-                <h2 class="scene-title">{UI.folderChooseTitle}</h2>
-                <p class="scene-hint">{UI.folderChooseHint(deck.name)}</p>
-                <TextInput label={UI.folderInputLabel} id="save-folder" bind:value={folderValue} />
-                <div class="scene-actions">
-                    <Button
-                        variant="primary"
-                        onclick={confirmSave}
-                        disabled={!folderValue.trim()}
-                        {busy}
-                        busyLabel={UI.busySaving}
-                    >
-                        {UI.saveAction}
-                    </Button>
-                    <Button onclick={() => (choosingFolder = false)}>{UI.backToEditor}</Button>
-                </div>
-                {#if saveError}
-                    <p class="note-error">{saveError}</p>
-                {/if}
-            </Card>
-        </div>
-    {/if}
+    <!-- H14: the folder-choosing save step floats over the editor as an
+         overlay dialog — the markdown stays visible behind it. -->
+    <FolderPickerDialog
+        bind:open={choosingFolder}
+        title={UI.folderChooseTitle}
+        hint={UI.folderChooseHint(deck.name)}
+        folders={decks.simpleFolders}
+        {busy}
+        onselect={(folder) => void persist({ folder })}
+    />
 </div>
 
 <style lang="postcss">
@@ -315,48 +289,6 @@
         min-height: calc(100dvh - var(--header-h) - var(--footer-h));
         margin-inline: 0;
         padding: 0rem clamp(1rem, 2.5dvw, 2.5rem) 2rem;
-    }
-
-    /* H14: the folder-choosing save step floats over the editor as an
-       overlay — the markdown context stays visible behind it. */
-    .folder-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 40;
-
-        display: grid;
-        place-items: center;
-
-        padding: 1rem;
-
-        background: var(--backdrop);
-    }
-
-    :global(.folder-scene) {
-        width: min(100%, 32rem);
-    }
-
-    .scene-title {
-        margin: 0 0 0.4rem;
-        font-size: 1.15rem;
-        font-weight: 600;
-    }
-
-    .scene-hint {
-        margin: 0 0 1rem;
-
-        color: var(--text-muted);
-        font-size: var(--fs-3);
-        line-height: 1.6;
-    }
-
-    .scene-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.75rem;
-
-        margin-top: 1.1rem;
     }
 
     .header-actions {
