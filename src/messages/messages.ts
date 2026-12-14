@@ -82,6 +82,8 @@ export interface Messages {
         draftName: (n: number) => string;
         pureMode: string;
         pureModeDefault: string;
+        /** Set pure-mode switch hint, shown only while the members are mixed. */
+        pureModeMixedHint: string;
         /** Toggle: learn this deck reversed (back→front). */
         reverseLearning: string;
         /** Direction state line of a deck, e.g. „Richtung: umgekehrt". */

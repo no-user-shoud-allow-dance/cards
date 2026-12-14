@@ -326,10 +326,11 @@ class DecksFacade {
     }
 
     /**
-     * Sets or removes the deck's pure-mode override in its kk-state
-     * record (`true` overrides, `false` falls back to the global
-     * settings default). The compiled deck flips `pureModeEnabled`
-     * reactively.
+     * Writes the deck's pure-mode override in its kk-state record —
+     * three-valued: `true` pins pure mode on, `false` pins it off
+     * (it sticks against a default-on global setting); only an
+     * absent override follows the default. The compiled deck flips
+     * `pureModeEnabled` reactively.
      */
     async setPureMode(slug: string, value: boolean): Promise<void> {
         await learningStore.setPureMode(slug, value);

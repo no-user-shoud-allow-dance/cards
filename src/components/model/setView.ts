@@ -28,6 +28,12 @@ export interface SetDeckSummary {
     learnedCount: number;
     studyTimeMs: number;
     hasErrors: boolean;
+    /**
+     * The member's compiled effective pure mode (its own override or
+     * the global default) — the set switch's aggregate derives from
+     * this, display stays per card.
+     */
+    pureModeEnabled: boolean;
 }
 
 /** A set joined with its member decks — the shape study sessions consume. */
@@ -97,6 +103,7 @@ export function compileLoadedSet(record: SetRecord, memberDecks: LoadedDeck[]): 
         learnedCount: deck.cards.filter((card) => boxOfCard(card) === BOX_COUNT).length,
         studyTimeMs: deck.studyTimeMs,
         hasErrors: deck.errors.length > 0,
+        pureModeEnabled: deck.pureModeEnabled,
     }));
     return {
         slug: record.slug,

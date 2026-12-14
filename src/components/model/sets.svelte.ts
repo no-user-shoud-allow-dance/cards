@@ -158,6 +158,23 @@ class SetsFacade {
     }
 
     /**
+     * Writes the pure-mode override of every member deck — the set
+     * switch's bulk write (#44). One per-deck write per member: the
+     * override stays in the members' own kk-state records, there is
+     * no set-level state (a member added later keeps its own mode,
+     * so the switch may go in-between again). Ghost members drop
+     * out; unknown slug, empty set: no-op. Errors propagate to the
+     * caller's boundary toast.
+     */
+    async setPureMode(slug: string, value: boolean): Promise<void> {
+        const record = this.#records.get(slug as Slug);
+        if (!record) return;
+        for (const member of this.#membersOf(record)) {
+            await decks.setPureMode(member.slug, value);
+        }
+    }
+
+    /**
      * One [slug, cardIds] learning-write target per member deck, in
      * pick order — ghost members (deleted decks, drafts) drop out, so
      * they never receive a write.

@@ -118,20 +118,20 @@ class LearningStore {
     }
 
     /**
-     * Writes or removes the deck's pure-mode override in its kk-state
-     * record (part of the learning state, like folders). `true` sets
-     * the override, `false` removes it so the global default applies
-     * again. Keeps `updatedAt` untouched: a toggle is no progress
-     * change and must not win remote state merges by timestamp.
+     * Writes the deck's pure-mode override in its kk-state record
+     * (part of the learning state, like folders). Three-valued: an
+     * absent override follows the global settings default, `true`
+     * and `false` both pin the mode — `false` is a real pin, not a
+     * fall-back-to-default, so an off-toggle sticks against a
+     * default-on setting. Keeps `updatedAt` untouched: a toggle is
+     * no progress change and must not win remote state merges by
+     * timestamp.
      */
     async setPureMode(slug: string, value: boolean): Promise<void> {
         const state = await this.#stateFor(slug);
         if (!state) return;
-        if (state.pureMode === (value || undefined)) return;
-        const next: DeckState = { ...state };
-        if (value) next.pureMode = true;
-        else delete next.pureMode;
-        await this.#save(slug, next);
+        if (state.pureMode === value) return;
+        await this.#save(slug, { ...state, pureMode: value });
     }
 
     /**

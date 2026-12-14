@@ -205,6 +205,7 @@ export function problemSessionSource(rows: readonly ProblemRow[], name: string):
         learnedCount: deck.cards.filter((card) => boxOfCard(card) === BOX_COUNT).length,
         studyTimeMs: deck.studyTimeMs,
         hasErrors: deck.errors.length > 0,
+        pureModeEnabled: deck.pureModeEnabled,
     }));
     return {
         slug: PROBLEM_SLUG,

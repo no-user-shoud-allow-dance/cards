@@ -40,8 +40,9 @@ export interface DeckState {
      */
     folders?: FolderName[];
     /**
-     * Device-local pure-mode override for this deck; absent when the
-     * deck follows the global settings default (the reader decides).
+     * Device-local pure-mode override for this deck — three-valued:
+     * absent = the deck follows the global settings default (the
+     * reader decides), `true` = pinned on, `false` = pinned off.
      * Persisted in this very record (kk-state) because it is
      * device-local, exactly like folders — it never travels on the
      * sync or share wire.
