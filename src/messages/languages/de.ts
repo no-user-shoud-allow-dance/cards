@@ -162,6 +162,7 @@ export const de: Messages = {
         foldersHeading: "Ordner",
         foldersSubtitle: "Wähle einen Stapel zum Lernen.",
         draftsHeading: "Entwürfe",
+        draftBadge: "Entwurf",
         archiveHeading: "Archiv",
         deckCountLabel: (n) => (n === 1 ? "1 Stapel" : `${n} Stapel`),
         createDeck: "Stapel erstellen",
@@ -235,6 +236,13 @@ export const de: Messages = {
         newDeckName: "Neuer Name des Stapels",
         archive: "Archivieren",
         unarchive: "Aus dem Archiv holen",
+
+        /* ── Stapel umbenennen (/rename) ── */
+        renameTitle: "Stapel umbenennen",
+        renameSubtitle:
+            "Benenne mehrere Stapel in einem Rutsch um. Fortschritt und Ordner bleiben erhalten.",
+        renameSaveAll: "Alle Änderungen speichern",
+        renameSaved: "Gespeichert.",
 
         /* ── Sets ── */
         setsHeading: "Sets",

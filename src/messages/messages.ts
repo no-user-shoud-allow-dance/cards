@@ -134,6 +134,8 @@ export interface Messages {
         foldersSubtitle: string;
         /** Collapsible drafts section („Entwürfe“) above the folders. */
         draftsHeading: string;
+        /** Singular draft badge (batch-rename rows). */
+        draftBadge: string;
         /** Collapsible archive section below the folders. */
         archiveHeading: string;
         /** Plural-aware „n Stapel" count (section header lines, folder pages). */
@@ -227,6 +229,16 @@ export interface Messages {
         archive: string;
         /** Deck page action: leave the deep archive. */
         unarchive: string;
+
+        /* ── Batch rename page (/rename) ── */
+        /** Page title („Stapel umbenennen“). */
+        renameTitle: string;
+        /** Page subtitle: several decks at once, slug-stable renames. */
+        renameSubtitle: string;
+        /** Save-all action: writes every changed row at once. */
+        renameSaveAll: string;
+        /** Success toast after the save-all. */
+        renameSaved: string;
 
         /* ── Sets (home section, set page, set sessions) ── */
         /** Home section label. */

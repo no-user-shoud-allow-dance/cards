@@ -162,6 +162,7 @@ export const en: Messages = {
         foldersHeading: "Folders",
         foldersSubtitle: "Choose a deck to study.",
         draftsHeading: "Drafts",
+        draftBadge: "Draft",
         archiveHeading: "Archive",
         deckCountLabel: (n) => (n === 1 ? "1 deck" : `${n} decks`),
         createDeck: "Create deck",
@@ -235,6 +236,12 @@ export const en: Messages = {
         newDeckName: "New name of the deck",
         archive: "Archive",
         unarchive: "Unarchive",
+
+        /* ── Rename decks (/rename) ── */
+        renameTitle: "Rename decks",
+        renameSubtitle: "Rename several decks in one go. Progress and folders stay put.",
+        renameSaveAll: "Save all changes",
+        renameSaved: "Saved.",
 
         /* ── Sets ── */
         setsHeading: "Sets",

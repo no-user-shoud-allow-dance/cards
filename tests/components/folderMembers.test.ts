@@ -76,6 +76,7 @@ describe("folderMembers", () => {
                 pinned: true,
                 excluded: true,
                 draft: false,
+                archived: false,
             },
         ]);
     });
