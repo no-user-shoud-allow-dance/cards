@@ -16,6 +16,7 @@
         learned,
         total,
         boxCounts,
+        href,
         overviewCount = 0,
         pinned = false,
         onTogglePin,
@@ -29,6 +30,8 @@
         total: number;
         /** Card count per Leitner box — rendered as the box strip (H5). */
         boxCounts: number[];
+        /** Link target; defaults to the deck's cram route (sets pass theirs). */
+        href?: string;
         /** Cards seen in the overview but never answered; boxCounts excludes them. */
         overviewCount?: number;
         /** Pinned decks keep their place in »Weiter lernen« and show the pin button. */
@@ -39,6 +42,9 @@
         onHide?: () => void;
     } = $props();
 
+    // Sets link into their own cram session; decks into the deck cram route.
+    const link = $derived(href ?? resolve("/(deck)/cram/[slug]", { slug }));
+
     function hideFromContinue(): void {
         onHide?.();
     }
@@ -48,13 +54,7 @@
     }
 </script>
 
-<Card
-    href={resolve("/(deck)/cram/[slug]", { slug })}
-    linkLabel={name}
-    hover
-    padding="md"
-    class="continue-card"
->
+<Card href={link} linkLabel={name} hover padding="md" class="continue-card">
     <div class="continue-body">
         <span class="continue-name">
             <span class="continue-folder">{folder}</span>

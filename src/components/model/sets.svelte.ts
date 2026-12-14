@@ -7,8 +7,13 @@ import type { SetRecord } from "#lib/repositories/setsRepository";
 import { decks } from "#components/model/decks.svelte";
 import { boxOfCard } from "#components/model/display";
 import type { Deck, LoadedDeck } from "#components/model/deckView";
-import { compileLoadedSet, type LoadedSet } from "#components/model/setView";
-
+import {
+    compileLoadedSet,
+    toSetListItem,
+    type LoadedSet,
+    type SetListItem,
+} from "#components/model/setView";
+export type { SetListItem };
 /** One picker row: a pickable deck with its compiled stats. */
 export interface SetPickerRow {
     slug: string;
@@ -17,17 +22,6 @@ export interface SetPickerRow {
     count: number;
     learnedCount: number;
     hasErrors: boolean;
-}
-
-/** One home-section list item — the compiled set reduced to card shape. */
-export interface SetListItem {
-    slug: string;
-    name: string;
-    deckCount: number;
-    cardCount: number;
-    learnedCount: number;
-    totalCount: number;
-    deckType: DeckType | undefined;
 }
 
 /**
@@ -65,16 +59,9 @@ class SetsFacade {
     /** Home-section list items, in stored (creation) order. */
     get sets(): Record<string, SetListItem> {
         const out: Record<string, SetListItem> = {};
-        for (const set of this.#compiled.values()) {
-            out[set.slug] = {
-                slug: set.slug,
-                name: set.name,
-                deckCount: set.decks.length,
-                cardCount: set.cards.length,
-                learnedCount: set.learnedCount,
-                totalCount: set.totalCount,
-                deckType: set.deckType,
-            };
+        for (const record of setsStore.list) {
+            const set = this.#compiled.get(record.slug);
+            if (set) out[set.slug] = toSetListItem(record, set);
         }
         return out;
     }
