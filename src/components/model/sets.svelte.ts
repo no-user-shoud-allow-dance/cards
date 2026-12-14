@@ -1,4 +1,11 @@
-import { DRAFT_FOLDER, parseDeckTitle, type DeckTitle, type Slug } from "#lib/core/deck/identity";
+import {
+    DRAFT_FOLDER,
+    FOLDER_DEFAULT,
+    firstSimpleFolder,
+    parseDeckTitle,
+    type DeckTitle,
+    type Slug,
+} from "#lib/core/deck/identity";
 import type { DeckType } from "#lib/core/deck/document";
 import type { CardId } from "#lib/core/deck/ids";
 import { BOX_COUNT } from "#lib/core/learning/leitner";
@@ -23,6 +30,12 @@ export interface SetPickerRow {
     slug: string;
     name: string;
     deckType: DeckType;
+    /**
+     * The deck's first simple folder (»Eigene« fallback) — the
+     * picker's group heading. Defense only: saved decks always
+     * carry a simple folder.
+     */
+    folder: string;
     count: number;
     learnedCount: number;
     hasErrors: boolean;
@@ -194,8 +207,9 @@ class SetsFacade {
 
     /**
      * The picker's compiled rows: every pickable deck with its card
-     * count, learned count and error marker — the set page's and the
-     * create form's pickers render the same list.
+     * count, learned count, error marker and folder (the group
+     * heading) — the set page's and the create form's pickers
+     * render the same list.
      */
     get pickerRows(): SetPickerRow[] {
         return this.decksForPicker().map((deck) => {
@@ -205,6 +219,7 @@ class SetsFacade {
                 slug: deck.slug,
                 name: deck.name,
                 deckType: deck.deckType,
+                folder: firstSimpleFolder(deck.folders) ?? FOLDER_DEFAULT,
                 count: cards.length,
                 learnedCount: cards.filter((card) => boxOfCard(card) === BOX_COUNT).length,
                 hasErrors: (loaded?.errors.length ?? 0) > 0,

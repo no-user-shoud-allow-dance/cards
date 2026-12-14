@@ -1,11 +1,12 @@
 import { BOX_COUNT } from "#lib/core/learning/leitner";
-import { DRAFT_FOLDER } from "#lib/core/deck/identity";
+import { DRAFT_FOLDER, FOLDER_DEFAULT } from "#lib/core/deck/identity";
 import type { CardId } from "#lib/core/deck/ids";
 import type { EpochMs } from "#lib/core/primitives";
 import type { DeckType } from "#lib/core/deck/document";
 import type { SetRecord } from "#lib/repositories/setsRepository";
 import { boxOfCard } from "#components/model/display";
 import type { FlashCard, LoadedDeck } from "#components/model/deckView";
+import type { SetPickerRow } from "#components/model/sets.svelte";
 
 /**
  * View model for sets — the compiled counterpart of `LoadedDeck`. A set
@@ -149,4 +150,33 @@ export function toSetListItem(record: SetRecord, set: LoadedSet): SetListItem {
         deckType: set.deckType,
         createdAt: record.createdAt,
     };
+}
+
+/** One picker folder group: the heading label plus its rows. */
+export interface SetPickerGroup {
+    folder: string;
+    rows: SetPickerRow[];
+}
+
+/**
+ * Groups the picker's rows under their folder headings (#49) — pure
+ * presentation, so the flat rows stay the facade's contract and both
+ * picker surfaces get the groups for free. Folder keys are
+ * locale-sorted (home-page parity); the within-group order (the
+ * facade's newest-first) is preserved, and locked-out or checked rows
+ * stay in their folder group. An empty folder label can never become
+ * a heading: the facade never produces one (»Eigene« fallback), and
+ * the helper defends anyway.
+ */
+export function groupRowsByFolder(rows: readonly SetPickerRow[]): SetPickerGroup[] {
+    const groups = new Map<string, SetPickerRow[]>();
+    for (const row of rows) {
+        const folder = row.folder || FOLDER_DEFAULT;
+        const list = groups.get(folder) ?? [];
+        list.push(row);
+        groups.set(folder, list);
+    }
+    return [...groups.entries()]
+        .map(([folder, groupRows]) => ({ folder, rows: groupRows }))
+        .sort((a, b) => a.folder.localeCompare(b.folder));
 }
