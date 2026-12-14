@@ -30,29 +30,26 @@
 </div>
 
 <style lang="postcss">
-    /* Gallery instead of a grid: CSS columns place the cards in three
-       masonry columns; each card keeps its natural (possibly different)
-       height and rows never align across columns. Cards are child
-       component roots, hence the anchored :global. */
+    /* H18: the deck grid fills row-wise in reading order — DOM order
+       maps left → right, top → bottom. Cards keep their natural
+       (possibly different) heights (align-items: start, no stretching);
+       3/2/1 columns at 900/540 px. */
     .deck-grid {
-        columns: 3;
-        column-gap: 0.8rem;
-
-        & :global(.deck-card) {
-            break-inside: avoid;
-            margin-bottom: 0.8rem;
-        }
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+        gap: 0.8rem;
     }
 
     @media (max-width: 900px) {
         .deck-grid {
-            columns: 2;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
     @media (max-width: 540px) {
         .deck-grid {
-            columns: 1;
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 </style>

@@ -1,8 +1,8 @@
 # NSC — Design language, H-index
 
-The collected H1–H17 design decisions with their component references — the design language written down. Component comments cite `H<n>` as shorthand; **this file is the definition**. The index was built by scanning every `H<n>` comment in the tree (the design-language audit, issue #14, references it for its report).
+The collected H1–H18 design decisions with their component references — the design language written down. Component comments cite `H<n>` as shorthand; **this file is the definition**. The index was built by scanning every `H<n>` comment in the tree (the design-language audit, issue #14, references it for its report).
 
-verified: 2026-12-13 — re-verify (re-scan) when design decisions change.
+verified: 2026-12-14 — re-verify (re-scan) when design decisions change.
 
 ## How to use it
 
@@ -31,6 +31,7 @@ verified: 2026-12-13 — re-verify (re-scan) when design decisions change.
 | H15 | On screen the print preview is an A4-proportioned paper sheet — screen-only chrome; the printed page itself carries none of it.                                                                                         | `src/routes/(deck)/print/[slug]/+page.svelte:102`, `src/routes/(deck)/print/[slug]/+page.svelte:237`                                                                                                                                                    |
 | H16 | Grading feedback is a flash on the card edge for ~150 ms (box-shadow transition, no keyframes; the caller clears the class).                                                                                            | `src/routes/(deck)/cram/[slug]/+page.svelte:53`, `src/components/learning/FlashCard.svelte:46`, `src/components/learning/FlashCard.svelte:204`                                                                                                          |
 | H17 | One empty state: icon + one-line message + optional action; the loading spinner appears only after a delay, so fast loads never flash it.                                                                               | `src/components/shared/ui/EmptyState.svelte:5`, `src/components/shared/ui/ReadyGate.svelte:13`                                                                                                                                                          |
+| H18 | The deck grid fills row-wise in reading order (left → right, top → bottom); cards keep their natural heights (`align-items: start`, no stretching), 3/2/1 columns at 900/540 px.                                        | `src/components/home/DeckGrid.svelte:37`                                                                                                                                                                                                                |
 
 ## Reading the tokens
 

@@ -2,7 +2,7 @@
 
 NSC is a local-first flashcard app for vocabulary learning (Latin, Ancient Greek, English) built on the Leitner spaced-repetition system. All learning data — decks, per-card learning state, settings — lives in the user's browser; there are no accounts. The only server is a pseudonymized, encrypted share-link KV endpoint.
 
-This is the architectural map for agents working on the codebase. It complements `AGENTS.md` (the binding working rules) and answers: _where does code live, and which file governs which task?_ What the concepts _mean_ is `docs/domain.md`; commits, branches and PRs are `docs/git.md`; the plan workflow is `docs/plans.md`; the numbered design decisions (H1–H17) are `docs/design-h.md`.
+This is the architectural map for agents working on the codebase. It complements `AGENTS.md` (the binding working rules) and answers: _where does code live, and which file governs which task?_ What the concepts _mean_ is `docs/domain.md`; commits, branches and PRs are `docs/git.md`; the plan workflow is `docs/plans.md`; the numbered design decisions (H1–H18) are `docs/design-h.md`.
 
 verified: 2026-12-14 — re-verify and bump this date when you change what this file describes.
 
