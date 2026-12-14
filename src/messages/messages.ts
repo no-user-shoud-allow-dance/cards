@@ -555,6 +555,11 @@ export interface Messages {
         /** Upload format hint, split around the code spans. */
         uploadFormatA: string;
         uploadFormatB: string;
+        /** Batch upload (#54): summary toast (created count) + result rows. */
+        uploadBatchSummary: (n: number) => string;
+        uploadResultCreated: string;
+        uploadResultInvalid: string;
+        uploadResultWrongType: string;
 
         /* ── Protocol redirect pages ── */
         openingLink: string;

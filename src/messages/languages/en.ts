@@ -555,6 +555,10 @@ export const en: Messages = {
         fileReadFailed: "The file could not be read.",
         uploadFormatA: "Format: one line ",
         uploadFormatB: " and one line per card ",
+        uploadBatchSummary: (n) => `${n} decks created as drafts.`,
+        uploadResultCreated: "Draft created",
+        uploadResultInvalid: "Unreadable — upload it on its own to inspect it in the editor.",
+        uploadResultWrongType: "Not a .md file.",
 
         /* ── Protocol redirect pages ── */
         openingLink: "Opening link …",

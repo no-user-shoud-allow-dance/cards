@@ -558,6 +558,10 @@ export const de: Messages = {
         fileReadFailed: "Die Datei konnte nicht gelesen werden.",
         uploadFormatA: "Format: eine Zeile ",
         uploadFormatB: " und pro Karte eine Zeile ",
+        uploadBatchSummary: (n) => `${n} Stapel als Entwurf angelegt.`,
+        uploadResultCreated: "Entwurf angelegt",
+        uploadResultInvalid: "Nicht lesbar – bitte einzeln hochladen, um ihn im Editor zu prüfen.",
+        uploadResultWrongType: "Keine .md-Datei.",
 
         /* ── Protocol redirect pages ── */
         openingLink: "Link wird geöffnet …",

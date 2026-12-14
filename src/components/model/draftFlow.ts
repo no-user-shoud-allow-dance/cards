@@ -2,6 +2,7 @@ import { goto } from "$app/navigation";
 import { resolve } from "$app/paths";
 import { decks } from "#components";
 import { resolveDraft } from "#components/model/draftNaming";
+import { isMarkdownFile } from "#components/model/markdownFiles";
 import { core, stashDraftDeck, toastStore } from "#lib";
 import { UI } from "#messages/locale.svelte";
 
@@ -77,4 +78,31 @@ export async function startDraft(content: string | null, fallbackName?: string):
     const draftName = decks.nextDraftName();
     if (content !== null) return draftFromContent(content, fallbackName ?? "", draftName);
     return draftFromTemplate(draftName);
+}
+
+/** One file's batch outcome: created (with its editor slug) or failed by reason. */
+export type DraftFileResult =
+    { ok: true; slug: string } | { ok: false; reason: "read" | "type" | "parse" };
+
+/**
+ * The batch-upload creation step (#54): one readable .md file becomes
+ * a draft deck in "Drafts" with #55's naming (own `# Titel`, else the
+ * filename stem, else `Draft-{n}`) — no redirect, no stash. Foreign
+ * types (`type`) and unreadable (`read`) or unparseable (`parse`)
+ * files create nothing; the upload page lists them per file. An
+ * invalid file is recovered by uploading it on its own: the single
+ * path stashes the source and opens the editor with the parse errors.
+ */
+export async function createDraftFromFile(file: File): Promise<DraftFileResult> {
+    if (!isMarkdownFile(file)) return { ok: false, reason: "type" };
+    let content: string;
+    try {
+        content = await file.text();
+    } catch {
+        return { ok: false, reason: "read" };
+    }
+    await decks.init();
+    const { source } = resolveDraft(content, file.name, decks.nextDraftName());
+    const result = await decks.createDraft(source);
+    return result.deck ? { ok: true, slug: result.deck.slug } : { ok: false, reason: "parse" };
 }

@@ -9,7 +9,7 @@ Ein **Stapel** ist eine Sammlung von Karteikarten – zum Beispiel eine Lektion 
 ## Stapel anlegen
 
 - **Erstellen** – über die Schaltfläche „Stapel erstellen" auf der Startseite. Du schreibst die Karten direkt in der App.
-- **Hochladen** – eine Markdown-Datei (`.md`) von deinem Gerät hochladen. Hat die Datei eine eigene Überschrift (`# Titel`), wird sie der Name des Stapels; ohne Überschrift wird der Dateiname (ohne Endung) verwendet. Der Stapel landet als Entwurf im Ordner „Drafts“. Das Format ist im Kapitel [Deck-Format](/docs/05-deck-format) beschrieben.
+- **Hochladen** – eine Markdown-Datei (`.md`) von deinem Gerät hochladen. Hat die Datei eine eigene Überschrift (`# Titel`), wird sie der Name des Stapels; ohne Überschrift wird der Dateiname (ohne Endung) verwendet. Der Stapel landet als Entwurf im Ordner „Drafts“. Mehrere Dateien kannst du auf einmal auswählen: Jede lesbare Datei wird als eigener Entwurf angelegt, und die Seite listet das Ergebnis pro Datei auf. Nicht lesbare Dateien lädst du einzeln hoch, um sie im Editor zu prüfen. Das Format ist im Kapitel [Deck-Format](/docs/05-deck-format) beschrieben.
 - **Importieren** – einen geteilten Link oder QR-Code eines Stapels öffnen.
 
 Verlässt du den **Editor** mit ungespeicherten Änderungen, fragt NSC nach – Verwerfen passiert nie versehentlich.
