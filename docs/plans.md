@@ -2,7 +2,7 @@
 
 How designs, audits and bugs are planned and tracked in this repo: **as GitHub issues, not as files**. Plans never enter git; the repo keeps only reference docs. This page supersedes the former in-repo plan library — the issues migration (#16) moved every plan wholesale into the tracker, and the pinned index issue (#21) replaced the library's navigation tools.
 
-verified: 2026-12-13 — re-verify and bump this date when the tracker conventions change.
+verified: 2026-12-13 (tracker is English-language, per `docs/workflow.md`) — re-verify and bump this date when the tracker conventions change.
 
 ## Issue kinds and labels
 
@@ -19,7 +19,7 @@ Title prefixes: „Plan: …", „Bug: …", „Feature: …", „Index: …". S
 
 ## Filing: the YAML issue forms
 
-New issues are filed through the forms in `.github/ISSUE_TEMPLATE/` — never as blank issues:
+New issues are filed through the forms in `.github/ISSUE_TEMPLATE/` — never as blank issues. Issues, PRs and comments are written in **English** (quoted German UI strings stay German) — the full language matrix is `docs/workflow.md`:
 
 - `.github/ISSUE_TEMPLATE/plan.yaml` — the „Plan" form; enforces the house format below.
 - `.github/ISSUE_TEMPLATE/bug_report.yaml` — repro, expectation, evidence.

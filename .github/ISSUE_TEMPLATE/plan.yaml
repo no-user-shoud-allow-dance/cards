@@ -5,6 +5,8 @@ body:
     - type: markdown
       attributes:
           value: |
+              **Language: English** — issues, PRs and comments are written in English; quoted German UI strings stay German.
+
               ## The house plan format
 
               A plan issue carries the **full design plan**. The house format (mirrored from the ten existing plans):

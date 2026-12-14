@@ -2,7 +2,7 @@
 
 How commits, branches, PRs and releases work in this repo — and the blast-radius rules an agent must never improvise. This is a **fresh system, designed as of issue #15**: the old history below the switchover stays untouched; the rules apply from the switchover on.
 
-verified: 2026-12-13 — re-verify and bump this date when the workflow changes.
+verified: 2026-12-13 (tracker is English-language, per `docs/workflow.md`) — re-verify and bump this date when the workflow changes.
 
 ## Integration history
 
@@ -25,10 +25,11 @@ verified: 2026-12-13 — re-verify and bump this date when the workflow changes.
 ## PR flow
 
 1. Draft the PR early; keep PRs small — one plan step-batch each, reviewable in one sitting.
-2. CI must be green: `bun run lint && bun run check && bun test` (plus `bun run docs` when documentation changed).
-3. PR description: what and why, plan issue link, verification output, the filled documentation-impact section of the plan.
-4. Review, then merge with the normative merge-commit subject. Delete the branch afterwards.
-5. Close the loop: „Fixes #N" in the PR body flips the plan issue to implemented; the pinned index issue (#21) board gets its update; the plan's documentation-impact items ship with the merge.
+2. Issues and PRs are written in **English** (quoted German UI strings stay German) — the full language matrix is `docs/workflow.md`.
+3. CI must be green: `bun run lint && bun run check && bun test` (plus `bun run docs` when documentation changed).
+4. PR description: what and why, plan issue link, verification output, the filled documentation-impact section of the plan.
+5. Review, then merge with the normative merge-commit subject. Delete the branch afterwards.
+6. Close the loop: „Fixes #N" in the PR body flips the plan issue to implemented; the pinned index issue (#21) board gets its update; the plan's documentation-impact items ship with the merge.
 
 ## Releases
 

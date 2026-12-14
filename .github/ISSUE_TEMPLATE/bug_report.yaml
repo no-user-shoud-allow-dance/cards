@@ -5,6 +5,8 @@ body:
     - type: markdown
       attributes:
           value: |
+              **Language: English** — issues, PRs and comments are written in English; quoted German UI strings stay German.
+
               Thanks for taking the time to report a defect.
               Plain language is fine — you don't need to know the codebase. The last field is optional and aimed at agent sessions working in this repo.
     - type: textarea
