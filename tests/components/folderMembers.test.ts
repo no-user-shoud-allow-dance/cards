@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { DRAFT_FOLDER, FOLDER_DEFAULT, SPECIAL_FOLDERS } from "#lib/core/deck/identity";
 import type { Deck } from "#components/model/deckView";
-import { folderMembers } from "#components/model/folderMembers";
+import {
+    folderMembers,
+    specialFolderKeyOf,
+    specialFolderMembers,
+} from "#components/model/folderMembers";
 
 /** Minimal compiled-deck fixture — only the fields the derivation reads. */
 function deck(overrides: Partial<Deck> & Pick<Deck, "slug" | "folders">): Deck {
@@ -79,5 +83,51 @@ describe("folderMembers", () => {
                 archived: false,
             },
         ]);
+    });
+});
+
+// The special pages' key whitelist and member derivations: the two
+// sections exist, everything else is the empty state.
+describe("specialFolderKeyOf", () => {
+    test("the two special sections parse, everything else is null", () => {
+        expect(specialFolderKeyOf("drafts")).toBe("drafts");
+        expect(specialFolderKeyOf("archive")).toBe("archive");
+        expect(specialFolderKeyOf("x")).toBeNull();
+        expect(specialFolderKeyOf("Entwürfe")).toBeNull();
+        expect(specialFolderKeyOf("#drafts")).toBeNull();
+        expect(specialFolderKeyOf("")).toBeNull();
+    });
+});
+
+describe("specialFolderMembers", () => {
+    test("drafts: only #drafts decks, newest first, rows flagged draft", () => {
+        const decks = [
+            deck({ slug: "old", folders: [DRAFT_FOLDER], createdAt: 100 }),
+            deck({ slug: "new", folders: [DRAFT_FOLDER], createdAt: 200 }),
+            deck({ slug: "saved", folders: ["Latein"] }),
+            deck({ slug: "archived", folders: [SPECIAL_FOLDERS.archive] }),
+        ];
+        const rows = specialFolderMembers(decks, "drafts");
+        expect(rows.map((d) => d.slug)).toEqual(["new", "old"]);
+        expect(rows.every((d) => d.draft)).toBe(true);
+    });
+
+    test("archive: only #archive decks, newest first, rows flagged archived", () => {
+        const decks = [
+            deck({ slug: "old", folders: [SPECIAL_FOLDERS.archive], createdAt: 100 }),
+            deck({ slug: "new", folders: [SPECIAL_FOLDERS.archive], createdAt: 200 }),
+            deck({ slug: "saved", folders: ["Latein"] }),
+            deck({ slug: "draft", folders: [DRAFT_FOLDER] }),
+        ];
+        const rows = specialFolderMembers(decks, "archive");
+        expect(rows.map((d) => d.slug)).toEqual(["new", "old"]);
+        expect(rows.every((d) => d.archived)).toBe(true);
+    });
+
+    test("empty sections stay empty — no fallback, no members of the other kind", () => {
+        expect(specialFolderMembers([], "drafts")).toEqual([]);
+        expect(
+            specialFolderMembers([deck({ slug: "a", folders: [FOLDER_DEFAULT] })], "archive")
+        ).toEqual([]);
     });
 });

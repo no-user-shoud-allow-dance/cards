@@ -6,6 +6,7 @@ import { page } from "$app/state";
 export type RouteKind =
     | "home"
     | "folder"
+    | "specialFolder"
     | "deck"
     | "draft"
     | "cram"
@@ -38,6 +39,7 @@ const isPrintPath = $derived(/^\/print\/[^/]+(\/|$)/.test(path));
 const kind = $derived.by((): RouteKind => {
     if (path === "/") return "home";
     if (path.startsWith("/folder/")) return "folder";
+    if (path.startsWith("/sfolder/")) return "specialFolder";
     if (path.startsWith("/sets/")) {
         if (/^\/sets\/[^/]+\/overview(\/|$)/.test(path)) return "setOverview";
         if (/^\/sets\/[^/]+\/cram(\/|$)/.test(path)) return "setCram";
@@ -134,5 +136,9 @@ export const route = {
     /** The folder name of /folder/[name] pages (the exact, decoded name). */
     get folderName() {
         return page.params.name ?? "";
+    },
+    /** The section key of /sfolder/[key] pages (the raw, decoded key). */
+    get specialFolderKey() {
+        return page.params.key ?? "";
     },
 };

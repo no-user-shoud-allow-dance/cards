@@ -268,9 +268,11 @@
             <!-- Drafts are unfinished work (finish or discard in the
                  editor), so their section sits above the finished
                  library. Expansion persists under the literal `#drafts`
-                 name — special names can never collide with user folders. -->
+                 name — special names can never collide with user
+                 folders. The title links to the drafts page (#60). -->
             <FolderSection
                 folder={UI.draftsHeading}
+                href={resolve("/sfolder/[key]", { key: "drafts" })}
                 decks={groups.drafts}
                 onTogglePin={togglePin}
                 opened={foldersStore.openedOf(String(core.DRAFT_FOLDER))}
@@ -296,6 +298,7 @@
         {#each groups.folders as folder (folder.folder)}
             <FolderSection
                 folder={folder.folder}
+                href={resolve("/folder/[name]", { name: encodeURIComponent(folder.folder) })}
                 decks={folder.decks}
                 onTogglePin={togglePin}
                 opened={foldersStore.openedOf(folder.folder)}
@@ -307,9 +310,11 @@
             <!-- Archived decks are retired from every learning surface
                  (home, »Weiterlernen«, sets); this section is the way
                  back — unarchive on the deck page. Expansion persists
-                 under the literal `#archive` name (the drafts pattern). -->
+                 under the literal `#archive` name (the drafts pattern).
+                 The title links to the archive page (#60). -->
             <FolderSection
                 folder={UI.archiveHeading}
+                href={resolve("/sfolder/[key]", { key: "archive" })}
                 decks={groups.archived}
                 onTogglePin={togglePin}
                 opened={foldersStore.openedOf(String(core.SPECIAL_FOLDERS.archive))}

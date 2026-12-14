@@ -29,8 +29,13 @@ export * from "#components/model/display";
 export * from "#components/model/print";
 export { route } from "#components/model/route.svelte";
 export type { RouteKind } from "#components/model/route.svelte";
-export { folderMembers, deckInfoOf } from "#components/model/folderMembers";
-export type { DeckInfo } from "#components/model/folderMembers";
+export {
+    folderMembers,
+    specialFolderKeyOf,
+    specialFolderMembers,
+    deckInfoOf,
+} from "#components/model/folderMembers";
+export type { DeckInfo, SpecialFolderKey } from "#components/model/folderMembers";
 export { groupDecksByFolder } from "#components/model/deckGroups";
 export type { DeckGroup, DeckGroups } from "#components/model/deckGroups";
 export { provideSettingsReady, useSettingsReady } from "#components/model/settingsReady.svelte";
