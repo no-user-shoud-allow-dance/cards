@@ -1,7 +1,8 @@
 /**
  * Shared helpers for the study sessions (cram + overview) and the
- * learning-time tracking: keyboard-target guards and the action-key
- * detection used to reset the inactivity pause.
+ * learning-time tracking: keyboard-target guards, the click-time
+ * selection guard, and the action-key detection used to reset the
+ * inactivity pause.
  */
 
 /** True when the event target is an editable element — typing must not be intercepted. */
@@ -15,6 +16,19 @@ export function isEditableTarget(target: EventTarget | null): boolean {
 /** True when the event target is a button or link — native activation must win. */
 export function isOnControl(target: EventTarget | null): boolean {
     return target instanceof HTMLElement && target.closest("button, a") !== null;
+}
+
+/** Minimal structural view of a DOM `Selection` — real selections satisfy it. */
+export interface SelectionLike {
+    readonly isCollapsed: boolean;
+}
+
+/**
+ * True when a text selection is active (drag-select or double-click
+ * word select): the card click must then be a no-op, not a flip.
+ */
+export function nonCollapsedSelection(selection: SelectionLike | null): boolean {
+    return selection !== null && !selection.isCollapsed;
 }
 
 /**
