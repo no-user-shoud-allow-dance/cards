@@ -53,7 +53,8 @@ function isStateRecord(value: unknown): value is StateRecord {
         (s.folders === undefined ||
             (Array.isArray(s.folders) && s.folders.every((f) => typeof f === "string"))) &&
         // Same story as folders: an absent pure-mode override follows
-        // the global settings default.
+        // the global settings default; a stored boolean (`true` or
+        // `false`) pins the mode.
         (s.pureMode === undefined || typeof s.pureMode === "boolean") &&
         typeof s.cards === "object" &&
         s.cards !== null
