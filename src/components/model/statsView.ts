@@ -1,5 +1,6 @@
 import { BOX_COUNT } from "#lib/core/learning/leitner";
 import { problemCards } from "#lib/core/learning/stats";
+import { firstSimpleFolder, FOLDER_DEFAULT } from "#lib/core/deck/identity";
 import { dayKeyAdd, dayKeyWeekday, type DayKey } from "#lib/core/primitives";
 import type { DailyStat } from "#lib/repositories/statsRepository";
 import { boxOfCard } from "#components/model/display";
@@ -201,6 +202,9 @@ export function problemSessionSource(rows: readonly ProblemRow[], name: string):
     const decks: SetDeckSummary[] = memberDecks.map((deck) => ({
         slug: deck.slug,
         name: deck.name,
+        // Same join as compileLoadedSet — the summary contract carries
+        // the folder (#52); a remediation source just never renders it.
+        folder: firstSimpleFolder(deck.folders) ?? FOLDER_DEFAULT,
         count: deck.cards.length,
         learnedCount: deck.cards.filter((card) => boxOfCard(card) === BOX_COUNT).length,
         studyTimeMs: deck.studyTimeMs,

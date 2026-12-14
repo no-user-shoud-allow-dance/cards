@@ -153,6 +153,8 @@ describe("problemSessionSource", () => {
             {
                 slug: SLUG_A,
                 name: "A",
+                // The fixture decks carry no folders — »Eigene« (#52).
+                folder: "Eigene",
                 count: 2,
                 learnedCount: 0,
                 studyTimeMs: 0,
@@ -163,6 +165,7 @@ describe("problemSessionSource", () => {
             {
                 slug: SLUG_B,
                 name: "B",
+                folder: "Eigene",
                 count: 1,
                 learnedCount: 0,
                 studyTimeMs: 0,

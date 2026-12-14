@@ -102,6 +102,18 @@
                             {deck.name}
                         </a>
                         <span class="member-meta">
+                            <!-- The member's folder as a link to its page
+                                 (#47's route) — muted like the meta, the
+                                 member-name hover. -->
+                            <a
+                                class="member-folder"
+                                href={resolve("/folder/[name]", {
+                                    name: encodeURIComponent(deck.folder),
+                                })}
+                                aria-label={UI.openFolderPage(deck.folder)}
+                            >
+                                {deck.folder}
+                            </a>
                             {UI.countCards(deck.count)}
                             {#if deck.learnedCount > 0}
                                 {UI.learnedOf(deck.learnedCount, deck.count)}
@@ -247,6 +259,17 @@
         color: var(--text-muted);
         font-size: var(--fs-2);
         font-weight: 500;
+    }
+
+    /* Muted with the member-name hover — the folder stays meta, the
+       color signals the link. */
+    .member-folder {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            color: var(--primary);
+        }
     }
 
     .member-time {

@@ -176,6 +176,27 @@ describe("compileLoadedSet", () => {
         ]);
         expect(set.decks.map((deck) => deck.pureModeEnabled)).toEqual([true, false, false, true]);
     });
+
+    test("member summaries carry the member's folder (#52)", () => {
+        const inBuch = loadedDeckOf("# A\namo - lieben\n", SLUG_A, {
+            folders: ["#drafts", "Buch"],
+        });
+        const withoutFolder = loadedDeckOf("# B\nhello - hallo\n", SLUG_B, { folders: [] });
+        // A tag-only deck cannot be a member (the facade filters it
+        // upstream) — the compile still defends with »Eigene«.
+        const tagOnly = loadedDeckOf("# C\namo - lieben\n", SLUG_A, { folders: ["#tags"] });
+        const set = compileLoadedSet(setRecordOf([SLUG_A, SLUG_B, SLUG_A]), [
+            inBuch,
+            withoutFolder,
+            tagOnly,
+        ]);
+        // Special folders never win; the fallback is FOLDER_DEFAULT.
+        expect(set.decks.map((deck) => deck.folder)).toEqual([
+            "Buch",
+            FOLDER_DEFAULT,
+            FOLDER_DEFAULT,
+        ]);
+    });
 });
 
 /** A picker row with the given slug + folder; stats are irrelevant here. */

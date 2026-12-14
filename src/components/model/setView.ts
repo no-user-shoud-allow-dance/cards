@@ -1,5 +1,5 @@
 import { BOX_COUNT } from "#lib/core/learning/leitner";
-import { blocksSetMembership, FOLDER_DEFAULT } from "#lib/core/deck/identity";
+import { blocksSetMembership, firstSimpleFolder, FOLDER_DEFAULT } from "#lib/core/deck/identity";
 import type { CardId } from "#lib/core/deck/ids";
 import type { EpochMs } from "#lib/core/primitives";
 import type { DeckType } from "#lib/core/deck/document";
@@ -24,6 +24,12 @@ import type { SetPickerRow } from "#components/model/sets.svelte";
 export interface SetDeckSummary {
     slug: string;
     name: string;
+    /**
+     * The member's first simple folder (»Eigene« fallback) — the member
+     * row's folder link (#52). Defense only: members always carry a
+     * simple folder (the facade admits non-draft decks only).
+     */
+    folder: string;
     /** Cards (learned + unlearned). */
     count: number;
     learnedCount: number;
@@ -100,6 +106,7 @@ export function compileLoadedSet(record: SetRecord, memberDecks: LoadedDeck[]): 
     const decks: SetDeckSummary[] = memberDecks.map((deck) => ({
         slug: deck.slug,
         name: deck.name,
+        folder: firstSimpleFolder(deck.folders) ?? FOLDER_DEFAULT,
         count: deck.cards.length,
         learnedCount: deck.cards.filter((card) => boxOfCard(card) === BOX_COUNT).length,
         studyTimeMs: deck.studyTimeMs,
