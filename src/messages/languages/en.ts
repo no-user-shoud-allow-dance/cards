@@ -161,6 +161,8 @@ export const en: Messages = {
         heroFlipHint: "Flip the card",
         foldersHeading: "Folders",
         foldersSubtitle: "Choose a deck to study.",
+        draftsHeading: "Drafts",
+        deckCountLabel: (n) => (n === 1 ? "1 deck" : `${n} decks`),
         createDeck: "Create deck",
         docsCardTitle: "Documentation",
         docsCardText:

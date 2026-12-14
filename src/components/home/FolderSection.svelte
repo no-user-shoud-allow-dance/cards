@@ -1,6 +1,7 @@
 <script lang="ts">
     import { fade } from "svelte/transition";
     import type { DeckType } from "#lib/core/deck/document";
+    import { UI } from "#messages/locale.svelte";
     import SectionLabel from "#components/shared/ui/SectionLabel.svelte";
     import DeckCard from "#components/home/DeckCard.svelte";
 
@@ -39,7 +40,7 @@
             aria-controls="folder-{folder}"
             onclick={onToggle}
         >
-            <span class="folder-title">{folder} · {decks.length} Stapel</span>
+            <span class="folder-title">{folder} · {UI.deckCountLabel(decks.length)}</span>
             <span class="folder-chevron" class:closed={!opened} aria-hidden="true">▾</span>
         </button>
     </SectionLabel>

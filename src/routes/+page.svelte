@@ -194,9 +194,13 @@
 
     // User-uploaded decks grouped by their simple folder, newest first
     // within a folder. `#special` folders are tags, not sections: decks
-    // without a simple folder fall under the default folder.
+    // without a simple folder fall under the default folder. Drafts
+    // (`#drafts`) are unfinished work — they render in their own
+    // section below, never inside a folder.
     const folders = $derived.by(() => {
-        const sorted = Object.values(decks.decks).sort((a, b) => b.createdAt - a.createdAt);
+        const sorted = Object.values(decks.decks)
+            .filter((deck) => !deck.folders.includes(core.DRAFT_FOLDER))
+            .sort((a, b) => b.createdAt - a.createdAt);
         const groups = new SvelteMap<
             string,
             {
@@ -227,6 +231,23 @@
             .map(([folder, decks]) => ({ folder, decks }))
             .sort((a, b) => a.folder.localeCompare(b.folder));
     });
+
+    // Unsaved drafts (`#drafts`): actionable work, so they lead the
+    // finished library in their own collapsible section — newest first.
+    const drafts = $derived(
+        Object.values(decks.decks)
+            .filter((deck) => deck.folders.includes(core.DRAFT_FOLDER))
+            .sort((a, b) => b.createdAt - a.createdAt)
+            .map((deck) => ({
+                slug: deck.slug,
+                name: deck.name,
+                count: deck.count,
+                deckType: deck.deckType,
+                pinned: deck.folders.includes(core.SPECIAL_FOLDERS.pinned),
+                excluded: deck.folders.includes(core.SPECIAL_FOLDERS.excludeFromContinue),
+                draft: true,
+            }))
+    );
 
     function togglePin(slug: string): void {
         void decks.togglePinned(slug);
@@ -289,11 +310,25 @@
             </section>
         {/if}
 
+        {#if drafts.length > 0}
+            <!-- Drafts are unfinished work (finish or discard in the
+                 editor), so their section sits above the finished
+                 library. Expansion persists under the literal `#drafts`
+                 name — special names can never collide with user folders. -->
+            <FolderSection
+                folder={UI.draftsHeading}
+                decks={drafts}
+                onTogglePin={togglePin}
+                opened={foldersStore.openedOf(String(core.DRAFT_FOLDER))}
+                onToggle={() => void foldersStore.toggle(String(core.DRAFT_FOLDER))}
+            />
+        {/if}
+
         <!-- The hero carries the page's h1; the folders header is an h2. -->
         <PageHeader title={UI.foldersHeading} subtitle={UI.foldersSubtitle} level={2} oneliner
         ></PageHeader>
 
-        {#if folders.length === 0}
+        {#if folders.length === 0 && drafts.length === 0}
             <EmptyState
                 message={UI.emptyHome}
                 action={{ href: resolve("/(io)/upload"), label: UI.emptyHomeAction }}

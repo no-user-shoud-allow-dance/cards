@@ -132,6 +132,10 @@ export interface Messages {
         /** Home hierarchy (H4) + docs card. */
         foldersHeading: string;
         foldersSubtitle: string;
+        /** Collapsible drafts section („Entwürfe“) above the folders. */
+        draftsHeading: string;
+        /** Plural-aware deck count of a section header line. */
+        deckCountLabel: (n: number) => string;
         createDeck: string;
         docsCardTitle: string;
         docsCardText: string;

@@ -161,6 +161,8 @@ export const de: Messages = {
         heroFlipHint: "Karte umdrehen",
         foldersHeading: "Ordner",
         foldersSubtitle: "Wähle einen Stapel zum Lernen.",
+        draftsHeading: "Entwürfe",
+        deckCountLabel: (n) => (n === 1 ? "1 Stapel" : `${n} Stapel`),
         createDeck: "Stapel erstellen",
         docsCardTitle: "Dokumentation",
         docsCardText:

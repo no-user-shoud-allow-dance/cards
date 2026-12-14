@@ -57,6 +57,8 @@ describe("messages locale parity", () => {
             expect(locale.UI.studyTime(3_700_000).length).toBeGreaterThan(0);
             expect(locale.UI.deckTypeLabel("greek").length).toBeGreaterThan(0);
             expect(locale.UI.draftName(2).length).toBeGreaterThan(0);
+            expect(locale.UI.deckCountLabel(1).length).toBeGreaterThan(0);
+            expect(locale.UI.deckCountLabel(3).length).toBeGreaterThan(0);
             expect(locale.UI.tagSessionOf("verb").length).toBeGreaterThan(0);
             expect(locale.SYNC.applied(1, 2, 3).length).toBeGreaterThan(0);
             expect(locale.SYNC.doneMany(3).length).toBeGreaterThan(0);
