@@ -598,7 +598,7 @@ export interface Messages {
         channelTimeout: (seconds: number) => string;
         connectionClosed: string;
         p2pFailed: string;
-        applied: (added: number, merged: number) => string;
+        applied: (added: number, merged: number, sets: number) => string;
         doneOne: string;
         doneMany: (count: number) => string;
         packageInvalid: string;

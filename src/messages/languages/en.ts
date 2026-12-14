@@ -598,7 +598,8 @@ export const en: Messages = {
         connectionClosed: "Connection ended.",
         p2pFailed:
             "No direct connection between the devices possible (TURN relay unreachable) – please connect to the same network as the other device.",
-        applied: (added, merged) => `applied: ${added} new decks, ${merged} merged`,
+        applied: (added, merged, sets) =>
+            `applied: ${added} new decks, ${merged} merged, ${sets} sets applied`,
         doneOne: "Sync done – 1 new deck.",
         doneMany: (count) => `Sync done – ${count} new decks.`,
         packageInvalid: "Sync package invalid.",

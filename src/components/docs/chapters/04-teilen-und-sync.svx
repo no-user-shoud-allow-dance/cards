@@ -23,4 +23,6 @@ Auf der Konto-Seite kannst du zwei deiner Geräte direkt miteinander verbinden:
 2. Auf dem zweiten Gerät scannst du den QR-Code (oder fügst die ID ein) und verbindest.
 3. Beide Geräte tauschen ihre Daten aus: alle Stapel und der Lernfortschritt.
 
+Auch deine **Sets** reisen mit: Die Mitglieds-Stapel werden über den Inhalts-Hash zugeordnet, und wenn dasselbe Set auf beiden Geräten geändert wurde, gewinnt die zuletzt bearbeitete Version.
+
 **Datenschutz dabei:** Beim Verbindungsaufbau hilft kurz ein Signalisierungs-Server (PeerJS) – er sieht nur Verbindungsdaten wie die IP-Adresse, niemals Inhalte. Danach läuft die Übertragung direkt zwischen den beiden Geräten, verschlüsselt über WebRTC. Die Peer-ID (Format `nsc-…`) ist der einzige Zugangsschlüssel. Duplikate werden am Inhalts-Hash erkannt, beim Fortschritt gewinnt die höhere Box; die Lernzeit bleibt auf jedem Gerät lokal. Details stehen in der Datenschutzerklärung im Footer.

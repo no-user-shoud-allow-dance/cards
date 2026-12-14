@@ -602,7 +602,8 @@ export const de: Messages = {
         connectionClosed: "Verbindung beendet.",
         p2pFailed:
             "Keine direkte Verbindung zwischen den Geräten möglich (TURN-Relay nicht erreichbar) – bitte im gleichen Netzwerk wie das andere Gerät verbinden.",
-        applied: (added, merged) => `applied: ${added} neue Stapel, ${merged} zusammengeführt`,
+        applied: (added, merged, sets) =>
+            `applied: ${added} neue Stapel, ${merged} zusammengeführt, ${sets} Sets übernommen`,
         doneOne: "Sync fertig – 1 neuer Stapel.",
         doneMany: (count) => `Sync fertig – ${count} neue Stapel.`,
         packageInvalid: "Sync-Paket ungültig.",

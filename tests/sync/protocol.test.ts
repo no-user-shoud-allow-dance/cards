@@ -4,16 +4,20 @@ import { makeEpochMs } from "#lib/core/primitives";
 import { makeRawMarkdown, parse } from "#lib/core/deck/parse";
 import { serialize, serializeCard } from "#lib/core/deck/serialize";
 import { hashDeckContent } from "#lib/core/deck/hash";
-import { makeSlug } from "#lib/core/deck/identity";
+import { deckHashFromString, type DeckHash } from "#lib/core/deck/hash";
+import { makeSlug, parseDeckTitle, type Slug } from "#lib/core/deck/identity";
 import { answerCard, newDeckState } from "#lib/core/learning/state";
 import type { DeckEntry } from "#lib/repositories/decksRepository";
+import type { SetRecord } from "#lib/repositories/setsRepository";
 import {
+    buildSetsBodies,
     buildProgressBody,
     buildTogetherBody,
     decodeFullSync,
     decodeTogetherBody,
     encodeFullSync,
     progressBodyToState,
+    type SetsBody,
 } from "#lib/sync/protocol";
 
 function entryOf(markdown: string): DeckEntry {
@@ -59,12 +63,29 @@ describe("together body round-trip", () => {
 });
 
 describe("full sync", () => {
-    test("encodeFullSync/decodeFullSync round-trip", () => {
-        const json = encodeFullSync([{ entry, state, hash }]);
+    const SET_SLUG = makeSlug("0123456789abcdef", "ss01");
+    const setBody: SetsBody = {
+        s: SET_SLUG,
+        n: "Lektion 1",
+        m: [hash],
+        c: makeEpochMs(10),
+        u: makeEpochMs(20),
+    };
+
+    test("v2 envelope round-trip: deck t bodies and set bodies survive", () => {
+        const json = encodeFullSync([{ entry, state, hash }], [setBody]);
         const decoded = decodeFullSync(json);
-        expect(decoded).toHaveLength(1);
-        expect(serialize(decoded[0]!.doc)).toBe(serialize(entry.doc));
-        expect(decoded[0]!.states[cid]!.box).toBe(2);
+        expect(decoded.decks).toHaveLength(1);
+        expect(serialize(decoded.decks[0]!.doc)).toBe(serialize(entry.doc));
+        expect(decoded.decks[0]!.states[cid]!.box).toBe(2);
+        expect(decoded.sets).toEqual([setBody]);
+    });
+
+    test("v1 bare-array message is accepted: decks only, sets untouched", () => {
+        const json = JSON.stringify([buildTogetherBody(entry, state, hash)]);
+        const decoded = decodeFullSync(json);
+        expect(decoded.decks).toHaveLength(1);
+        expect(decoded.sets).toEqual([]);
     });
 
     test("invalid messages throw typed errors", () => {
@@ -78,6 +99,48 @@ describe("full sync", () => {
         };
         expectCode("not json", ErrorCode.LINK_INVALID_ENCODING);
         expectCode("{}", ErrorCode.LINK_BAD_SHAPE);
+        expectCode(JSON.stringify({ v: 3, decks: [], sets: [] }), ErrorCode.LINK_BAD_SHAPE);
+        expectCode(JSON.stringify({ v: 2, decks: "nope", sets: [] }), ErrorCode.LINK_BAD_SHAPE);
         expectCode(JSON.stringify([{ h: "zz" }]), ErrorCode.LINK_BAD_SHAPE);
+    });
+
+    test("malformed set bodies throw LINK_BAD_SHAPE with kind sets", () => {
+        const envelope = (sets: unknown): string => JSON.stringify({ v: 2, decks: [], sets });
+        const expectSetsShape = (sets: unknown) => {
+            try {
+                decodeFullSync(envelope(sets));
+                throw new Error("should have thrown");
+            } catch (e) {
+                expect(e instanceof NscError && e.code === ErrorCode.LINK_BAD_SHAPE).toBe(true);
+                expect(e instanceof NscError && e.details.kind).toBe("sets");
+            }
+        };
+        expectSetsShape([null]);
+        expectSetsShape([{ n: "x", m: [], c: 1, u: 1 }]);
+        expectSetsShape([{ s: "nope", n: "x", m: [], c: 1, u: 1 }]);
+        expectSetsShape([{ s: SET_SLUG, n: 5, m: [], c: 1, u: 1 }]);
+        expectSetsShape([{ s: SET_SLUG, n: "x", m: ["zz"], c: 1, u: 1 }]);
+        expectSetsShape([{ s: SET_SLUG, n: "x", m: [], c: -1, u: 1 }]);
+        expectSetsShape([{ s: SET_SLUG, n: "x", m: [], c: 1, u: 1.5 }]);
+    });
+});
+
+describe("buildSetsBodies", () => {
+    test("member slugs map to content hashes; ghost members are skipped", () => {
+        const deckA = makeSlug("0123456789abcdef", "aaaa");
+        const ghost = makeSlug("0123456789abcdef", "dead");
+        const record: SetRecord = {
+            slug: makeSlug("0123456789abcdef", "ss01"),
+            name: parseDeckTitle("Lektion 1"),
+            deckSlugs: [deckA, ghost],
+            createdAt: makeEpochMs(10),
+            updatedAt: makeEpochMs(20),
+        };
+        const hashA = deckHashFromString("aaaaaaaaaaaaaaaa");
+        const hashOfSlug = new Map<Slug, DeckHash>([[deckA, hashA]]);
+
+        expect(buildSetsBodies([record], hashOfSlug)).toEqual([
+            { s: record.slug, n: "Lektion 1", m: [hashA], c: 10, u: 20 },
+        ]);
     });
 });

@@ -23,9 +23,10 @@ export const STORAGE = {
         settings: "kk-settings",
         folders: "kk-folders",
         /**
-         * One JSON record with all device-local sets (a set is a named
-         * collection of deck slugs — UI metadata like kk-folders, never
-         * synced, never on the wire).
+         * One JSON record with all sets (a set is a named collection of
+         * deck slugs — UI metadata like kk-folders). The records sync
+         * between devices over the full-sync envelope; share links stay
+         * set-free.
          */
         sets: "kk-sets",
         /**

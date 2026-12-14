@@ -3,12 +3,21 @@ import type { DataConnection } from "peerjs";
 
 import { errorMessage, SYNC } from "#messages/locale.svelte";
 import { isNscError } from "#lib/core/errors";
+import type { DeckHash } from "#lib/core/deck/hash";
+import type { Slug } from "#lib/core/deck/identity";
 import { makeDeckEntry } from "#lib/repositories/decksRepository";
 import { deckStore } from "#lib/state/decks.svelte";
 import { learningStore } from "#lib/state/learning.svelte";
+import { setsStore } from "#lib/state/sets.svelte";
 import { toastStore } from "#lib/state/toasts.svelte";
-import { decodeFullSync, encodeFullSync, type FullSyncItem } from "#lib/sync/protocol";
-import { applyRemoteDecks, localHash } from "#lib/sync/merge";
+import {
+    buildSetsBodies,
+    decodeFullSync,
+    encodeFullSync,
+    type FullSyncItem,
+    type SetsBody,
+} from "#lib/sync/protocol";
+import { applyRemoteDecks, localHash, mergeSyncSets, resolveSyncSets } from "#lib/sync/merge";
 import { syncStore } from "#lib/sync/store.svelte";
 
 /**
@@ -117,6 +126,7 @@ function surfaceSignalingFailure(type: string): void {
 async function localFullSync(): Promise<string> {
     await deckStore.init();
     await learningStore.init();
+    await setsStore.init();
     // Wire items are keyed by content hash (peer matching); the local
     // state lookup is slug-keyed.
     const items: FullSyncItem[] = deckStore.entries.map((entry) => ({
@@ -124,7 +134,9 @@ async function localFullSync(): Promise<string> {
         entry,
         state: learningStore.states[entry.slug as string] ?? null,
     }));
-    return encodeFullSync(items);
+    // Set bodies carry member content hashes — deck slugs are per-device.
+    const hashOfSlug = new Map(items.map((item): [Slug, DeckHash] => [item.entry.slug, item.hash]));
+    return encodeFullSync(items, buildSetsBodies(setsStore.list, hashOfSlug));
 }
 
 async function applyRemotePayload(data: string): Promise<void> {
@@ -135,7 +147,7 @@ async function applyRemotePayload(data: string): Promise<void> {
         const hash = localHash(entry);
         return { hash, entry, state: learningStore.states[entry.slug as string] ?? null };
     });
-    const result = applyRemoteDecks(local, decoded, (doc) => makeDeckEntry(doc));
+    const result = applyRemoteDecks(local, decoded.decks, (doc) => makeDeckEntry(doc));
     for (const item of result.items) {
         const existing = deckStore.entries.find((e) => localHash(e) === item.hash);
         if (!existing) await deckStore.put(item.entry);
@@ -145,8 +157,37 @@ async function applyRemotePayload(data: string): Promise<void> {
         }
     }
     await deckStore.refresh();
-    log(SYNC.applied(result.added, result.merged));
+    // Sets resolve after the deck merge: both sides' decks are present,
+    // so every member hash can map to a local slug.
+    const setsApplied = await applyRemoteSets(decoded.sets);
+    log(SYNC.applied(result.added, result.merged, setsApplied));
     toastStore.success(result.added === 1 ? SYNC.doneOne : SYNC.doneMany(result.added));
+}
+
+/**
+ * Applies decoded set bodies (#38): member hashes resolve to local
+ * slugs against the merged deck list (first deck per hash), zero-member
+ * bodies are skipped and logged, the rest merge last-write-wins by
+ * `updatedAt` and land through the sets store. Returns the number of
+ * sets taken from the remote side.
+ */
+async function applyRemoteSets(bodies: readonly SetsBody[]): Promise<number> {
+    await setsStore.init();
+    const slugOfHash = new Map<DeckHash, Slug>();
+    for (const entry of deckStore.entries) {
+        const hash = localHash(entry);
+        if (!slugOfHash.has(hash)) slugOfHash.set(hash, entry.slug);
+    }
+    const resolved = resolveSyncSets(bodies, slugOfHash);
+    if (resolved.skipped > 0) log("sets skipped (no local member decks):", resolved.skipped);
+    const local = [...setsStore.list];
+    const merged = mergeSyncSets(local, resolved.records);
+    // Records taken from the remote side are new object references;
+    // local survivors are the snapshot's own references.
+    for (const record of merged.records) {
+        if (!local.includes(record)) await setsStore.upsert(record);
+    }
+    return merged.added + merged.merged;
 }
 
 /**
@@ -187,7 +228,11 @@ function wireConnection(conn: DataConnection): void {
         syncStore.status = "connected";
         log(SYNC.channelOpen);
         // Each side sends exactly one message on open: the full-sync payload.
-        void localFullSync().then((payload) => conn.send(payload));
+        void localFullSync()
+            .then((payload) => conn.send(payload))
+            .catch((e: unknown) => {
+                log("send failed:", isNscError(e) ? errorMessage(e.code) : String(e));
+            });
     });
     conn.on("close", () => {
         log(SYNC.connectionClosed);

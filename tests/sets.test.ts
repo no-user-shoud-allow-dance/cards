@@ -18,9 +18,29 @@ describe("normalizeSetRecords", () => {
             { slug: SLUG_B, name: "  Mein   Set ", deckSlugs: [], createdAt: 456 },
         ]);
         expect(out).toEqual([
-            { slug: SLUG_A, name: "Buch: Lektion 1", deckSlugs: [SLUG_B, SLUG_C], createdAt: 123 },
+            {
+                slug: SLUG_A,
+                name: "Buch: Lektion 1",
+                deckSlugs: [SLUG_B, SLUG_C],
+                createdAt: 123,
+                // A missing updatedAt (records from before the sync field)
+                // defaults to createdAt.
+                updatedAt: 123,
+            },
             // The name is parsed like a deck title: trimmed, collapsed.
-            { slug: SLUG_B, name: "Mein Set", deckSlugs: [], createdAt: 456 },
+            { slug: SLUG_B, name: "Mein Set", deckSlugs: [], createdAt: 456, updatedAt: 456 },
+        ]);
+    });
+
+    test("an explicit updatedAt survives; an invalid one drops the entry", () => {
+        const out = normalizeSetRecords([
+            { slug: SLUG_A, name: "Ok", deckSlugs: [], createdAt: 10, updatedAt: 999 },
+            { slug: SLUG_B, name: "Bad", deckSlugs: [], createdAt: 10, updatedAt: -1 },
+            { slug: SLUG_C, name: "Bad", deckSlugs: [], createdAt: 10, updatedAt: 1.5 },
+            { slug: SLUG_C, name: "Bad", deckSlugs: [], createdAt: 10, updatedAt: "soon" },
+        ]);
+        expect(out).toEqual([
+            { slug: SLUG_A, name: "Ok", deckSlugs: [], createdAt: 10, updatedAt: 999 },
         ]);
     });
 
@@ -39,7 +59,9 @@ describe("normalizeSetRecords", () => {
             { slug: SLUG_A, name: "Second", deckSlugs: [], createdAt: 2 },
         ]);
         // Duplicated set slugs keep the first occurrence.
-        expect(out).toEqual([{ slug: SLUG_A, name: "First", deckSlugs: [], createdAt: 1 }]);
+        expect(out).toEqual([
+            { slug: SLUG_A, name: "First", deckSlugs: [], createdAt: 1, updatedAt: 1 },
+        ]);
     });
 
     test("invalid deck slugs drop and duplicates dedupe within one entry", () => {
@@ -52,7 +74,7 @@ describe("normalizeSetRecords", () => {
             },
         ]);
         expect(out).toEqual([
-            { slug: SLUG_A, name: "S", deckSlugs: [SLUG_B, SLUG_C], createdAt: 1 },
+            { slug: SLUG_A, name: "S", deckSlugs: [SLUG_B, SLUG_C], createdAt: 1, updatedAt: 1 },
         ]);
     });
 

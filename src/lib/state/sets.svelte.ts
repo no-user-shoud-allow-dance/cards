@@ -6,11 +6,13 @@ import {
 } from "#lib/repositories/setsRepository";
 
 /**
- * Persistent set records ("name" + deck-slug list under kk-sets). A set
- * is device-local UI metadata — never synced, never on the wire — so
- * nothing here touches deck content or learning state. Thin store
- * mirroring the sets repository: the record lives in the repository,
- * this store only makes it reactive.
+ * Persistent set records ("name" + deck-slug list under kk-sets). Set
+ * records travel on the device-sync wire (#38 — the bodies carry member
+ * content hashes, never the per-device slugs; the merge is
+ * last-write-wins by updatedAt); share links stay set-free, and nothing
+ * here touches deck content or learning state. Thin store mirroring the
+ * sets repository: the record lives in the repository, this store only
+ * makes it reactive.
  */
 
 /**
