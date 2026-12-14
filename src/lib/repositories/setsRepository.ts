@@ -12,11 +12,13 @@ import { STORAGE } from "#lib/storage/keys";
 
 /**
  * Sets repository — ONE versioned JSON record under kk-sets: the list of
- * sets, where a set is a named, ordered collection of deck slugs. A set
- * is device-local UI metadata (like folders), never synced or shared;
- * learning progress stays per deck in the decks' kk-state records. A
- * record of a wrong shape is rejected entry by entry — invalid sets are
- * dropped, valid ones survive in their stored order.
+ * sets, where a set is a named, ordered collection of deck slugs. Set
+ * records travel on the device-sync wire (#38): the full-sync envelope
+ * carries them with member content hashes, merged last-write-wins by
+ * `updatedAt` — while share links stay set-free, and learning progress
+ * stays per deck in the decks' kk-state records. A record of a wrong
+ * shape is rejected entry by entry — invalid sets are dropped, valid
+ * ones survive in their stored order.
  */
 
 /** One stored set. */
@@ -28,6 +30,12 @@ export interface SetRecord {
     /** Member deck slugs in pick order; deduplicated. */
     deckSlugs: Slug[];
     createdAt: EpochMs;
+    /**
+     * Last content change (create / rename / membership write) — the
+     * last-write-wins clock of the device sync. Records stored before
+     * the field existed normalize it to `createdAt`.
+     */
+    updatedAt: EpochMs;
 }
 
 /**
@@ -39,11 +47,49 @@ function slugFromString(value: string): Slug {
 }
 
 /**
+ * Valid member slugs of one candidate entry: invalid slugs drop,
+ * duplicates dedupe (pick order preserved).
+ */
+function deckSlugsOf(raw: readonly unknown[]): Slug[] {
+    const deckSlugs: Slug[] = [];
+    for (const slug of raw) {
+        if (typeof slug !== "string" || !isSlug(slug)) continue;
+        if (deckSlugs.some((s) => s === slug)) continue;
+        deckSlugs.push(slugFromString(slug));
+    }
+    return deckSlugs;
+}
+
+/**
+ * Coerces one candidate into a set record, or null when any field is
+ * invalid: slug shape, name as a deck title, epoch timestamps. A missing
+ * `updatedAt` defaults to `createdAt` (pre-sync records stay valid).
+ */
+function setRecordOf(r: Record<string, unknown>): SetRecord | null {
+    if (typeof r.slug !== "string" || !isSlug(r.slug)) return null;
+    if (typeof r.name !== "string" || typeof r.createdAt !== "number") return null;
+    const updatedAtRaw = r.updatedAt ?? r.createdAt;
+    if (typeof updatedAtRaw !== "number") return null;
+    if (!Array.isArray(r.deckSlugs)) return null;
+    try {
+        return {
+            slug: slugFromString(r.slug),
+            name: parseDeckTitle(r.name),
+            deckSlugs: deckSlugsOf(r.deckSlugs),
+            createdAt: makeEpochMs(r.createdAt),
+            updatedAt: makeEpochMs(updatedAtRaw),
+        };
+    } catch {
+        return null;
+    }
+}
+
+/**
  * Coerces an unknown parsed value into valid set records: entries with a
  * valid slug, a parseable name and an array of valid deck slugs survive,
- * everything else is dropped. Duplicate set slugs keep the first
- * occurrence; duplicate deck slugs inside one set are removed (entry
- * order preserved).
+ * everything else is dropped. A missing `updatedAt` defaults to
+ * `createdAt`; a present but invalid one drops the entry. Duplicate set
+ * slugs keep the first occurrence.
  */
 export function normalizeSetRecords(input: unknown): SetRecord[] {
     if (!Array.isArray(input)) return [];
@@ -51,27 +97,10 @@ export function normalizeSetRecords(input: unknown): SetRecord[] {
     const out: SetRecord[] = [];
     for (const item of input) {
         if (typeof item !== "object" || item === null) continue;
-        const r = item as Record<string, unknown>;
-        if (typeof r.slug !== "string" || !isSlug(r.slug)) continue;
-        if (typeof r.name !== "string" || typeof r.createdAt !== "number") continue;
-        if (!Array.isArray(r.deckSlugs)) continue;
-        let name: DeckTitle;
-        let createdAt: EpochMs;
-        try {
-            name = parseDeckTitle(r.name);
-            createdAt = makeEpochMs(r.createdAt);
-        } catch {
-            continue;
-        }
-        if (seen.has(r.slug)) continue;
-        const deckSlugs: Slug[] = [];
-        for (const slug of r.deckSlugs) {
-            if (typeof slug !== "string" || !isSlug(slug)) continue;
-            if (deckSlugs.some((s) => s === slug)) continue;
-            deckSlugs.push(slugFromString(slug));
-        }
-        seen.add(r.slug);
-        out.push({ slug: slugFromString(r.slug), name, deckSlugs, createdAt });
+        const record = setRecordOf(item as Record<string, unknown>);
+        if (!record || seen.has(record.slug)) continue;
+        seen.add(record.slug);
+        out.push(record);
     }
     return out;
 }

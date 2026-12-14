@@ -88,11 +88,13 @@ class SetsFacade {
         const members = this.#memberCandidates(deckSlugs);
         if (!members) return null;
         const parsedName: DeckTitle = parseDeckTitle(name);
+        const createdAt = nowEpochMs();
         const record: SetRecord = {
             slug: newSetSlug(setsStore.list.map((r) => r.slug)),
             name: parsedName,
             deckSlugs: members.map((deck) => deck.slug as Slug),
-            createdAt: nowEpochMs(),
+            createdAt,
+            updatedAt: createdAt,
         };
         await setsStore.upsert(record);
         return record;
@@ -102,7 +104,7 @@ class SetsFacade {
     async rename(slug: string, name: string): Promise<void> {
         const record = this.#records.get(slug as Slug);
         if (!record) return;
-        await setsStore.upsert({ ...record, name: parseDeckTitle(name) });
+        await setsStore.upsert({ ...record, name: parseDeckTitle(name), updatedAt: nowEpochMs() });
     }
 
     /** Deletes only the set record; member decks and progress stay. */
@@ -124,6 +126,7 @@ class SetsFacade {
         await setsStore.upsert({
             ...record,
             deckSlugs: members.map((deck) => deck.slug as Slug),
+            updatedAt: nowEpochMs(),
         });
         return true;
     }

@@ -61,6 +61,7 @@ function setRecordOf(deckSlugs: Slug[]): SetRecord {
         name: parseDeckTitle("Buch: Lektion 1 + 2"),
         deckSlugs,
         createdAt: makeEpochMs(0),
+        updatedAt: makeEpochMs(0),
     };
 }
 
