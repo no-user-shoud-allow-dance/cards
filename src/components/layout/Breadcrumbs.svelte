@@ -4,6 +4,7 @@
     import { decks } from "#components/model/decks.svelte";
     import { sets } from "#components/model/sets.svelte";
     import { folderLabel } from "#components/model/deckView";
+    import { specialFolderKeyOf } from "#components/model/folderMembers";
     import { UI } from "#messages/locale.svelte";
 
     const formatSlug = (slug: string) =>
@@ -22,6 +23,20 @@
     // Folder crumb is only known once the deck is loaded (user decks load
     // client-side, so it stays empty during SSR for uploaded decks).
     let deckFolder = $derived(deck ? folderLabel(deck.folders) : "");
+
+    // Special-section pages (/sfolder/[key]): the localized heading is
+    // the position; unknown keys (the page's empty state) have none.
+    let specialTitle = $derived.by(() => {
+        if (route.kind !== "specialFolder") return "";
+        switch (specialFolderKeyOf(route.specialFolderKey)) {
+            case "drafts":
+                return UI.draftsHeading;
+            case "archive":
+                return UI.archiveHeading;
+            default:
+                return "";
+        }
+    });
 
     // Section crumb per deck sub-page kind (reactive: follows the locale).
     const SECTION_LABELS = $derived<Partial<Record<RouteKind, string>>>({
@@ -44,6 +59,8 @@
                 return deckName;
             case "folder":
                 return route.folderName;
+            case "specialFolder":
+                return specialTitle;
             case "cram":
             case "overview":
             case "export":
@@ -74,7 +91,7 @@
 <nav class="breadcrumbs" aria-label={UI.breadcrumbsAria}>
     <ol>
         <li>
-            {#if route.isDeckSubPage || route.isSetSubPage || route.kind === "folder"}
+            {#if route.isDeckSubPage || route.isSetSubPage || route.kind === "folder" || route.kind === "specialFolder"}
                 <a href={resolve("/")}>~</a>
             {:else}
                 <span aria-current="page">~</span>
@@ -128,6 +145,11 @@
             <li>
                 <span class="separator" aria-hidden="true">/</span>
                 <span aria-current="page">{route.folderName}</span>
+            </li>
+        {:else if route.kind === "specialFolder" && specialTitle}
+            <li>
+                <span class="separator" aria-hidden="true">/</span>
+                <span aria-current="page">{specialTitle}</span>
             </li>
         {:else if route.kind === "docs"}
             <li>

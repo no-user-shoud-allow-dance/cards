@@ -3,14 +3,16 @@
     import type { DeckInfo } from "#components/model/folderMembers";
 
     // The one deck grid: the cards + the grid CSS, shared by the home
-    // page's folder sections and the folder pages. Rows are the
-    // facade-compiled deck infos; per-card actions dispatch upward.
+    // page's folder sections, the folder pages and the special
+    // sections' pages. Rows are the facade-compiled deck infos;
+    // per-card actions dispatch upward. Pages whose rows can never
+    // carry the pin (the special sections) pass no handler.
     let {
         decks,
         onTogglePin,
     }: {
         decks: DeckInfo[];
-        onTogglePin: (slug: string) => void;
+        onTogglePin?: (slug: string) => void;
     } = $props();
 </script>
 
@@ -25,7 +27,7 @@
             excluded={deck.excluded}
             draft={deck.draft}
             archived={deck.archived}
-            onTogglePin={() => onTogglePin(deck.slug)}
+            onTogglePin={onTogglePin ? () => onTogglePin?.(deck.slug) : undefined}
         />
     {/each}
 </div>
