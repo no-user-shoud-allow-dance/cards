@@ -1,3 +1,5 @@
+import { TITLE_MAX_LENGTH } from "#lib/core/deck/identity";
+
 /**
  * Formatter for deck markdown, used by the editor's
  * "Formatieren" action. Pure string transform on the raw source (L0) —
@@ -6,7 +8,9 @@
  * Rules so far:
  * - trailing spaces/tabs are trimmed on every line;
  * - exactly one blank line before and after the H1 title (layout:
- *   frontmatter block, blank, `# Titel`, blank, cards).
+ *   frontmatter block, blank, `# Titel`, blank, cards);
+ * - draft naming (#55): `draftTitleFor` resolves the name a draft
+ *   takes from a source — own H1 title, else sanitized filename stem.
  *
  * The formatter is conservative: when the source has no title (yet),
  * only the per-line space trim applies, so it is always safe to run on
@@ -107,4 +111,34 @@ export function formatDeckSource(source: string): string {
     const head = withBoundaryBlank(lines.slice(0, titleIdx), true, blank);
     const tail = withBoundaryBlank(lines.slice(titleIdx + 1), false, blank);
     return [...head, lines[titleIdx]!, ...tail].join("\n") + (hadTrailingNl ? "\n" : "");
+}
+
+/**
+ * The name a draft created from `content` takes (#55): the source's
+ * own H1 title, extracted with the parser's title-line semantics —
+ * verbatim, no re-validation — or, without one, the sanitized
+ * filename stem (the final extension stripped, trimmed, inner
+ * whitespace collapsed, truncated to the title limit). null when
+ * neither exists; the caller falls back to `Draft-{n}`
+ * (`decks.nextDraftName`). The filename may be empty: then only the
+ * source's own title can win.
+ */
+export function draftTitleFor(content: string, filename: string): string | null {
+    const lines = content.split("\n");
+    const titleIdx = findTitleIndex(lines);
+    if (titleIdx !== -1) return lines[titleIdx]!.trim().slice(2).trim();
+    return sanitizeFilenameStem(filename);
+}
+
+/**
+ * The filename as a deck title: final extension stripped, trim, inner
+ * whitespace collapsed, truncated to the title limit — null when
+ * nothing remains (a file named just `.md`).
+ */
+function sanitizeFilenameStem(filename: string): string | null {
+    const stem = filename
+        .replace(/\.[^.]*$/, "")
+        .trim()
+        .replace(/\s+/g, " ");
+    return stem.length === 0 ? null : stem.slice(0, TITLE_MAX_LENGTH);
 }

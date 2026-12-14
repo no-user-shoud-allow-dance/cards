@@ -4,14 +4,15 @@
     import { UI } from "#messages/locale.svelte";
     import { canonicalUrl } from "#messages/seo";
 
-    // Selecting a file creates a draft deck (`Draft-{n}`) in "Drafts" with
-    // the file's content and opens it in the editor.
+    // Selecting a file creates a draft deck in "Drafts" — the file's
+    // own `# Titel` is its name, without one the filename names it —
+    // and opens it in the editor.
     async function onFileChange(event: Event): Promise<void> {
         const input = event.currentTarget as HTMLInputElement;
         const file = input.files?.[0];
         if (!file) return;
         try {
-            await startDraft(await file.text());
+            await startDraft(await file.text(), file.name);
         } catch {
             toastStore.error(UI.fileReadFailed);
         } finally {

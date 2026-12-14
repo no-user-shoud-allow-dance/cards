@@ -550,7 +550,7 @@ export const en: Messages = {
             "The draft is automatically named Draft-{n} (n = last draft + 1) and lives in the “Drafts” folder. After saving in the editor you choose the final folder.",
         createNewDeck: "Create a new deck",
         uploadSubtitle:
-            "Choose a .md file – it becomes a draft “Draft-{n}” in the “Drafts” folder that you can review and adjust in the editor.",
+            "Choose a .md file – its own heading (# Title) becomes the deck's name, without one the file's name (extension stripped). The deck lands as a draft in the “Drafts” folder, ready to review and adjust in the editor.",
         fileLabel: "File (.md)",
         fileReadFailed: "The file could not be read.",
         uploadFormatA: "Format: one line ",
