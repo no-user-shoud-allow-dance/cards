@@ -303,6 +303,11 @@
                         </li>
                     {/each}
                 </ul>
+
+                <!-- Batch rename entry (plan #53): the storage card is the
+                     data-management desk — renames keep slugs, so the
+                     data outline below stays untouched by them. -->
+                <a class="to-rename" href={resolve("/rename")}>{UI.renameTitle}</a>
             </Card>
         </section>
         <section class="desk-col" aria-label={UI.sectionSyncSettings}>
@@ -456,9 +461,10 @@
         font-size: var(--fs-4);
     }
 
-    /* Secondary link to the statistics page — the Lernstand card keeps
-       its live pie, the history lives on /stats. */
-    .to-stats {
+    /* Secondary page links at a card's floor: the statistics history
+       lives on /stats, the batch rename page on /rename. */
+    .to-stats,
+    .to-rename {
         display: inline-flex;
         align-items: center;
         gap: 0.3rem;
