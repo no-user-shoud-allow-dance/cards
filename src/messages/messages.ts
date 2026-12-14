@@ -150,6 +150,13 @@ export interface Messages {
         folderChooseHint: (deckName: string) => string;
         saveBlocked: string;
         saveFailed: string;
+        /** Leave guard (#41): the confirm dialog before leaving with unsaved changes. */
+        unsavedChangesTitle: string;
+        unsavedChangesHint: string;
+        /** The dialog's danger primary: discard the changes and leave. */
+        discardAndLeave: string;
+        /** The dialog's secondary; stay is the default. */
+        keepEditing: string;
         /** Account desk section labels (H11). */
         sectionLearning: string;
         sectionSyncSettings: string;

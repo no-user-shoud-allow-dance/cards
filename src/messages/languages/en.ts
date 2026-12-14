@@ -179,6 +179,11 @@ export const en: Messages = {
         folderChooseHint: (deckName) => `The deck “${deckName}” will be saved in this folder.`,
         saveBlocked: "The deck still has errors – please fix them first.",
         saveFailed: "The deck could not be saved.",
+        unsavedChangesTitle: "Unsaved changes",
+        unsavedChangesHint:
+            "Your changes haven't been saved. Leaving the editor will discard them.",
+        discardAndLeave: "Discard and leave",
+        keepEditing: "Keep editing",
         sectionLearning: "Learning",
         sectionSyncSettings: "Sync & settings",
         editorSourceAria: "Edit deck markdown",
