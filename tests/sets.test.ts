@@ -4,7 +4,12 @@ import { makeRawMarkdown, parse } from "#lib/core/deck/parse";
 import { DRAFT_FOLDER, makeSlug, parseDeckTitle, type Slug } from "#lib/core/deck/identity";
 import { normalizeSetRecords, type SetRecord } from "#lib/repositories/setsRepository";
 import { entryToLoadedDeck, type LoadedDeck } from "#components/model/deckView";
-import { compileLoadedSet, isLoadedSet, memberWriteTargets, toSetListItem } from "#components/model/setView";
+import {
+    compileLoadedSet,
+    isLoadedSet,
+    memberWriteTargets,
+    toSetListItem,
+} from "#components/model/setView";
 
 // Slugs of the existing shape: 16 hex chars + "-" + 4 base36 chars.
 const SLUG_A = makeSlug("0123456789abcdef", "ab12");
@@ -103,6 +108,7 @@ function setRecordOf(deckSlugs: Slug[]): SetRecord {
         name: parseDeckTitle("Buch: Lektion 1"),
         deckSlugs,
         createdAt: makeEpochMs(0),
+        updatedAt: makeEpochMs(0),
     };
 }
 
@@ -151,6 +157,8 @@ describe("memberWriteTargets", () => {
         expect(memberWriteTargets(undefined, resolver)).toEqual([]);
         expect(memberWriteTargets(setRecordOf([]), resolver)).toEqual([]);
         expect(memberWriteTargets(setRecordOf([SLUG_B]), resolver)).toEqual([]);
+    });
+});
 
 describe("toSetListItem (the facade's home-section mapping, #37)", () => {
     const record: SetRecord = {
@@ -158,6 +166,7 @@ describe("toSetListItem (the facade's home-section mapping, #37)", () => {
         name: parseDeckTitle("Mein Set"),
         deckSlugs: [],
         createdAt: makeEpochMs(1234),
+        updatedAt: makeEpochMs(1234),
     };
     // The compiled set the facade would hand over: an empty-member set.
     const set = compileLoadedSet(record, []);
