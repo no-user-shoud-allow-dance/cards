@@ -9,6 +9,8 @@ Es gibt zwei Arten, einen Stapel anzusehen:
 - **Übersicht** – du blätterst eine Karte nach der anderen (gemischte Reihenfolge) und siehst Vorder- und Rückseite direkt auf der Karte. Bewerten tust du hier nicht; der Lernfortschritt bleibt unangetastet. Der Pur-Modus greift nur im Lernmodus.
 - **Lernmodus** – du gehst die Karten einzeln durch, siehst zuerst die Vorderseite und drehst um, um die Antwort zu sehen. Dann bewertest du, wie gut du die Karte kanntest.
 
+Der Text auf der Karte ist **markier- und kopierbar**: Eine Markierung dreht die Karte nicht um und blättert nicht weiter. Umdrehen und Weiterblättern passiert per Klick, mit der Leertaste oder mit Enter.
+
 ## Das Leitner-System
 
 Beim Bewerten landet jede Karte in einer von **6 Boxen**:

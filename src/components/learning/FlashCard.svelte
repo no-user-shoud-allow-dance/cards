@@ -2,6 +2,7 @@
     import { fade } from "svelte/transition";
     import { fadeOutInPlace } from "#lib/utils/transitions";
     import { UI } from "#messages/locale.svelte";
+    import { isOnControl, nonCollapsedSelection } from "#components/model/studyActions";
     import Button from "#components/shared/ui/Button.svelte";
     import Chip from "#components/shared/ui/Chip.svelte";
     import MoonIcon from "#components/icons/MoonIcon.svelte";
@@ -21,12 +22,22 @@
      * one of `onFlip` or `onclick` must be defined. The moon button
      * only renders when `onMoon` is defined.
      *
+     * The click surface is a `div role="button" tabindex="0"`, not a
+     * native button: native buttons block drag-text-selection in
+     * Chromium and Firefox at the engine level, and card text must
+     * stay selectable and copyable (bug #64). A non-collapsed
+     * selection at click time suppresses the flip/advance. Keyboard
+     * parity with the lost native activation: Enter is handled by the
+     * local keydown, Space stays with the window keymap — which now
+     * reaches the focused card (`isOnControl` no longer matches it)
+     * and still fires exactly once.
+     *
      * Accepted deviation from the HTML spec (nested interactive
-     * elements): the moon buttons sit inside the outer flip/advance
-     * button. The 3D flip is load-bearing — both faces must live inside
-     * the single transforming button — so the overlay is patched
-     * behaviorally instead: `moonClick` stops the propagation, and the
-     * overlay buttons stay above the card's own click surface.
+     * elements): the moon buttons sit inside the role-button card
+     * surface. The 3D flip is load-bearing — both faces must live
+     * inside the single transforming surface — so the overlay is
+     * patched behaviorally instead: `moonClick` stops the propagation,
+     * and the overlay buttons stay above the card's own click surface.
      */
 
     interface CommonProps {
@@ -84,6 +95,39 @@
         event.stopPropagation();
         onMoon?.();
     }
+
+    /** The card's single activation: flip (cram) or advance (overview). */
+    function activate(): void {
+        if (onFlip) {
+            onFlip();
+            return;
+        }
+        onclick?.();
+    }
+
+    /**
+     * A plain click activates; a non-collapsed text selection must not
+     * (drag-select and double-click word select keep the card in
+     * place — bug #64).
+     */
+    function cardClick(): void {
+        if (nonCollapsedSelection(window.getSelection())) return;
+        activate();
+    }
+
+    /**
+     * Enter on the focused card surface replaces the native button
+     * activation. Space is deliberately not handled here — the window
+     * keymap owns it, handling it in both places would flip twice —
+     * and inner controls keep their native activation (the moon
+     * button).
+     */
+    function cardKeydown(event: KeyboardEvent): void {
+        if (event.key !== "Enter") return;
+        if (isOnControl(event.target)) return;
+        event.preventDefault();
+        activate();
+    }
 </script>
 
 {#if onFlip}
@@ -95,11 +139,13 @@
         in:fade={{ duration: 200 }}
         out:fadeOutInPlace
     >
-        <button
-            type="button"
+        <div
+            role="button"
+            tabindex="0"
             class="card"
             class:flipped
-            onclick={onFlip}
+            onclick={cardClick}
+            onkeydown={cardKeydown}
             aria-label={flipped ? UI.showFront : UI.showAnswer}
         >
             <div class="card-inner">
@@ -145,11 +191,19 @@
                     {/if}
                 </div>
             </div>
-        </button>
+        </div>
     </div>
 {:else}
     <div class="card-wrap" in:fade={{ duration: 200 }} out:fadeOutInPlace>
-        <button type="button" class="overview-card" class:mooned {onclick} aria-label={UI.nextCard}>
+        <div
+            role="button"
+            tabindex="0"
+            class="overview-card"
+            class:mooned
+            onclick={cardClick}
+            onkeydown={cardKeydown}
+            aria-label={UI.nextCard}
+        >
             <CardImages {images} />
             <span class="overview-card-front"><RichText text={frontText} /></span>
             {#if tags.length > 0}
@@ -175,7 +229,7 @@
                     <MoonIcon size={15} />
                 </Button>
             {/if}
-        </button>
+        </div>
     </div>
 {/if}
 
@@ -237,6 +291,11 @@
         text-align: center;
 
         cursor: pointer;
+
+        /* The surface keeps selection off; the content spans below
+           re-enable it (bug #64: text must be selectable, chrome —
+           moon buttons, tag badges — must not). */
+        user-select: none;
 
         &:focus-visible {
             outline: 3px solid var(--focus-ring);
@@ -321,6 +380,7 @@
         line-height: 1.4;
         overflow-wrap: anywhere;
         white-space: pre-wrap;
+        user-select: text;
     }
 
     /* The original prompt remains visible after flipping. */
@@ -334,6 +394,7 @@
         font-weight: 500;
         letter-spacing: 0;
         line-height: 1.5;
+        user-select: text;
     }
 
     /* Tags of the card line, shown small under the prompt (flip mode
@@ -359,6 +420,7 @@
         line-height: 1.5;
         overflow-wrap: anywhere;
         white-space: pre-wrap;
+        user-select: text;
     }
 
     /* Context line (example/usage) under the answer. */
@@ -371,6 +433,7 @@
         line-height: 1.5;
         overflow-wrap: anywhere;
         white-space: pre-wrap;
+        user-select: text;
     }
 
     /* ── Overview mode ────────────────────────────────────────────── */
@@ -401,6 +464,9 @@
         text-align: center;
 
         cursor: pointer;
+
+        /* Same selection grammar as the flip card: the surface blocks
+           selection, the content spans re-enable it (bug #64). */
         user-select: none;
 
         /* Image cards can be taller than the minimum card height. */
@@ -433,6 +499,7 @@
         line-height: 1.4;
         overflow-wrap: anywhere;
         white-space: pre-wrap;
+        user-select: text;
     }
 
     .overview-card-divider {
@@ -450,6 +517,7 @@
         line-height: 1.5;
         overflow-wrap: anywhere;
         white-space: pre-wrap;
+        user-select: text;
     }
 
     .tag {
