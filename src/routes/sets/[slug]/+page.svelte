@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { onMount } from "svelte";
     import { resolve } from "$app/paths";
     import {
         BoxTabs,
@@ -7,15 +8,17 @@
         Chip,
         Page,
         SectionLabel,
+        SectionToggle,
         StudyHero,
         boxGroupsOf,
         decks,
         MOON_BOX,
+        setSectionKey,
         sets,
     } from "#components";
     import type { LoadedSet, SetDeckSummary } from "#components";
     import WarningIcon from "#components/icons/WarningIcon.svelte";
-    import { toastStore } from "#lib";
+    import { foldersStore, toastStore } from "#lib";
     import { UI } from "#messages/locale.svelte";
     import { canonicalUrl } from "#messages/seo";
 
@@ -47,6 +50,22 @@
     );
 
     const activeGroup = $derived(boxGroups.find((g) => g.box === activeBox) ?? null);
+
+    // Both deck sections collapse through the shared SectionToggle
+    // header (#56). Expansion persists per set in the kk-folders
+    // record — the store's unknown-key-means-closed default applies,
+    // so a set starts collapsed until the user expands it. The store
+    // loads like the home page's init: unawaited, before first paint.
+    onMount(() => {
+        void foldersStore.init();
+    });
+
+    const membersKey = $derived(setSectionKey(set.slug, "members"));
+    const pickerKey = $derived(setSectionKey(set.slug, "picker"));
+    const membersOpened = $derived(foldersStore.openedOf(membersKey));
+    const pickerOpened = $derived(foldersStore.openedOf(pickerKey));
+    const membersId = $derived(`set-members-${set.slug}`);
+    const pickerId = $derived(`set-picker-${set.slug}`);
 
     function studyTimeNote(summary: SetDeckSummary): string {
         return UI.studyTimeTotal(UI.studyTime(summary.studyTimeMs));
@@ -88,36 +107,63 @@
     {/if}
 
     <section class="members" aria-label={UI.setCardsInSet}>
-        <SectionLabel>{UI.setCardsInSet}</SectionLabel>
-        {#if set.decks.length === 0}
-            <p class="empty">{UI.setEmpty}</p>
-        {:else}
-            <ul class="member-list">
-                {#each set.decks as deck (deck.slug)}
-                    <li class="member-row">
-                        <a
-                            class="member-name"
-                            href={resolve("/(deck)/deck/[slug]", { slug: deck.slug })}
-                        >
-                            {deck.name}
-                        </a>
-                        <span class="member-meta">
-                            {UI.countCards(deck.count)}
-                            {#if deck.learnedCount > 0}
-                                {UI.learnedOf(deck.learnedCount, deck.count)}
-                            {/if}
-                            {#if deck.hasErrors}
-                                <Chip tone="warning" size="sm">
-                                    <WarningIcon size={14} />
-                                </Chip>
-                            {/if}
-                        </span>
-                        {#if deck.studyTimeMs > 0}
-                            <span class="member-time">{studyTimeNote(deck)}</span>
-                        {/if}
-                    </li>
-                {/each}
-            </ul>
+        <SectionToggle
+            opened={membersOpened}
+            onToggle={() => void foldersStore.toggle(membersKey)}
+            id={membersId}
+        >
+            {#snippet label()}
+                {UI.setCardsInSet}
+            {/snippet}
+            {#snippet meta()}
+                · {UI.deckCountLabel(set.decks.length)}
+            {/snippet}
+        </SectionToggle>
+        {#if membersOpened}
+            <div id={membersId} in:fade={{ duration: 150 }} out:fade={{ duration: 150 }}>
+                {#if set.decks.length === 0}
+                    <p class="empty">{UI.setEmpty}</p>
+                {:else}
+                    <ul class="member-list">
+                        {#each set.decks as deck (deck.slug)}
+                            <li class="member-row">
+                                <a
+                                    class="member-name"
+                                    href={resolve("/(deck)/deck/[slug]", { slug: deck.slug })}
+                                >
+                                    {deck.name}
+                                </a>
+                                <span class="member-meta">
+                                    <!-- The member's folder as a link to its page
+                                         (#47's route) — muted like the meta, the
+                                         member-name hover. -->
+                                    <a
+                                        class="member-folder"
+                                        href={resolve("/folder/[name]", {
+                                            name: encodeURIComponent(deck.folder),
+                                        })}
+                                        aria-label={UI.openFolderPage(deck.folder)}
+                                    >
+                                        {deck.folder}
+                                    </a>
+                                    {UI.countCards(deck.count)}
+                                    {#if deck.learnedCount > 0}
+                                        {UI.learnedOf(deck.learnedCount, deck.count)}
+                                    {/if}
+                                    {#if deck.hasErrors}
+                                        <Chip tone="warning" size="sm">
+                                            <WarningIcon size={14} />
+                                        </Chip>
+                                    {/if}
+                                </span>
+                                {#if deck.studyTimeMs > 0}
+                                    <span class="member-time">{studyTimeNote(deck)}</span>
+                                {/if}
+                            </li>
+                        {/each}
+                    </ul>
+                {/if}
+            </div>
         {/if}
     </section>
 
@@ -162,13 +208,31 @@
     {/if}
 
     <section class="picker" aria-label={UI.setAddDecks}>
-        <SectionLabel>{UI.setAddDecks}</SectionLabel>
-        <SetDeckPicker
-            rows={sets.pickerRows}
-            checked={memberSlugs}
-            lockedType={set.deckType}
-            onToggle={(slug) => void toggleMember(slug)}
-        />
+        <SectionToggle
+            opened={pickerOpened}
+            onToggle={() => void foldersStore.toggle(pickerKey)}
+            id={pickerId}
+        >
+            {#snippet label()}
+                {UI.setAddDecks}
+            {/snippet}
+            {#snippet meta()}
+                · {UI.deckCountLabel(sets.pickerRows.length)}
+            {/snippet}
+        </SectionToggle>
+        {#if pickerOpened}
+            <!-- Collapsed, the picker's checked rows and type lock keep
+                 working — that state lives here and in the facade, not
+                 in the section. -->
+            <div id={pickerId} in:fade={{ duration: 150 }} out:fade={{ duration: 150 }}>
+                <SetDeckPicker
+                    rows={sets.pickerRows}
+                    checked={memberSlugs}
+                    lockedType={set.deckType}
+                    onToggle={(slug) => void toggleMember(slug)}
+                />
+            </div>
+        {/if}
     </section>
 </Page>
 
@@ -247,6 +311,17 @@
         color: var(--text-muted);
         font-size: var(--fs-2);
         font-weight: 500;
+    }
+
+    /* Muted with the member-name hover — the folder stays meta, the
+       color signals the link. */
+    .member-folder {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            color: var(--primary);
+        }
     }
 
     .member-time {

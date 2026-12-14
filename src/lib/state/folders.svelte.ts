@@ -5,11 +5,11 @@ import {
 } from "#lib/repositories/foldersRepository";
 
 /**
- * Persistent folder-section state of the home page ("name" + "opened"
- * under kk-folders). Thin store mirroring the folders repository —
- * the record lives in the repository, this store only makes it
- * reactive. New folders are closed by default until the user expands
- * them.
+ * Persistent section-expansion state ("name" + "opened" under
+ * kk-folders): the home page's folder/drafts/archive sections and the
+ * set page's deck sections. Thin store mirroring the folders
+ * repository — the record lives in the repository, this store only
+ * makes it reactive. Unknown names read closed by default.
  */
 class FoldersStore {
     list = $state<FolderState[]>([]);

@@ -139,7 +139,8 @@ src/
 │   │                        #   (boxGroupsOf), print
 │   ├── composables/         # useCramSession, useOverviewSession, useCardActions,
 │   │                        #   useStudyTime, useMediaQuery, useLeaveGuard
-│   ├── shared/ui/           # primitives: Button, Card, Dialog, Toast, TextInput, Spinner, …
+│   ├── shared/ui/           # primitives: Button, Card, Dialog, Toast, TextInput, Spinner,
+│   │                        #   SectionToggle (collapsible section headers), …
 │   ├── layout/              # AppHeader/Footer, Breadcrumbs, ToastHost, DialogHost,
 │   │                        #   PrivacyToast, ImpersistentToast
 │   ├── home/ decks/ print/ sharing/ sync/             # feature components; the shared
@@ -224,7 +225,7 @@ Repositories (one per aggregate; interface convention `get / list / put / remove
 - `decksRepository` — deck entries on `largeEngine`; owns the `getRaw`/`putRaw` markdown exception.
 - `stateRepository` — per-deck `DeckState` on `smallEngine`: per-`CardId` `CardState` (box, lapses, lastReviewed, overviewDone), streak, study time (study time is local-only — it is not part of wire payloads).
 - `settingsRepository` — one versioned `kk-settings` record (locale, theme, print options, …).
-- `foldersRepository` — one versioned `kk-folders` record (home-page folder sections).
+- `foldersRepository` — one versioned `kk-folders` record: section-expansion state (home-page folders, drafts/archive sections, set-page sections). Unknown keys read closed.
 - `setsRepository` — one versioned `kk-sets` record: the list of sets (name + ordered deck-slug list + `updatedAt`, the sync LWW clock). Set records travel on the device-sync wire (never in share links); learning progress stays in the member decks' `kk-state` records.
 
 State stores are Svelte 5 runes modules (.svelte.ts): `deckStore`, `learningStore`, `settingsStore`, `foldersStore`, `setsStore`, plus session-only `dialogStore` (one dialog at a time; `open()` resolves with confirm/cancel) and `toastStore` (maps `ErrorCode` → text). `deckStore`/`learningStore` are deliberately not re-exported by the barrel: the UI works on the `decks` facade and compiled deck views (`src/components/model/`), never on stores or records.
