@@ -1,15 +1,17 @@
+<script module lang="ts">
+    // BoxGroup moved to display.ts (both pages derive their groups through
+    // boxGroupsOf); re-exported so the component's public shape is unchanged.
+    // svelte-eslint-parser rewrites every export-from inside a script block
+    // into an import reassignment, tripping no-import-assign on what is a
+    // purely type-level re-export (erased before Svelte ever compiles).
+    // eslint-disable-next-line no-import-assign
+    export type { BoxGroup } from "#components/model/display";
+</script>
+
 <script lang="ts">
     import { BOX_COUNT } from "#lib/core/learning/leitner";
     import MoonIcon from "#components/icons/MoonIcon.svelte";
-    import type { FlashCard } from "#components/model/deckView";
-
-    export interface BoxGroup {
-        box: number;
-        label: string;
-        cards: FlashCard[];
-        /** Moon box: the label is hidden (aria-label only), count shows alone. */
-        moon?: boolean;
-    }
+    import type { BoxGroup } from "#components/model/display";
 
     let {
         groups,
