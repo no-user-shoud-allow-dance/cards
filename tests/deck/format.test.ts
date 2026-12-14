@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { setDeckTitleSource, formatDeckSource } from "#lib/core/deck/format";
+import { draftTitleFor, formatDeckSource, setDeckTitleSource } from "#lib/core/deck/format";
 import { makeRawMarkdown, parseCollect } from "#lib/core/deck/parse";
 
 describe("format: blank lines around the title", () => {
@@ -128,5 +128,49 @@ describe("setDeckTitleSource", () => {
         expect(errors).toHaveLength(0);
         expect(String(doc?.title)).toBe("Draft-7");
         expect(doc?.type).toBe("greek");
+    });
+});
+
+describe("draftTitleFor (#55)", () => {
+    test("a source with its own H1 keeps the title (the filename is ignored)", () => {
+        expect(draftTitleFor("# Spanisch Vokabeln\namo - lieben\n", "datei.md")).toBe(
+            "Spanisch Vokabeln"
+        );
+    });
+
+    test("the title is found after leading blanks and a frontmatter block", () => {
+        const src = "---\ntype: latin\n---\n\n# Latein Lektion 1\namo - lieben\n";
+        expect(draftTitleFor(src, "lektion.md")).toBe("Latein Lektion 1");
+    });
+
+    test("an over-long own title is returned verbatim (the flow truncates)", () => {
+        expect(draftTitleFor(`# ${"l".repeat(120)}\namo - lieben\n`, "datei.md")).toBe(
+            "l".repeat(120)
+        );
+    });
+
+    test("a source without a title takes the filename stem (extension stripped)", () => {
+        expect(draftTitleFor("amo - lieben\n", "spanisch.md")).toBe("spanisch");
+        expect(draftTitleFor("amo - lieben\n", "vokabeln.teil-2.md")).toBe("vokabeln.teil-2");
+        expect(draftTitleFor("amo - lieben\n", "ohne-endung")).toBe("ohne-endung");
+    });
+
+    test("the stem is trimmed, inner whitespace collapsed, truncated at 100", () => {
+        expect(draftTitleFor("amo - lieben\n", "  mein   Stapel.md  ")).toBe("mein Stapel");
+        expect(draftTitleFor("amo - lieben\n", `${"l".repeat(120)}.md`)).toBe("l".repeat(100));
+    });
+
+    test("an empty or whitespace stem is null (the Draft-{n} fallback)", () => {
+        expect(draftTitleFor("amo - lieben\n", ".md")).toBeNull();
+        expect(draftTitleFor("amo - lieben\n", "   .md")).toBeNull();
+        expect(draftTitleFor("amo - lieben\n", "")).toBeNull();
+    });
+
+    test("a card line before the H1 means no title (the parser's semantics)", () => {
+        expect(draftTitleFor("amo - lieben\n# Zu spät\n", "spanisch.md")).toBe("spanisch");
+    });
+
+    test("untitled source with frontmatter still takes the stem", () => {
+        expect(draftTitleFor("---\ntype: greek\n---\nα - a\n", "griechisch.md")).toBe("griechisch");
     });
 });

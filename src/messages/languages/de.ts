@@ -567,11 +567,15 @@ export const de: Messages = {
             "Der Entwurf heißt automatisch Draft-{n} (n = letzter Entwurf + 1) und liegt im Ordner „Drafts“. Nach dem Speichern im Editor wählst du den endgültigen Ordner.",
         createNewDeck: "Neuen Stapel erstellen",
         uploadSubtitle:
-            "Wähle eine .md-Datei aus – daraus wird ein Entwurf „Draft-{n}“ im Ordner „Drafts“, den du im Editor prüfen und anpassen kannst.",
+            "Wähle eine .md-Datei aus – ihre Überschrift (# Titel) wird der Name des Stapels, ohne Überschrift der Dateiname (ohne Endung). Der Stapel landet als Entwurf im Ordner „Drafts“ und lässt sich im Editor prüfen und anpassen.",
         fileLabel: "Datei (.md)",
         fileReadFailed: "Die Datei konnte nicht gelesen werden.",
         uploadFormatA: "Format: eine Zeile ",
         uploadFormatB: " und pro Karte eine Zeile ",
+        uploadBatchSummary: (n) => `${n} Stapel als Entwurf angelegt.`,
+        uploadResultCreated: "Entwurf angelegt",
+        uploadResultInvalid: "Nicht lesbar – bitte einzeln hochladen, um ihn im Editor zu prüfen.",
+        uploadResultWrongType: "Keine .md-Datei.",
 
         /* ── Protocol redirect pages ── */
         openingLink: "Link wird geöffnet …",

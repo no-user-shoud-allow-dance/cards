@@ -34,7 +34,8 @@ export type { DeckInfo } from "#components/model/folderMembers";
 export { provideSettingsReady, useSettingsReady } from "#components/model/settingsReady.svelte";
 export type { SettingsReady } from "#components/model/settingsReady.svelte";
 export * from "#components/model/studyActions";
-export { startDraft } from "#components/model/draftFlow";
+export { createDraftFromFile, startDraft } from "#components/model/draftFlow";
+export type { DraftFileResult } from "#components/model/draftFlow";
 export { IMAGE_ACCEPT, storeImageToken } from "#components/model/imageInsert";
 export {
     goToAccount,
