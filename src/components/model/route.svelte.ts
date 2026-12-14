@@ -5,6 +5,7 @@ import { page } from "$app/state";
 
 export type RouteKind =
     | "home"
+    | "folder"
     | "deck"
     | "draft"
     | "cram"
@@ -35,6 +36,7 @@ const isPrintPath = $derived(/^\/print\/[^/]+(\/|$)/.test(path));
 
 const kind = $derived.by((): RouteKind => {
     if (path === "/") return "home";
+    if (path.startsWith("/folder/")) return "folder";
     if (path.startsWith("/sets/")) {
         if (/^\/sets\/[^/]+\/overview(\/|$)/.test(path)) return "setOverview";
         if (/^\/sets\/[^/]+\/cram(\/|$)/.test(path)) return "setCram";
@@ -126,5 +128,9 @@ export const route = {
     /** The set slug of /sets/[slug]/… pages. */
     get setSlug() {
         return page.params.slug ?? "";
+    },
+    /** The folder name of /folder/[name] pages (the exact, decoded name). */
+    get folderName() {
+        return page.params.name ?? "";
     },
 };

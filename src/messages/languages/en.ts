@@ -251,6 +251,16 @@ export const en: Messages = {
         setRenameAria: (name) => `Rename set: ${name}`,
         setDeleteConfirm: "Really delete this set?",
 
+        /* ── Folder pages (/folder/[name]) ── */
+        openFolderPage: (folder) => `Open folder page: ${folder}`,
+        renameFolder: "Rename folder",
+        renameFolderName: "New folder name",
+        deleteFolder: "Delete folder",
+        deleteFolderTitle: (folder) => `Delete folder "${folder}"?`,
+        deleteFolderBody: (n) => `All ${n} decks move to "Eigene".`,
+        emptyFolderPage: "No deck in this folder.",
+        deckCountLabel: (n) => (n === 1 ? "1 deck" : `${n} decks`),
+
         /* ── Study controls & flashcard arias ── */
         flip: "Flip",
         next: "Next",

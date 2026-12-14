@@ -42,8 +42,28 @@ class FoldersStore {
         const next = current
             ? this.list.map((f) => (f.name === name ? { ...f, opened: !f.opened } : f))
             : [...this.list, { name, opened: true }];
-        this.list = next;
-        await this.#repo?.put(next);
+        await this.#write(next);
+    }
+
+    /**
+     * Migrates the expansion entry when a folder is renamed. Merging
+     * onto an existing folder keeps the target's own entry (the
+     * source's dies — the same rule the deck moves follow).
+     */
+    async rename(oldName: string, next: string): Promise<void> {
+        await this.init();
+        const merged = this.list.some((f) => f.name === next);
+        await this.#write(
+            merged
+                ? this.list.filter((f) => f.name !== oldName)
+                : this.list.map((f) => (f.name === oldName ? { ...f, name: next } : f))
+        );
+    }
+
+    /** Drops the expansion entry when a folder is deleted. */
+    async remove(name: string): Promise<void> {
+        await this.init();
+        await this.#write(this.list.filter((f) => f.name !== name));
     }
 
     /** Deletes the persisted record and resets to the empty list. */
@@ -51,6 +71,12 @@ class FoldersStore {
         await this.init();
         await this.#repo?.remove();
         this.list = [];
+    }
+
+    /** Writes the next states into the store and the repository. */
+    async #write(states: FolderState[]): Promise<void> {
+        this.list = states;
+        await this.#repo?.put(states);
     }
 }
 

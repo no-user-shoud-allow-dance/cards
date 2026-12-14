@@ -22,6 +22,8 @@ Doppelte Stapel werden automatisch erkannt: Beim Hinzufügen wird geprüft, ob d
 
 Jeder Stapel liegt in einem Ordner. Beim Anlegen vergibst du den Ordnernamen; die Startseite gruppiert danach. So behältst du auch bei vielen Stapeln den Überblick.
 
+Jeder Ordner hat seine eigene Seite: Der Ordnername auf der Startseite ist ein Link dorthin. Dort findest du alle Stapel des Ordners beisammen und kannst den Ordner umbenennen oder löschen. Beim Umbenennen auf einen bereits vorhandenen Ordner werden beide zusammengeführt; beim Löschen wandern alle Stapel zurück in den Ordner „Eigene“.
+
 ## Archiv
 
 Stapel, die du gerade nicht brauchst, legst du auf der Stapel-Seite über die Schaltfläche **„Archivieren“** ins **Archiv**: Sie verschwinden von der Startseite, aus »Weiter lernen« und aus den Sets – Karten, Fortschritt und Lernzeit bleiben aber unangetastet. Archivierte Stapel stehen auf der Startseite im eigenen, einklappbaren Bereich „Archiv“ unter den Ordnern; mit **„Aus dem Archiv holen“** auf der Stapel-Seite ist alles zurück wie vorher – auch die Set-Mitgliedschaften.

@@ -251,6 +251,16 @@ export const de: Messages = {
         setRenameAria: (name) => `Set umbenennen: ${name}`,
         setDeleteConfirm: "Set wirklich löschen?",
 
+        /* ── Folder pages (/folder/[name]) ── */
+        openFolderPage: (folder) => `Ordner-Seite öffnen: ${folder}`,
+        renameFolder: "Ordner umbenennen",
+        renameFolderName: "Neuer Ordnername",
+        deleteFolder: "Ordner löschen",
+        deleteFolderTitle: (folder) => `Ordner „${folder}“ löschen?`,
+        deleteFolderBody: (n) => `Alle ${n} Stapel wandern in den Ordner „Eigene“.`,
+        emptyFolderPage: "Kein Stapel in diesem Ordner.",
+        deckCountLabel: (n) => (n === 1 ? "1 Stapel" : `${n} Stapel`),
+
         /* ── Study controls & flashcard arias ── */
         flip: "Umdrehen",
         next: "Weiter",

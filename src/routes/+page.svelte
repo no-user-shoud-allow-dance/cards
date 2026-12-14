@@ -17,6 +17,7 @@
         boxCountsOf,
         decks,
         folderLabel,
+        type DeckInfo,
     } from "#components";
     import { UI } from "#messages/locale.svelte";
     import { canonicalUrl } from "#messages/seo";

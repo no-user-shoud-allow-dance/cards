@@ -6,6 +6,7 @@ import {
     DRAFT_FOLDER,
     draftNumberOf,
     FOLDER_DEFAULT,
+    firstSimpleFolder,
     parseDeckTitle,
     parseFolderName,
     SPECIAL_FOLDERS,
@@ -21,6 +22,7 @@ import type { DeckType } from "#lib/core/deck/document";
 import { makeDeckEntry, type DeckEntry } from "#lib/repositories/decksRepository";
 import { deckStore } from "#lib/state/decks.svelte";
 import { deriveSimpleFolders } from "#components/model/simpleFolders";
+import { foldersStore } from "#lib/state/folders.svelte";
 import { imagesStore } from "#lib/state/images.svelte";
 import { learningStore } from "#lib/state/learning.svelte";
 import { settingsStore } from "#lib/state/settings.svelte";
@@ -332,6 +334,56 @@ class DecksFacade {
     async #toggleSpecial(slug: string, special: FolderName): Promise<void> {
         await this.init();
         await learningStore.setFolders(slug, toggleSpecialFolder(this.foldersOf(slug), special));
+    }
+
+    // ── Folder management (folder pages) ─────────────────────────────
+
+    /**
+     * Renames a folder across all its decks — one `setFolders` write
+     * per member over the existing per-deck path (folders are learning
+     * state, not an aggregate), then the home page's expansion entry
+     * migrates. Renaming onto an existing folder merges (the members
+     * move); an unchanged name writes nothing. Returns the parsed new
+     * name — folder pages navigate to it. `to` is user input: its
+     * typed `NscError`s bubble to the UI boundary.
+     */
+    async renameFolder(from: string, to: string): Promise<FolderName> {
+        const next = parseFolderName(to);
+        if (next === from) return next;
+        await this.#rewriteFolder(from, next);
+        await foldersStore.rename(from, next);
+        return next;
+    }
+
+    /**
+     * Deletes a folder: every member's simple folder becomes the
+     * default folder (there is no "no folder" state), then the
+     * expansion entry dies. Deleting »Eigene« is not offered — nothing
+     * would change — so the facade no-ops on it.
+     */
+    async deleteFolder(name: string): Promise<void> {
+        if (name === FOLDER_DEFAULT) return;
+        await this.#rewriteFolder(name, FOLDER_DEFAULT);
+        await foldersStore.remove(name);
+    }
+
+    /** The deck's folder-section key: its first simple folder, else the default. */
+    #folderKeyOf(slug: Slug): string {
+        return firstSimpleFolder(this.foldersOf(slug)) ?? FOLDER_DEFAULT;
+    }
+
+    /**
+     * Every member of the folder gets `next` as its simple folder.
+     * Drafts never move: they carry only `#drafts` and are no folder's
+     * member (the same exclusion `simpleFolders` applies).
+     */
+    async #rewriteFolder(from: string, next: FolderName): Promise<void> {
+        await this.init();
+        for (const entry of deckStore.entries) {
+            const folders = this.foldersOf(entry.slug);
+            if (folders.includes(DRAFT_FOLDER) || this.#folderKeyOf(entry.slug) !== from) continue;
+            await learningStore.setFolders(entry.slug as string, withSimpleFolder(folders, next));
+        }
     }
 
     /**

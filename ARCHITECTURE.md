@@ -2,7 +2,7 @@
 
 NSC is a local-first flashcard app for vocabulary learning (Latin, Ancient Greek, English) built on the Leitner spaced-repetition system. All learning data — decks, per-card learning state, settings — lives in the user's browser; there are no accounts. The only server is a pseudonymized, encrypted share-link KV endpoint.
 
-This is the architectural map for agents working on the codebase. It complements `AGENTS.md` (the binding working rules) and answers: _where does code live, and which file governs which task?_ What the concepts _mean_ is `docs/domain.md`; commits, branches and PRs are `docs/git.md`; the plan workflow is `docs/plans.md`; the numbered design decisions (H1–H17) are `docs/design-h.md`.
+This is the architectural map for agents working on the codebase. It complements `AGENTS.md` (the binding working rules) and answers: _where does code live, and which file governs which task?_ What the concepts _mean_ is `docs/domain.md`; commits, branches and PRs are `docs/git.md`; the plan workflow is `docs/plans.md`; the numbered design decisions (H1–H18) are `docs/design-h.md`.
 
 verified: 2026-12-14 — re-verify and bump this date when you change what this file describes.
 
@@ -144,7 +144,8 @@ src/
 │   │                        #   PrivacyToast, ImpersistentToast
 │   ├── home/ decks/ print/ sharing/ sync/             # feature components; the shared
 │   │                                                    #   folder-choosing dialog lives in
-│   │                                                    #   decks/FolderPickerDialog.svelte
+│   │                                                    #   decks/FolderPickerDialog.svelte, the
+│   │                                                    #   shared deck grid in home/DeckGrid.svelte
 │   ├── learning/            # StudyHero (the deck/set pages' shared hero), study sessions
 │   └── docs/                # chapters/*.svx (German-only) + chapters.ts registry
 ├── routes/                  # see Routing
@@ -306,22 +307,30 @@ Link kinds — the path letter is the only version tag; bodies are unversioned (
 | move-dialog hint (deck page)                    | „${deckName}“ wird in diesen Ordner verschoben.                                                                                                                          | “${deckName}” will be moved to this folder.                                                                                            | shipped |
 | set kind label (Continue cards)                 | Set                                                                                                                                                                      | Set                                                                                                                                    | shipped |
 | unsaved-changes dialog (editor)                 | Ungespeicherte Änderungen / Deine Änderungen sind noch nicht gespeichert. Wenn du den Editor verlässt, gehen sie verloren. / Verwerfen und verlassen / Weiter bearbeiten | Unsaved changes / Your changes haven't been saved. Leaving the editor will discard them. / Discard and leave / Keep editing            | shipped |
+| folder page                                     | Ordner-Seite                                                                                                                                                             | folder page                                                                                                                            | shipped |
+| open folder page (aria, folder section)         | Ordner-Seite öffnen: ${folder}                                                                                                                                           | Open folder page: ${folder}                                                                                                            | shipped |
+| rename folder                                   | Ordner umbenennen                                                                                                                                                        | Rename folder                                                                                                                          | shipped |
+| new folder name (label)                         | Neuer Ordnername                                                                                                                                                         | New folder name                                                                                                                        | shipped |
+| delete folder                                   | Ordner löschen                                                                                                                                                           | Delete folder                                                                                                                          | shipped |
+| delete-folder confirm title                     | Ordner „${folder}“ löschen?                                                                                                                                              | Delete folder "${folder}"?                                                                                                             | shipped |
+| delete-folder confirm body                      | Alle ${n} Stapel wandern in den Ordner „Eigene“.                                                                                                                         | All ${n} decks move to "Eigene".                                                                                                       | shipped |
+| empty folder page                               | Kein Stapel in diesem Ordner.                                                                                                                                            | No deck in this folder.                                                                                                                | shipped |
 
 ## Routing
 
 Groups under `src/routes/` (layout groups, not URL segments):
 
-| Group          | Contents                                                                                                                         |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | home: continue-learning, drafts section, folder sections, archive section, create/docs cards                                     |
-| `(deck)/`      | `/deck`, `/cram`, `/overview`, `/edit`, `/draft`, `/export`, `/print/[slug]` — the group layout provides the typed `data.slug`   |
-| `(io)/`        | `/create`, `/import`, `/upload`                                                                                                  |
-| `(protocols)/` | `/c/…`, `/p/…`, `/t/…`, `/s/…`, `/k/…` link landings: decode once, hand off, redirect                                            |
-| `(docs)/`      | `/docs` (7 mdsvex chapters, German-only), `/legal/*` (impressum SSR from env, datenschutz, lizenzen), `/sitemap` — opts into SSR |
-| `(dynamic)/`   | favicon / apple-touch-icon / `site.webmanifest` endpoints generated on the fly (`src/lib/dynamic/`, sharp)                       |
-| `api/share/`   | the KV endpoints (see above)                                                                                                     |
-| `sets/`        | `/sets/[slug]` (+ `overview`/`cram` sub-pages) — set management and its two study modes; the layout guards set existence         |
-| top level      | `/account`, `/migrate`, `/offline`, `/stats` (+ `/stats/problem` — the „Problemrunde" remediation session), `+error.svelte`      |
+| Group          | Contents                                                                                                                                                                                                                                        |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | home: continue-learning, drafts section, folder sections, archive section, create/docs cards                                                                                                                                                    |
+| `(deck)/`      | `/deck`, `/cram`, `/overview`, `/edit`, `/draft`, `/export`, `/print/[slug]` — the group layout provides the typed `data.slug`                                                                                                                  |
+| `(io)/`        | `/create`, `/import`, `/upload`                                                                                                                                                                                                                 |
+| `(protocols)/` | `/c/…`, `/p/…`, `/t/…`, `/s/…`, `/k/…` link landings: decode once, hand off, redirect                                                                                                                                                           |
+| `(docs)/`      | `/docs` (7 mdsvex chapters, German-only), `/legal/*` (impressum SSR from env, datenschutz, lizenzen), `/sitemap` — opts into SSR                                                                                                                |
+| `(dynamic)/`   | favicon / apple-touch-icon / `site.webmanifest` endpoints generated on the fly (`src/lib/dynamic/`, sharp)                                                                                                                                      |
+| `api/share/`   | the KV endpoints (see above)                                                                                                                                                                                                                    |
+| `sets/`        | `/sets/[slug]` (+ `overview`/`cram` sub-pages) — set management and its two study modes; the layout guards set existence                                                                                                                        |
+| top level      | `/account`, `/folder/[name]` (one page per simple folder — the folder's exact, percent-encoded name; rename/delete live there), `/migrate`, `/offline`, `/stats` (+ `/stats/problem` — the „Problemrunde" remediation session), `+error.svelte` |
 
 `src/components/model/route.svelte.ts` is the single route classifier (`RouteKind`), derived from `$app/state` — everything that branches on the current route derives from it.
 

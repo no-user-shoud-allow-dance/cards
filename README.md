@@ -4,7 +4,7 @@ NSC is a local-first flashcard app for vocabulary learning — Latin, Ancient Gr
 
 - **Try it / read the manual:** the deployed app and its German documentation chapters — `https://cards-three-beta-66.vercel.app/docs`
 - **Report or plan work:** the issue tracker — the pinned index issue [#21](https://github.com/no-user-shoud-allow-dance/cards/issues/21) is the status board for plans, features and bugs.
-- **For contributors and coding agents:** [`AGENTS.md`](AGENTS.md) is the entry point (binding working rules + a task playbook). The reference docs behind it: [`ARCHITECTURE.md`](ARCHITECTURE.md) (where code lives, normative terminology), [`docs/domain.md`](docs/domain.md) (what the concepts mean), [`docs/git.md`](docs/git.md) (commits, branches, PRs), [`docs/plans.md`](docs/plans.md) (the plan workflow), [`docs/design-h.md`](docs/design-h.md) (the design language, H1–H17).
+- **For contributors and coding agents:** [`AGENTS.md`](AGENTS.md) is the entry point (binding working rules + a task playbook). The reference docs behind it: [`ARCHITECTURE.md`](ARCHITECTURE.md) (where code lives, normative terminology), [`docs/domain.md`](docs/domain.md) (what the concepts mean), [`docs/git.md`](docs/git.md) (commits, branches, PRs), [`docs/plans.md`](docs/plans.md) (the plan workflow), [`docs/design-h.md`](docs/design-h.md) (the design language, H1–H18).
 
 ## Quick start
 
