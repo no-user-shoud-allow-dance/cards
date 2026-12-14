@@ -11,6 +11,7 @@
         ImageIcon,
         IMAGE_ACCEPT,
         Spinner,
+        Toggle,
         decks,
         storeImageToken,
         useLeaveGuard,
@@ -253,7 +254,14 @@
             <div class="pane-head">
                 <h2 class="pane-label">{UI.editorPreviewLabel}</h2>
                 {#if deck.pureMode}
-                    <span class="pure-note">{UI.pureMode}: {UI.pureModeState(pureMode)}</span>
+                    <!-- The pure-mode switch lives right where its effect
+                         shows: the preview renders through the compiled
+                         per-deck value (DeckManager precedent). -->
+                    <Toggle
+                        label={UI.pureMode}
+                        checked={pureMode}
+                        onchange={(value) => void decks.setPureMode(deck.slug, value)}
+                    />
                 {/if}
             </div>
             <DeckPreview {doc} {pureMode} activeId={activeCardId} {onHoverCard} />
@@ -379,12 +387,6 @@
         }
     }
 
-    .pure-note {
-        color: var(--text-muted);
-        font-size: var(--fs-2);
-        font-weight: 500;
-    }
-
     .pane-label {
         margin: 0 0 0.5rem;
 
@@ -422,7 +424,14 @@
 
     /* The file picker is triggered by the „Bild" button only. */
     .image-input {
-        display: none;
+        /* Off-screen instead of display: none — iOS Safari ignores
+           programmatic .click() on hidden file inputs (#24). */
+        position: fixed;
+        left: -9999px;
+        top: 0;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
     }
 
     /* Muted one-liner when the source references local images. */
