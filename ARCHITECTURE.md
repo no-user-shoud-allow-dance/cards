@@ -357,7 +357,7 @@ Feature designs, audits, and fix bundles live as **GitHub issues** — approved 
 
 The issues cross-reference each other (issue cross-references, „Blocked by #N", „Fixes #N" in PRs — typing mode composes with reversed direction; problem cards depend on the Sets session generalization; the statistics page hosts the problem-card section) and explicitly reuse existing precedents (`kk-folders` for small versioned records, `pureMode` for device-local per-deck flags, the `timeQueue` write batching). Loosely scoped future candidates (Audio/TTS, importers, full backup, auto-sync) carry the `future` label — mentioned, not planned; whichever is picked up gets a full plan issue.
 
-The full plan workflow — forms, labels, statuses, the index issue, PR semantics, maintenance triggers — is `docs/plans.md`.
+The full plan workflow — forms, labels, statuses, the index issue, PR semantics, maintenance triggers — is `docs/plans.md`; the end-to-end task loop, the naming-conventions index and the language policy are `docs/workflow.md`.
 
 ## Working rules for agents
 

@@ -5,6 +5,8 @@ body:
     - type: markdown
       attributes:
           value: |
+              **Language: English** — issues, PRs and comments are written in English; quoted German UI strings stay German.
+
               Every user-facing concept in this app ships with a German and an English term — that is why the terminology proposal is a required field.
               Bigger features become full design plans (see the „Plan" form).
     - type: textarea

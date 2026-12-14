@@ -8,18 +8,19 @@ NSC is a local-first flashcard app for vocabulary learning with the Leitner spac
 
 One entry point, progressive disclosure: a typical task must be solvable from this file plus **at most two linked documents** (the stranger-test budget). If you need to open more, the routing failed — fix the playbook, not the agent.
 
-| Task                             | Read first                                                                    |
-| -------------------------------- | ----------------------------------------------------------------------------- |
-| Any work                         | this file + the verification line above                                       |
-| New feature / behavior change    | pinned index issue #21 (`gh issue view`) → the relevant plan + dependency map |
-| Any user-facing string           | `ARCHITECTURE.md` — the normative terminology table                           |
-| Core/storage/state changes       | `ARCHITECTURE.md` (map, walkthrough, reverse index, traps)                    |
-| Card/slug/progress semantics     | `docs/domain.md`                                                              |
-| „Why is X like this?"            | index issue #21 — the decision index                                          |
-| Commits, branches, PRs, recovery | `docs/git.md`                                                                 |
-| Styling / new UI                 | `docs/design-h.md` + the tokens in `src/app.pcss`                             |
-| Planning or filing a change      | `docs/plans.md`                                                               |
-| Changing documentation           | `ARCHITECTURE.md` — „Documentation & drift checks"                            |
+| Task                                                       | Read first                                                                    |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Any work                                                   | this file + the verification line above                                       |
+| New feature / behavior change                              | pinned index issue #21 (`gh issue view`) → the relevant plan + dependency map |
+| Any user-facing string                                     | `ARCHITECTURE.md` — the normative terminology table                           |
+| Core/storage/state changes                                 | `ARCHITECTURE.md` (map, walkthrough, reverse index, traps)                    |
+| Card/slug/progress semantics                               | `docs/domain.md`                                                              |
+| „Why is X like this?"                                      | index issue #21 — the decision index                                          |
+| Commits, branches, PRs, recovery                           | `docs/git.md`                                                                 |
+| Styling / new UI                                           | `docs/design-h.md` + the tokens in `src/app.pcss`                             |
+| Planning or filing a change                                | `docs/plans.md`                                                               |
+| Changing documentation                                     | `ARCHITECTURE.md` — „Documentation & drift checks"                            |
+| The full task loop / naming conventions / tracker language | `docs/workflow.md`                                                            |
 
 ## Rules
 
@@ -27,7 +28,7 @@ One entry point, progressive disclosure: a typical task must be solvable from th
   Stick to `bun`. `npx` and `npm` are off-limits: they can silently break things. Use `bunx` and `bun` instead. [enforced: drift]
 
 - **Languages**
-  All user-facing strings (labels, buttons, notes, errors, confirmations) ship in **German (default) and English**: every string is added to both locales (`src/messages/languages/de.ts` and `src/messages/languages/en.ts`, typed by the shared `Messages` interface in `src/messages/messages.ts`) in the same change, and import sites use the reactive accessor `#messages/locale.svelte`. Code comments and identifiers stay **English**. Legal pages (impressum/datenschutz/lizenzen) and docs chapters stay German-only. [enforced: test]
+  All user-facing strings (labels, buttons, notes, errors, confirmations) ship in **German (default) and English**: every string is added to both locales (`src/messages/languages/de.ts` and `src/messages/languages/en.ts`, typed by the shared `Messages` interface in `src/messages/messages.ts`) in the same change, and import sites use the reactive accessor `#messages/locale.svelte`. Code comments and identifiers stay **English**. Legal pages (impressum/datenschutz/lizenzen) and docs chapters stay German-only. The tracker — issues, PRs, comments, the #21 board — is written in **English** (quoted German UI strings stay German); the full language matrix is `docs/workflow.md`. [enforced: manual]
 
 - **Dependencies.**
   No new dependencies without permission. Ask first.

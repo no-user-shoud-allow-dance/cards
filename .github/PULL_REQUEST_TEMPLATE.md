@@ -1,3 +1,5 @@
+**Language: English** — PRs, issues and comments are written in English; quoted German UI strings stay German.
+
 ## What & why
 
 <!-- What does this PR change, and why? One short paragraph; link the plan/feature/bug issue. -->
