@@ -8,6 +8,8 @@ Ein **Stapel** ist eine Sammlung von Karteikarten – zum Beispiel eine Lektion 
 
 Noch nicht gespeicherte Stapel sind **Entwürfe**: Sie stehen auf der Startseite im eigenen, einklappbaren Bereich „Entwürfe“ – über den Ordnern. Beim Speichern im Editor wählst du den Ordner, der Entwurf wandert dorthin und wird zum normalen Stapel.
 
+Im Bereich **„Weiter lernen“** zeigt die Startseite höchstens die drei zuletzt gelernten Stapel und Sets – alles Übrige erreichst du weiterhin über die Ordner darunter.
+
 ## Stapel anlegen
 
 - **Erstellen** – über die Schaltfläche „Stapel erstellen" auf der Startseite. Du schreibst die Karten direkt in der App.

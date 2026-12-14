@@ -140,7 +140,10 @@
     // fully learned decks, and beats the `#exclude-from-continue-learning`
     // tag — the former »Angeheftet« section folded in here); below them,
     // decks with progress that still have unlearned cards. Most
-    // recently active first within both halves.
+    // recently active first within both halves; the progress half
+    // caps at CONTINUE_ITEMS_MAX — pinned items stay exempt (#58).
+    const CONTINUE_ITEMS_MAX = 3;
+
     const continueItems = $derived.by(() => {
         const pinnedItems: ContinueItem[] = [];
         const progressItems: ContinueItem[] = [];
@@ -192,7 +195,12 @@
         }
         const recency = (a: ContinueItem, b: ContinueItem) =>
             b.lastSeen - a.lastSeen || b.createdAt - a.createdAt;
-        return [...pinnedItems.sort(recency), ...progressItems.sort(recency)];
+        // The cap slices after the total sort: the order stays correct
+        // for the pin exemption (pins lead) and any future expander.
+        return [
+            ...pinnedItems.sort(recency),
+            ...progressItems.sort(recency).slice(0, CONTINUE_ITEMS_MAX),
+        ];
     });
 
     // User-uploaded decks grouped by their simple folder, newest first
