@@ -3,7 +3,7 @@ export { decks } from "#components/model/decks.svelte";
 export type { AddDeckResult } from "#components/model/decks.svelte";
 export { sets } from "#components/model/sets.svelte";
 export type { SetListItem, SetPickerRow } from "#components/model/sets.svelte";
-export { compileLoadedSet } from "#components/model/setView";
+export { compileLoadedSet, setSectionKey } from "#components/model/setView";
 export type { LoadedSet, SetDeckSummary, StudySource } from "#components/model/setView";
 // NOTE: the `FlashCard` type is not re-exported flat — it would clash with the
 // `FlashCard` component below. Import it from the ui/model subpath instead.
@@ -127,6 +127,7 @@ export { default as InlineStatus } from "#components/shared/ui/InlineStatus.svel
 export { default as ReadyGate } from "#components/shared/ui/ReadyGate.svelte";
 export { default as RichText } from "#components/shared/ui/RichText.svelte";
 export { default as SectionLabel } from "#components/shared/ui/SectionLabel.svelte";
+export { default as SectionToggle } from "#components/shared/ui/SectionToggle.svelte";
 export { default as SettingsLink } from "#components/shared/ui/SettingsLink.svelte";
 export { default as SourceField } from "#components/shared/ui/SourceField.svelte";
 export { default as Spinner } from "#components/shared/ui/Spinner.svelte";

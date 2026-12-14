@@ -165,6 +165,19 @@ export interface SetPickerGroup {
     rows: SetPickerRow[];
 }
 
+/** The set page's two collapsible sections (#56). */
+export type SetSectionName = "members" | "picker";
+
+/**
+ * The kk-folders expansion key of one set-page section — the same
+ * record the home page's folder sections persist under, so both reuse
+ * the store's unknown-key-means-closed default. Slugs are stable
+ * (renames change only the name), so keys never churn.
+ */
+export function setSectionKey(slug: string, section: SetSectionName): string {
+    return `set:${slug}:${section}`;
+}
+
 /**
  * Groups the picker's rows under their folder headings (#49) — pure
  * presentation, so the flat rows stay the facade's contract and both

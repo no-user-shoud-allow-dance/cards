@@ -9,7 +9,7 @@ import type { DeckDocument, DeckType } from "#lib/core/deck/document";
 import { entryToLoadedDeck, type LoadedDeck } from "#components/model/deckView";
 import type { DeckViewInput } from "#components/model/deckView";
 import type { SetPickerRow } from "#components/model/sets.svelte";
-import { compileLoadedSet, groupRowsByFolder } from "#components/model/setView";
+import { compileLoadedSet, groupRowsByFolder, setSectionKey } from "#components/model/setView";
 import type { SetRecord } from "#lib/repositories/setsRepository";
 
 const SLUG_A = makeSlug("0123456789abcdef", "ab12");
@@ -242,5 +242,18 @@ describe("groupRowsByFolder — the picker's folder groups (#49)", () => {
 
     test("no rows, no groups", () => {
         expect(groupRowsByFolder([])).toEqual([]);
+    });
+});
+
+describe("setSectionKey — the set page's collapse keys (#56)", () => {
+    test("one synthetic kk-folders key per set and section", () => {
+        const slug = makeSlug("0123456789abcdef", "ab12");
+        expect(setSectionKey(slug, "members")).toBe(`set:${slug}:members`);
+        expect(setSectionKey(slug, "picker")).toBe(`set:${slug}:picker`);
+    });
+
+    test("each section and set keys separately — one remembered state each", () => {
+        expect(setSectionKey("aaa", "members")).not.toBe(setSectionKey("aaa", "picker"));
+        expect(setSectionKey("aaa", "members")).not.toBe(setSectionKey("bbb", "members"));
     });
 });
