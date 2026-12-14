@@ -13,6 +13,8 @@
         pinned: boolean;
         excluded: boolean;
         draft: boolean;
+        /** Deep-archived deck (`#archive`) — the pin has no effect there. */
+        archived?: boolean;
     }
 
     let {
@@ -60,6 +62,7 @@
                     pinned={deck.pinned}
                     excluded={deck.excluded}
                     draft={deck.draft}
+                    archived={deck.archived}
                     onTogglePin={() => onTogglePin(deck.slug)}
                 />
             {/each}

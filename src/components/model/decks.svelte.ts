@@ -320,6 +320,15 @@ class DecksFacade {
         await this.#toggleSpecial(slug, SPECIAL_FOLDERS.excludeFromContinue);
     }
 
+    /**
+     * Toggles `#archive` — the deep archive: the deck leaves the home
+     * sections, »Weiterlernen« and the sets (their records keep the
+     * slug); unarchiving restores everything, progress included.
+     */
+    async toggleArchived(slug: string): Promise<void> {
+        await this.#toggleSpecial(slug, SPECIAL_FOLDERS.archive);
+    }
+
     async #toggleSpecial(slug: string, special: FolderName): Promise<void> {
         await this.init();
         await learningStore.setFolders(slug, toggleSpecialFolder(this.foldersOf(slug), special));

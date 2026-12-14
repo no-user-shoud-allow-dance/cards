@@ -1,4 +1,9 @@
-import { DRAFT_FOLDER, parseDeckTitle, type DeckTitle, type Slug } from "#lib/core/deck/identity";
+import {
+    blocksSetMembership,
+    parseDeckTitle,
+    type DeckTitle,
+    type Slug,
+} from "#lib/core/deck/identity";
 import type { DeckType } from "#lib/core/deck/document";
 import type { CardId } from "#lib/core/deck/ids";
 import { BOX_COUNT } from "#lib/core/learning/leitner";
@@ -35,7 +40,8 @@ export interface SetPickerRow {
  * slugs of deleted decks vanish at compile time — D14), writes go
  * through the sets store, and every learning value stays with the decks
  * themselves. The set type lock (D7, one DeckType per set) is enforced
- * on every membership write; drafts (`#drafts`) can never be members.
+ * on every membership write; drafts (`#drafts`) and archived decks
+ * (`#archive`) can never be members (`core.blocksSetMembership`).
  * Convention: stores expose raw $state fields, facades expose getters.
  */
 class SetsFacade {
@@ -113,10 +119,11 @@ class SetsFacade {
     }
 
     /**
-     * The membership write. `false` on an unknown deck, a draft or a
-     * type mix — the UI shows the type-lock message then. Duplicates
-     * drop, pick order survives, and the stored `deckSlugs` become
-     * exactly the accepted list (D14's lazy prune).
+     * The membership write. `false` on an unknown deck, a draft, an
+     * archived deck or a type mix — the UI shows the type-lock
+     * message then. Duplicates drop, pick order survives, and the
+     * stored `deckSlugs` become exactly the accepted list (D14's
+     * lazy prune).
      */
     async setDecks(slug: string, deckSlugs: string[]): Promise<boolean> {
         const record = this.#records.get(slug as Slug);
@@ -176,8 +183,8 @@ class SetsFacade {
 
     /**
      * One [slug, cardIds] learning-write target per member deck, in
-     * pick order — ghost members (deleted decks, drafts) drop out, so
-     * they never receive a write.
+     * pick order — ghost members (deleted decks, drafts, archived
+     * decks) drop out, so they never receive a write.
      */
     #writeTargets(slug: string): [string, CardId[]][] {
         return memberWriteTargets(this.#records.get(slug as Slug), (deckSlug) =>
@@ -185,10 +192,10 @@ class SetsFacade {
         );
     }
 
-    /** Every deck the picker may offer: drafts are never members. */
+    /** Every deck the picker may offer: drafts and archived decks are never members. */
     decksForPicker(): Deck[] {
         return Object.values(decks.decks)
-            .filter((deck) => !deck.folders.includes(DRAFT_FOLDER))
+            .filter((deck) => !blocksSetMembership(deck.folders))
             .sort((a, b) => b.createdAt - a.createdAt);
     }
 
@@ -216,16 +223,17 @@ class SetsFacade {
         const members: LoadedDeck[] = [];
         for (const slug of record.deckSlugs) {
             const deck = decks.load(slug);
-            if (deck && !deck.folders.includes(DRAFT_FOLDER)) members.push(deck);
+            if (deck && !blocksSetMembership(deck.folders)) members.push(deck);
         }
         return members;
     }
 
     /**
      * Resolves a membership list into valid member decks: existing,
-     * non-draft, duplicates dropped, and all one deck type (the first
-     * valid deck fixes it). Returns null when any candidate violates
-     * the rules — callers surface that as the type-lock case.
+     * neither draft nor archived, duplicates dropped, and all one deck
+     * type (the first valid deck fixes it). Returns null when any
+     * candidate violates the rules — callers surface that as the
+     * type-lock case.
      */
     #memberCandidates(deckSlugs: readonly string[]): LoadedDeck[] | null {
         const members: LoadedDeck[] = [];
@@ -233,7 +241,7 @@ class SetsFacade {
         for (const slug of deckSlugs) {
             if (members.some((deck) => deck.slug === slug)) continue;
             const deck = decks.load(slug);
-            if (!deck || deck.folders.includes(DRAFT_FOLDER)) return null;
+            if (!deck || blocksSetMembership(deck.folders)) return null;
             if (type !== undefined && deck.deckType !== type) return null;
             type ??= deck.deckType;
             members.push(deck);

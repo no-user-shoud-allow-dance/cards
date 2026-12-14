@@ -22,6 +22,12 @@ Doppelte Stapel werden automatisch erkannt: Beim Hinzufügen wird geprüft, ob d
 
 Jeder Stapel liegt in einem Ordner. Beim Anlegen vergibst du den Ordnernamen; die Startseite gruppiert danach. So behältst du auch bei vielen Stapeln den Überblick.
 
+## Archiv
+
+Stapel, die du gerade nicht brauchst, legst du auf der Stapel-Seite über die Schaltfläche **„Archivieren“** ins **Archiv**: Sie verschwinden von der Startseite, aus »Weiter lernen« und aus den Sets – Karten, Fortschritt und Lernzeit bleiben aber unangetastet. Archivierte Stapel stehen auf der Startseite im eigenen, einklappbaren Bereich „Archiv“ unter den Ordnern; mit **„Aus dem Archiv holen“** auf der Stapel-Seite ist alles zurück wie vorher – auch die Set-Mitgliedschaften.
+
+Der Archiv-Zustand gilt wie die Ordner geräte-lokal: Bei der Geräte-Synchronisation reist er nicht mit.
+
 ## Sprachtypen und Pur-Modus
 
 Beim Anlegen wird der **Sprachtyp** automatisch aus dem Inhalt erkannt: Englisch, Latein oder Altgriechisch. Latein- und Griechisch-Stapel bieten zusätzlich einen **Pur-Modus**: Die Übersetzung in Klammern wird dann auf der Vorderseite ausgeblendet, bis du die Karte umdrehst. Den Schalter findest du auf der Stapel-Seite in der Verwaltungskarte, direkt neben „Umgekehrt lernen“ – beides gilt geräte-lokal und bleibt pro Stapel gespeichert.
