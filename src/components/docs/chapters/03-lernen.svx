@@ -41,3 +41,23 @@ Ein **Set** ist eine benannte Sammlung bestehender Stapel – etwa „Buch: Lekt
 - **Der Fortschritt bleibt pro Stapel:** Jede bewertete Karte schreibt in den Stapel, dem sie gehört. Lösche ich ein Stapel, verschwindet es aus seinen Sets; das Set selbst bleibt.
 - Sets sind **Geräte-Metadaten** wie Ordner: Sie werden nicht synchronisiert und lassen sich nicht teilen.
 
+## Nach Tag lernen
+
+Auf der Stapel-Seite kannst du eine Lernrunde **nach Tag** starten: Die Tag-Chips beginnen eine Runde, die nur Karten mit diesem Tag enthält. Tags ohne schlafende Karten (also ohne ausblendbare Karten) sind ausgegraut und starten keine Runde.
+
+## Umgekehrt lernen
+
+Mit **Umgekehrt lernen** drehst du die Richtung eines Stapels: Statt der Vorderseite siehst du zuerst die Rückseite. Der Schalter sitzt auf der Stapel-Seite in der Verwaltungskarte und gilt geräte-lokal – auch die Übersicht folgt der Richtung. Der Pur-Modus wird auf die jeweils sichtbare Antwortseite angewendet.
+
+## Tipp-Modus
+
+In der Lernrunde schaltest du den **Tipp-Modus** ein: Statt die Karte umzudrehen, tippst du die Antwort ein. Die App vergleicht sie mit der erwarteten Antwort:
+
+- Exakte Übereinstimmung (nach Normalisierung der Diakritika) zählt als **richtig**.
+- Weicht die Antwort nur um ein Zeichen ab, zählt sie ebenfalls als richtig – die App zeigt den Unterschied an.
+- Alles andere zählt als falsch; die richtige Antwort wird aufgedeckt und der Unterschied angezeigt.
+
+## Problemkarten
+
+Karten, die mehrfach falsch waren und noch nicht gelernt sind, landen als **Problemkarten** auf der Statistik-Seite. Dort startest du eine **Problemrunde** über alle Stapel hinweg – bewertet wird wie in einer gewöhnlichen Lernrunde.
+
