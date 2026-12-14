@@ -30,6 +30,7 @@ src/
 │   │   ├── docs/      # diese Dokumentation – je Kapitel ein Ordner mit +page.svx
 │   │   └── legal/     # Impressum, Datenschutz, Lizenzen
 │   ├── account/       # Konto: Sync (Host/Join), Daten löschen
+│   ├── stats/         # Statistik: Heute, Aktivität, Lernserie, Problemkarten
 │   ├── (io)/          # Stapel erstellen / hochladen / importieren
 │   ├── (deck)/        # deck/[slug], cram/[slug], overview/[slug], edit, export
 │   └── (protocols)/   # Share-/Sync-Links (c, p, t, s, k)

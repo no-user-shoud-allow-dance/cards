@@ -8,11 +8,11 @@ Die **Konto-Seite** erreichst du über das Zahnrad oben rechts im Header – ohn
 
 ## Statistik
 
-Ein Tortendiagramm zeigt, wie sich deine Karten auf die Leitner-Boxen verteilen – Box VI (gelernt) ist grün hervorgehoben, Karten ohne abgeschlossene Übersicht zählen als „In Übersicht“. Darunter: Anzahl Stapel, Karten, gelernt, abgeschlossene Übersichten und die gesamte Lernzeit.
+Die Konto-Seite zeigt ein Tortendiagramm, wie sich deine Karten auf die Leitner-Boxen verteilen – daneben gelangst du über „Zur Statistik“ auf die Statistik-Seite: Dort siehst du deine **Aktivität** als Heatmap pro Tag, deine **Lernserie** (aufeinanderfolgende Tage mit Lernen) und für heute eine Zusammenfassung der Bewertungen. Unter „Pro Stapel“ listet die Seite alle Stapel mit ihren Zahlen – auch die **Problemkarten**; wie du sie übst, steht im Kapitel [Lernen und Üben](/docs/03-lernen).
 
 ## Lokale Speicher
 
-Die Seite listet transparent auf, was die App lokal abgelegt hat: Fortschritt, Übersicht-Status, Lernzeit, Einstellungen und Toast-Quittungen im Local Storage (Schlüssel-Präfix `kk_`) sowie die Stapel inklusive Roh-Markdown in der IndexedDB (`nsc-user-decks`). Der Mistral-API-Schlüssel wird nie im Klartext angezeigt, sondern nur „gesetzt“ bzw. „leer“.
+Die Seite listet transparent auf, was die App lokal abgelegt hat: Fortschritt, Übersicht-Status, Lernzeit und Einstellungen im Local Storage (Schlüssel-Präfix `kk_`), dazu die Lernhistorie (`kk-stats`) und die Sets (`kk-sets`). Die Stapel inklusive Roh-Markdown liegen in der IndexedDB, ebenso die lokalen Bilder.
 
 ## Geräte synchronisieren
 
@@ -20,4 +20,4 @@ Unter „Synchronisieren“ verbindest du zwei eigene Geräte direkt miteinander
 
 ## Alle Daten löschen
 
-„Alle Daten löschen“ entfernt nach einer Sicherheitsabfrage alle `kk_`-Einträge im Local Storage, den Session-Speicher und die komplette IndexedDB – danach startet die App leer neu. Fortschritt und Stapel sind dann unwiderruflich weg.
+„Alle Daten löschen“ entfernt nach einer Sicherheitsabfrage alle `kk_`-Einträge im Local Storage, den Session-Speicher und die komplette IndexedDB – danach startet die App leer neu. Das umfasst Fortschritt und Stapel, auch Statistik, Sets und lokale Bilder sind dann unwiderruflich weg.
