@@ -18,8 +18,6 @@ interface CramSessionLike {
     answer: (correct: boolean) => void;
     /** Typing mode: the submit is the learning action (it grades + answers). */
     submitTyped: () => unknown;
-    openHelpSearch: () => void;
-    openMnemonicSearch: () => void;
     handleKeydown: (event: KeyboardEvent) => void;
     readonly finished: boolean;
 }
@@ -137,9 +135,8 @@ export function useStudyTime(getSlug: () => string) {
         if (sessionFinished) flush();
     }
 
-    // Wrap the session's learning actions (flip, answer, help, mnemonic)
-    // so every one of them — mouse or keyboard — resets the inactivity
-    // pause.
+    // Wrap the session's learning actions (flip, answer) so every one
+    // of them — mouse or keyboard — resets the inactivity pause.
     function observe(session: CramSessionLike): void {
         observed = session;
 
@@ -153,8 +150,6 @@ export function useStudyTime(getSlug: () => string) {
         session.toggleFlip = wrap(session.toggleFlip);
         session.answer = wrap(session.answer);
         session.submitTyped = wrap(session.submitTyped);
-        session.openHelpSearch = wrap(session.openHelpSearch);
-        session.openMnemonicSearch = wrap(session.openMnemonicSearch);
 
         const keydown = session.handleKeydown;
         session.handleKeydown = (event: KeyboardEvent): void => {

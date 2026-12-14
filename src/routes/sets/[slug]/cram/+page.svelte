@@ -157,8 +157,6 @@
                 onFlip={session.toggleFlip}
                 onWrong={() => answer(false)}
                 onRight={() => answer(true)}
-                onHelp={session.openHelpSearch}
-                onMnemonic={session.openMnemonicSearch}
                 typing={{
                     active: session.typing,
                     value: session.typedValue,

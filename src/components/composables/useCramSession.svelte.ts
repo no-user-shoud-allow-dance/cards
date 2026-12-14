@@ -69,10 +69,9 @@ export function useCramSession(
     // tag. Read lazily so URL changes re-derive everything below.
     const tag = $derived(options.tag?.() || null);
 
-    // Shared card actions (moon, help/mnemonic search); the queue
-    // advance after mooning is cram-specific and stays below.
+    // Shared card action (moon); the queue advance after mooning is
+    // cram-specific and stays below.
     const actions = useCardActions(
-        () => source,
         () => currentCard?.deckSlug ?? "",
         () => currentCard
     );
@@ -396,8 +395,6 @@ export function useCramSession(
             space: toggleFlip,
             wrong: () => answer(false),
             right: () => answer(true),
-            help: actions.openHelpSearch,
-            mnemonic: actions.openMnemonicSearch,
         });
     }
 
@@ -484,8 +481,6 @@ export function useCramSession(
         toggleTyping,
         submitTyped,
         dismissTyped,
-        openHelpSearch: actions.openHelpSearch,
-        openMnemonicSearch: actions.openMnemonicSearch,
         handleKeydown,
     };
 

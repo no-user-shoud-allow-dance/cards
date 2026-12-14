@@ -76,12 +76,6 @@ export interface Messages {
         /** Duration label for study-time displays. */
         studyTime: (ms: number) => string;
         deckTypeLabel: (type: DeckType) => string;
-        /** Genitive of the source language, used in help-search queries. */
-        deckTypeLanguage: (type: DeckType) => string;
-        /** Google help-search query (context + translation) for a card. */
-        helpSearchQuery: (answer: string, language: string, prompt: string) => string;
-        /** Google mnemonic-search query for a card. */
-        mnemonicSearchQuery: (prompt: string) => string;
         /** Draft deck name pattern (proper noun in both locales). */
         draftName: (n: number) => string;
         pureMode: string;
@@ -247,10 +241,6 @@ export interface Messages {
         right: string;
         /** Title of a grading button while the card is face down. */
         revealFirst: string;
-        helpSearchAria: string;
-        helpSearchTitle: string;
-        mnemonicSearchAria: string;
-        mnemonicSearchTitle: string;
         showAnswer: string;
         showFront: string;
         nextCard: string;

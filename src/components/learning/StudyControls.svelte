@@ -32,8 +32,6 @@
         onNext,
         onWrong,
         onRight,
-        onHelp,
-        onMnemonic,
         typing,
     }: {
         revealed: boolean;
@@ -44,8 +42,6 @@
         onNext?: () => void;
         onWrong?: () => void;
         onRight?: () => void;
-        onHelp: () => void;
-        onMnemonic: () => void;
         typing?: TypingControls;
     } = $props();
 
@@ -148,28 +144,6 @@
         </div>
     {/if}
 
-    <button
-        class="help"
-        onclick={onHelp}
-        disabled={!revealed && !isOverview}
-        aria-label={UI.helpSearchAria}
-        title={UI.helpSearchTitle}
-    >
-        <span aria-hidden="true">?</span>
-        <kbd>H</kbd>
-    </button>
-
-    <button
-        class="mnemonic"
-        onclick={onMnemonic}
-        disabled={!revealed && !isOverview}
-        aria-label={UI.mnemonicSearchAria}
-        title={UI.mnemonicSearchTitle}
-    >
-        <span aria-hidden="true">M</span>
-        <kbd>M</kbd>
-    </button>
-
     {#if !isOverview && typing}
         <button
             type="button"
@@ -186,8 +160,8 @@
 <style lang="postcss">
     .actions {
         display: grid;
-        grid-template-columns: auto 1fr auto auto auto auto;
-        grid-template-areas: "undo flip answers help mnemonic typing";
+        grid-template-columns: auto 1fr auto auto;
+        grid-template-areas: "undo flip answers typing";
         gap: 0.6rem;
         align-items: stretch;
 
@@ -218,15 +192,15 @@
 
     /* Overview mode: no flip button — Weiter takes the center column */
     .actions.is-overview {
-        grid-template-columns: auto 1fr auto auto;
-        grid-template-areas: "undo answers help mnemonic";
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: "undo answers";
     }
 
     /* Typing mode: no flip button — the input (or the reveal's Weiter)
        takes the center column; the toggle stays at the row's end. */
     .actions.is-typing {
-        grid-template-columns: auto 1fr auto auto auto;
-        grid-template-areas: "undo answers help mnemonic typing";
+        grid-template-columns: auto 1fr auto auto;
+        grid-template-areas: "undo answers typing";
     }
 
     .undo {
@@ -255,14 +229,6 @@
         display: grid;
         grid-template-columns: 1fr auto;
         gap: 0.6rem;
-    }
-
-    .help {
-        grid-area: help;
-    }
-
-    .mnemonic {
-        grid-area: mnemonic;
     }
 
     .typing-toggle {
@@ -339,8 +305,6 @@
         background: var(--danger-bg);
     }
 
-    .actions .help,
-    .actions .mnemonic,
     .actions .typing-toggle {
         padding-inline: 0.65rem;
 
@@ -352,8 +316,6 @@
         font-size: 1rem;
     }
 
-    .actions .help:hover:not(:disabled),
-    .actions .mnemonic:hover:not(:disabled),
     .actions .typing-toggle:hover:not(:disabled) {
         border-color: var(--primary);
         background: var(--primary-soft);
@@ -420,13 +382,12 @@
 
     /* Mobile (cram mode): flipping happens by tapping the card itself,
        so the Umdrehen button is dropped and the remaining actions stack
-       in three rows — answers, help/mnemonic, back. */
+       in two rows — answers, back/typing. */
     @media (max-width: 700px) {
         .actions {
             grid-template-columns: 1fr 1fr;
             grid-template-areas:
                 "answers answers"
-                "help mnemonic"
                 "undo typing";
 
             & .flip {
@@ -434,12 +395,12 @@
             }
         }
 
-        /* Overview mobile: Weiter full-width on top, then Zurück, Help and M */
+        /* Overview mobile: Weiter full-width on top, then Zurück */
         .actions.is-overview {
-            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-columns: 1fr;
             grid-template-areas:
                 "answers answers"
-                "undo help mnemonic";
+                "undo undo";
         }
 
         /* Comfortable touch targets on phones. */
@@ -451,20 +412,13 @@
                 padding-inline: 0.65rem;
             }
 
-            & .help,
-            & .mnemonic,
             & .typing-toggle {
                 width: 100%;
                 border-radius: var(--radius-md);
-            }
-
-            & .undo {
                 justify-self: stretch;
             }
 
-            & .help,
-            & .mnemonic,
-            & .typing-toggle {
+            & .undo {
                 justify-self: stretch;
             }
         }

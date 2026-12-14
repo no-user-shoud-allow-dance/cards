@@ -10,7 +10,7 @@ export interface DeckTypeConfig {
  * Per-type deck configuration. The deck type defines whether a pure mode
  * exists: English decks have none, Latin and Greek decks do. Display
  * labels are UI wording and live in the messages layer
- * (`UI.deckTypeLabel` / `UI.deckTypeLanguage`).
+ * (`UI.deckTypeLabel`).
  */
 export const DECK_TYPES: Record<DeckType, DeckTypeConfig> = {
     english: { pureMode: false },
