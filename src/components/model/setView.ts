@@ -1,4 +1,6 @@
 import { BOX_COUNT } from "#lib/core/learning/leitner";
+import { DRAFT_FOLDER } from "#lib/core/deck/identity";
+import type { CardId } from "#lib/core/deck/ids";
 import type { EpochMs } from "#lib/core/primitives";
 import type { DeckType } from "#lib/core/deck/document";
 import type { SetRecord } from "#lib/repositories/setsRepository";
@@ -48,6 +50,37 @@ export interface LoadedSet {
 
 /** What the two study sessions study: one deck, or one set of decks. */
 export type StudySource = LoadedDeck | LoadedSet;
+
+/**
+ * The hero's dispatch seam: only a compiled set carries its member
+ * summaries on `decks` — a `LoadedDeck` has no such field.
+ */
+export function isLoadedSet(source: StudySource): source is LoadedSet {
+    return "decks" in source;
+}
+
+/**
+ * The set's learning-write targets: one `[slug, cardIds]` pair per
+ * member deck, in pick order. Ghost slugs — deleted decks, or members
+ * that moved into the drafts folder — resolve to nothing and drop out,
+ * and members without cards have nothing to write. `undefined` (an
+ * unknown set slug) and a memberless record yield no targets, so the
+ * facade's write is a no-op then.
+ */
+export function memberWriteTargets(
+    record: SetRecord | undefined,
+    loadDeck: (slug: string) => LoadedDeck | null
+): [string, CardId[]][] {
+    if (!record) return [];
+    const targets: [string, CardId[]][] = [];
+    for (const slug of record.deckSlugs) {
+        const member = loadDeck(slug);
+        if (!member || member.folders.includes(DRAFT_FOLDER)) continue;
+        const cardIds = member.cards.map((card) => card.cardId);
+        if (cardIds.length > 0) targets.push([member.slug, cardIds]);
+    }
+    return targets;
+}
 
 /**
  * Compiles a set record with its existing member decks into a

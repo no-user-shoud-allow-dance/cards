@@ -1,19 +1,23 @@
 import { DRAFT_FOLDER, parseDeckTitle, type DeckTitle, type Slug } from "#lib/core/deck/identity";
 import type { DeckType } from "#lib/core/deck/document";
+import type { CardId } from "#lib/core/deck/ids";
 import { BOX_COUNT } from "#lib/core/learning/leitner";
 import { nowEpochMs } from "#lib/core/primitives";
 import { newSetSlug, setsStore } from "#lib/state/sets.svelte";
+import { learningStore } from "#lib/state/learning.svelte";
 import type { SetRecord } from "#lib/repositories/setsRepository";
 import { decks } from "#components/model/decks.svelte";
 import { boxOfCard } from "#components/model/display";
 import type { Deck, LoadedDeck } from "#components/model/deckView";
 import {
     compileLoadedSet,
+    memberWriteTargets,
     toSetListItem,
     type LoadedSet,
     type SetListItem,
 } from "#components/model/setView";
 export type { SetListItem };
+
 /** One picker row: a pickable deck with its compiled stats. */
 export interface SetPickerRow {
     slug: string;
@@ -122,6 +126,43 @@ class SetsFacade {
             deckSlugs: members.map((deck) => deck.slug as Slug),
         });
         return true;
+    }
+
+    // ── Learning actions (per member deck) ───────────────────────────
+
+    /**
+     * Marks every card of every member deck as seen in overview mode —
+     * the set hero's skip-overview write. One store write per member
+     * deck: progress stays in the members' own kk-state records.
+     * Unknown slug, empty set, ghosts: no-op.
+     */
+    async markOverviewDoneAll(slug: string): Promise<void> {
+        for (const [memberSlug, cardIds] of this.#writeTargets(slug)) {
+            await learningStore.markOverviewDoneAll(memberSlug, cardIds);
+        }
+    }
+
+    /**
+     * Removes the per-card learning progress of every member deck —
+     * the set hero's all-learned reset. Set metadata, deck content,
+     * folders and study times stay untouched. Unknown slug, empty
+     * set, ghosts: no-op.
+     */
+    async resetProgress(slug: string): Promise<void> {
+        for (const [memberSlug, cardIds] of this.#writeTargets(slug)) {
+            await learningStore.resetCards(memberSlug, cardIds);
+        }
+    }
+
+    /**
+     * One [slug, cardIds] learning-write target per member deck, in
+     * pick order — ghost members (deleted decks, drafts) drop out, so
+     * they never receive a write.
+     */
+    #writeTargets(slug: string): [string, CardId[]][] {
+        return memberWriteTargets(this.#records.get(slug as Slug), (deckSlug) =>
+            decks.load(deckSlug)
+        );
     }
 
     /** Every deck the picker may offer: drafts are never members. */

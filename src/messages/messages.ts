@@ -228,8 +228,6 @@ export interface Messages {
         setCardsInSet: string;
         /** Section label: the membership picker. */
         setAddDecks: string;
-        /** Progress hero label of the set page. */
-        setLearnProgress: string;
         setRenameAria: (name: string) => string;
         /** Two-step delete confirm of the set page. */
         setDeleteConfirm: string;

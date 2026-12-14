@@ -237,7 +237,6 @@ export const en: Messages = {
         setNotFound: "Set not found.",
         setCardsInSet: "Decks in this set",
         setAddDecks: "Add decks",
-        setLearnProgress: "Learning progress",
         setRenameAria: (name) => `Rename set: ${name}`,
         setDeleteConfirm: "Really delete this set?",
 
