@@ -2,7 +2,7 @@
 
 What the concepts _mean_ — the mental model that prevents real bugs. `ARCHITECTURE.md` answers _where code lives_; this page answers _what the words mean_. Ground truth: `src/lib/core/` (especially `src/lib/core/learning/state.ts`, `src/lib/core/learning/leitner.ts`, `src/lib/core/deck/ids.ts`, `src/lib/core/deck/hash.ts`, `src/lib/core/deck/identity.ts`).
 
-verified: 2026-12-13 — re-verify and bump this date when you change `src/lib/core/`.
+verified: 2026-12-14 — re-verify and bump this date when you change `src/lib/core/`.
 
 ## The identity trichotomy
 
@@ -29,17 +29,18 @@ Invariants:
 - **The moon** (`hidden` on the card) is _content_, not learning state: it lives in the deck document/markdown, and every review/cram queue skips hidden cards. Sleeping a card does not touch its `CardState`.
 - `overviewDone` is a per-card "seen in Überblick" flag that survives reloads and sessions. `overviewComplete` is **derived, never stored**: true when every card's `overviewDone` is set (an empty deck is never complete) — adding cards makes a completed deck incomplete again, automatically.
 
-## The wire/local split on `DeckState`
+## The wire/local split
 
-One `DeckState` record mixes two kinds of fields — the split is normative for any sync/share/backup work:
+Two records mix fields that travel with fields that never do — the split is normative for any sync/share/backup work:
 
-| Field group                                                                             | Travels on the wire (`p`/`t` bodies, device sync) | Why                                                                       |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------- |
-| `deckHash`, `streak`, per-card states (`box`, `lapses`, `lastReviewed`, `overviewDone`) | yes                                               | genuine learning progress, merged device-agnostically                     |
-| `folders`, `pureMode`                                                                   | **never**                                         | device-local organization/preferences                                     |
-| `studyTime`                                                                             | **never**                                         | local-only counter; the merge is `Math.max` on locally accumulated values |
+| Field group                                                                             | Travels on the wire (`p`/`t` bodies, device sync) | Why                                                                                                                                                               |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deckHash`, `streak`, per-card states (`box`, `lapses`, `lastReviewed`, `overviewDone`) | yes                                               | genuine learning progress, merged device-agnostically                                                                                                             |
+| set records (`kk-sets`: name, member hashes, `createdAt`/`updatedAt`)                   | device sync only — set bodies in the v2 envelope  | organization metadata merged device-agnostically: members resolve by content hash, records merge last-write-wins by `updatedAt`; never in `c`/`p`/`t` share links |
+| `folders`, `pureMode`                                                                   | **never**                                         | device-local organization/preference                                                                                                                              |
+| `studyTime`                                                                             | **never**                                         | local-only counter; the merge is `Math.max` on locally accumulated values                                                                                         |
 
-- Device sync carries an array of `t` bodies (`encodeFullSync` in `src/lib/sync/protocol.ts`); a remote state rebuilt from the wire has no `folders`/`pureMode`/`studyTime`, and `mergeDeckStates` keeps the **first argument's (local)** device-local fields verbatim.
+- Device sync carries the versioned full-sync envelope — `{ v: 2, decks: t bodies, sets: set bodies }`; a bare `t`-body array is the v1 shape (`encodeFullSync`/`decodeFullSync` in `src/lib/sync/protocol.ts`). Set members travel as deck content hashes (slugs are per-device); a remote state rebuilt from the wire has no `folders`/`pureMode`/`studyTime`, and `mergeDeckStates` keeps the **first argument's (local)** device-local fields verbatim.
 - Share links carry only the fields of their kind (`c`: markdown, `p`: progress tuple list, `t`: both) — see `src/lib/core/share/links.ts`.
 
 ## Slug, hash, and what survives an edit
