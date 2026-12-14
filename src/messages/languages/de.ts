@@ -61,6 +61,7 @@ export const de: Messages = {
         context: "Kontext",
         tags: "Tags",
         deckType: "Stapeltyp",
+        setKind: "Set",
         continueLearning: "Weiter lernen",
         hideFromContinue: "Aus »Weiter lernen« ausblenden",
         showInContinue: "Wieder in »Weiter lernen« anzeigen",

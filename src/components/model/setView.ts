@@ -1,4 +1,5 @@
 import { BOX_COUNT } from "#lib/core/learning/leitner";
+import type { EpochMs } from "#lib/core/primitives";
 import type { DeckType } from "#lib/core/deck/document";
 import type { SetRecord } from "#lib/repositories/setsRepository";
 import { boxOfCard } from "#components/model/display";
@@ -76,5 +77,36 @@ export function compileLoadedSet(record: SetRecord, memberDecks: LoadedDeck[]): 
         // An empty set is never complete — same as a deck without a state record.
         overviewComplete: cards.length > 0 && cards.every((card) => card.state?.overviewDone),
         hasProgress: cards.some((card) => card.state !== null),
+    };
+}
+
+/** One home-section list item — the compiled set reduced to card shape. */
+export interface SetListItem {
+    slug: string;
+    name: string;
+    deckCount: number;
+    cardCount: number;
+    learnedCount: number;
+    totalCount: number;
+    /** Derived from the first member; undefined for an empty set. */
+    deckType: DeckType | undefined;
+    /** The set record's creation time (the recency tie-break). */
+    createdAt: EpochMs;
+}
+
+/**
+ * Reduces a compiled set plus its record to a home-section list item —
+ * a pure mapping so the facade getter stays a thin loop over it.
+ */
+export function toSetListItem(record: SetRecord, set: LoadedSet): SetListItem {
+    return {
+        slug: set.slug,
+        name: set.name,
+        deckCount: set.decks.length,
+        cardCount: set.cards.length,
+        learnedCount: set.learnedCount,
+        totalCount: set.totalCount,
+        deckType: set.deckType,
+        createdAt: record.createdAt,
     };
 }

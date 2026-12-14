@@ -5,6 +5,7 @@
         BoxIcon,
         Card,
         ContinueCard,
+        sets,
         EmptyState,
         FlashCard,
         FolderSection,
@@ -94,6 +95,8 @@
         name: string;
         folder: string;
         deckType: DeckType;
+        /** Deck cards link to the deck cram route; sets to their set cram route. */
+        href?: string;
         learned: number;
         total: number;
         /** Card count per Leitner box, overview-only cards excluded. */
@@ -161,6 +164,28 @@
                 pinned,
             };
             (pinned ? pinnedItems : progressItems).push(item);
+        }
+        // Sets join the same queue (one recency-sorted »what's next« list)
+        // under the same eligibility rules as decks minus the folder
+        // mechanics: sets have no folders, so no pin and no exclude tag can
+        // ever apply. Fresh and fully learned sets stay out, deck parity
+        // minus tags (a member deck's exclude tag does not hide the set —
+        // documented edge case, #37).
+        for (const set of Object.values(sets.sets)) {
+            const loaded = sets.load(set.slug);
+            if (!loaded || set.deckType === undefined) continue;
+            const progress = progressOf(loaded.cards);
+            if (!(progress.hasProgress && progress.learned !== progress.total)) continue;
+            progressItems.push({
+                slug: set.slug,
+                name: set.name,
+                folder: UI.setKind,
+                deckType: set.deckType,
+                href: resolve("/sets/[slug]/cram", { slug: set.slug }),
+                ...progress,
+                createdAt: set.createdAt,
+                pinned: false,
+            });
         }
         const recency = (a: ContinueItem, b: ContinueItem) =>
             b.lastSeen - a.lastSeen || b.createdAt - a.createdAt;
@@ -253,10 +278,11 @@
                             learned={item.learned}
                             total={item.total}
                             boxCounts={item.boxCounts}
+                            href={item.href}
                             overviewCount={item.overviewOnly}
                             pinned={item.pinned}
                             onTogglePin={item.pinned ? () => togglePin(item.slug) : undefined}
-                            onHide={item.pinned ? undefined : () => hideFromContinue(item.slug)}
+                            onHide={item.href ? undefined : () => hideFromContinue(item.slug)}
                         />
                     {/each}
                 </div>

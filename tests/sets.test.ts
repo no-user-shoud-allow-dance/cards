@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { normalizeSetRecords } from "#lib/repositories/setsRepository";
+import { normalizeSetRecords, type SetRecord } from "#lib/repositories/setsRepository";
+import { parseDeckTitle } from "#lib/core/deck/identity";
+import { makeEpochMs } from "#lib/core/primitives";
+import { compileLoadedSet, toSetListItem } from "#components/model/setView";
 
 // Slugs of the existing shape: 16 hex chars + "-" + 4 base36 chars.
 const SLUG_A = "0123456789abcdef-ab12";
@@ -56,5 +59,29 @@ describe("normalizeSetRecords", () => {
         expect(normalizeSetRecords(null)).toEqual([]);
         expect(normalizeSetRecords({ slug: SLUG_A })).toEqual([]);
         expect(normalizeSetRecords("kk-sets")).toEqual([]);
+    });
+});
+
+describe("toSetListItem (the facade's home-section mapping, #37)", () => {
+    const record: SetRecord = {
+        slug: SLUG_A as SetRecord["slug"],
+        name: parseDeckTitle("Mein Set"),
+        deckSlugs: [],
+        createdAt: makeEpochMs(1234),
+    };
+    // The compiled set the facade would hand over: an empty-member set.
+    const set = compileLoadedSet(record, []);
+
+    test("maps the compiled aggregates plus the record's createdAt", () => {
+        expect(toSetListItem(record, set)).toEqual({
+            slug: SLUG_A,
+            name: "Mein Set",
+            deckCount: 0,
+            cardCount: 0,
+            learnedCount: 0,
+            totalCount: 0,
+            deckType: undefined,
+            createdAt: 1234,
+        });
     });
 });

@@ -32,6 +32,8 @@ export interface Messages {
         context: string;
         tags: string;
         deckType: string;
+        /** Kind label on Continue cards for sets (they have no folder). */
+        setKind: string;
         continueLearning: string;
         hideFromContinue: string;
         showInContinue: string;

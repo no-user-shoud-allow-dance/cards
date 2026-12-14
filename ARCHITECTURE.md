@@ -294,6 +294,7 @@ Link kinds — the path letter is the only version tag; bodies are unversioned (
 | problem cards                                   | Problemkarten / Problemkarten üben / Problemrunde                                                                                             | Problem cards / Practice problem cards / Remedial session                                                                              | shipped |
 | local images                                    | Lokale Bilder / Bild / Enthält lokale Bilder, die nicht mit übertragen werden.                                                                | Local images / Image / Contains local images, which are not transferred.                                                               | shipped |
 | move-dialog hint (deck page)                    | „${deckName}“ wird in diesen Ordner verschoben.                                                                                               | “${deckName}” will be moved to this folder.                                                                                            | shipped |
+| set kind label (Continue cards)                 | Set                                                                                                                                           | Set                                                                                                                                    | shipped |
 
 ## Routing
 
