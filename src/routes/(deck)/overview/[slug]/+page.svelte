@@ -7,6 +7,7 @@
         ProgressBar,
         StudyControls,
         StudyLayout,
+        cardEditStore,
         decks,
         useOverviewSession,
     } from "#components";
@@ -37,6 +38,14 @@
         const wasHidden = session.hidden;
         await session.moonCurrent();
         toastStore.success(wasHidden ? messages.UI.wake : messages.UI.mooned);
+    }
+
+    // Quick-edit pencil: opens the card-line dialog on the current
+    // card; the compiled deck (and with it the display) updates
+    // reactively after save.
+    function editCurrent(): void {
+        if (!session.currentCard) return;
+        cardEditStore.open(data.slug, session.currentCard);
     }
 </script>
 
@@ -79,6 +88,7 @@
                     image={session.image}
                     onclick={session.next}
                     onMoon={moonCurrent}
+                    onEditCard={editCurrent}
                 />
             {/key}
         {:else}

@@ -11,6 +11,7 @@
         SectionToggle,
         StudyHero,
         boxGroupsOf,
+        cardEditStore,
         decks,
         MOON_BOX,
         setSectionKey,
@@ -76,6 +77,13 @@
     // storage).
     async function toggleMoon(card: { deckSlug: string; id: string }): Promise<void> {
         await decks.toggleCardHidden(card.deckSlug, card.id);
+    }
+
+    // Pencil button per card row: opens the quick-edit dialog on the
+    // card's member deck (D5 — the write target is the member, the
+    // set's compiled views update reactively after save).
+    function editCard(card: { deckSlug: string; id: string }): void {
+        cardEditStore.open(card.deckSlug, card);
     }
 
     // Toggling one checkbox persists the whole membership immediately.
@@ -198,6 +206,7 @@
                                     cards={activeGroup.cards}
                                     deckType={set.deckType}
                                     onToggleMoon={toggleMoon}
+                                    onEditCard={editCard}
                                 />
                             {/if}
                         </div>

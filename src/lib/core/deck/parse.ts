@@ -149,7 +149,7 @@ function splitSides(
     return { frontRaw, backRaw: rest, contextRaw };
 }
 
-function parseCardLine(line: string, lineNo: number): Card {
+function compileCardLine(line: string, lineNo: number): Card {
     let markers: TrailingMarkers;
     try {
         markers = extractTrailingMarkers(line);
@@ -255,7 +255,7 @@ function collectBody(
             continue;
         }
         try {
-            cards.push(parseCardLine(trimmed, i + 1));
+            cards.push(compileCardLine(trimmed, i + 1));
             cardLines.push(i + 1);
         } catch (e) {
             if (e instanceof NscError) errors.push(e);
@@ -340,4 +340,24 @@ export function parse(raw: RawMarkdown): DeckDocument {
 /** All parse errors without throwing — for the import preview. */
 export function validate(raw: RawMarkdown): NscError[] {
     return parseCollect(raw).errors;
+}
+
+/** One card line's parse outcome: the compiled card or its mapped errors. */
+export type CardLineResult =
+    { card: Card; errors?: undefined } | { card?: undefined; errors: NscError[] };
+
+/**
+ * Parses a single card line through the deck grammar (the quick-edit
+ * dialog's one-card seam — the same per-line branch `parseCollect`
+ * runs). A valid line yields the compiled `Card`; an invalid one its
+ * first `NscError` (codes map to sentences via `errorMessage`).
+ * `serializeCard` is the inverse.
+ */
+export function parseCardLine(line: string): CardLineResult {
+    try {
+        return { card: compileCardLine(line.trim(), 1) };
+    } catch (e) {
+        if (e instanceof NscError) return { errors: [e] };
+        throw e;
+    }
 }

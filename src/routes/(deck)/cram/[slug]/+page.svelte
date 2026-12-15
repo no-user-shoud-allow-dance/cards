@@ -9,6 +9,7 @@
         StatusBar,
         StudyControls,
         StudyLayout,
+        cardEditStore,
         decks,
         useCramSession,
         useMediaQuery,
@@ -54,6 +55,14 @@
         if (!session.currentCard) return;
         await session.moonCurrent();
         toastStore.success(messages.UI.mooned);
+    }
+
+    // Quick-edit pencil: opens the card-line dialog on the current
+    // card; the compiled deck (and with it the display) updates
+    // reactively after save.
+    function editCurrent(): void {
+        if (!session.currentCard) return;
+        cardEditStore.open(data.slug, session.currentCard);
     }
 
     // H16: grade flash on the card edge for ~150ms after answering.
@@ -117,6 +126,7 @@
                     onFlip={session.toggleFlip}
                     onMoon={moonCurrent}
                     mooned={session.currentHidden}
+                    onEditCard={editCurrent}
                     {flash}
                 />
             {/key}

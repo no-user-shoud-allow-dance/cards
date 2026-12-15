@@ -84,6 +84,8 @@ export const de: Messages = {
         mooned: "Diese Karte schläft jetzt.",
         wake: "Aufwecken",
         moonBox: "Mond-Box",
+        editCardTitle: "Karte bearbeiten",
+        editCardLineLabel: "Kartenzeile",
         pairingConsentTitle: "Wirklich mit diesem Gerät verbinden?",
         pairingConsentBody:
             "Nur verbinden, wenn du den Link selbst erzeugt hast. Ein fremder Link kann Geräte koppeln, die sich gegenseitig alle Stapel schicken.",

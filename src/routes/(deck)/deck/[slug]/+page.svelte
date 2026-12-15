@@ -12,6 +12,7 @@
         StudyHero,
         TagSection,
         boxGroupsOf,
+        cardEditStore,
         decks,
         MOON_BOX,
     } from "#components";
@@ -54,6 +55,12 @@
     // with the FlashCard component, so the interface isn't reachable there.
     async function toggleMoon(card: { id: string; hidden: boolean }): Promise<void> {
         await decks.toggleCardHidden(deck.slug, card.id);
+    }
+
+    // Pencil button per card row: opens the quick-edit dialog on that
+    // card (the app-wide CardEditDialog picks the request up).
+    function editCard(card: { id: string }): void {
+        cardEditStore.open(deck.slug, card);
     }
 </script>
 
@@ -111,6 +118,7 @@
                                     cards={activeGroup.cards}
                                     deckType={deck.deckType}
                                     onToggleMoon={toggleMoon}
+                                    onEditCard={editCard}
                                 />
                             {/if}
                         </div>

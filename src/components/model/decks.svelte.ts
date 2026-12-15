@@ -1,7 +1,13 @@
 import { hashDeckContent, type DeckHash } from "#lib/core/deck/hash";
 import { serializeCard } from "#lib/core/deck/serialize";
 import type { CardId } from "#lib/core/deck/ids";
-import { makeRawMarkdown, parse, parseCollect, validate } from "#lib/core/deck/parse";
+import {
+    makeRawMarkdown,
+    parse,
+    parseCardLine,
+    parseCollect,
+    validate,
+} from "#lib/core/deck/parse";
 import {
     DRAFT_FOLDER,
     draftNumberOf,
@@ -47,10 +53,12 @@ export interface AddDeckResult {
  * study time, see deckView's LoadedDeck): it never touches stores,
  * records, slugs' internals, content hashes or card-id mappings —
  * every folder read/write and every learning operation resolves those
- * here. Thin orchestration over state/decks + state/learning; no
- * markdown handling beyond the single core validate/parse calls at
- * the add edge. Convention: stores expose raw $state fields, facades
- * expose getters.
+ * here. Thin orchestration over state/decks + state/learning; the L0
+ * raw source stays behind `getRaw`/`putRaw` (editor only) — the two
+ * card-line seams (`cardLine`/`updateCard`, quick edit #62) convert a
+ * single compiled card through core's `serializeCard`/`parseCardLine`,
+ * never through the raw document. Convention: stores expose raw
+ * $state fields, facades expose getters.
  *
  * Read paths are derive-once maps: `entries` is $state, so one edit
  * invalidates all caches in a single pass and readers pay only a Map
@@ -310,6 +318,39 @@ class DecksFacade {
             i === index ? { ...c, hidden: !c.hidden } : c
         );
         await deckStore.put({ ...entry, doc: { ...entry.doc, cards } });
+    }
+
+    /**
+     * The card's canonical line (`serializeCard` of the stored card) —
+     * the quick-edit dialog's input pre-fill. Null when the slug or
+     * index is unknown (the deck changed under the dialog).
+     */
+    cardLine(slug: string, index: number): string | null {
+        const entry = this.#bySlug.get(slug as Slug);
+        const card = entry?.doc.cards[index];
+        return card ? serializeCard(card) : null;
+    }
+
+    /**
+     * Replaces one card from its edited line (quick edit, #62):
+     * parse-validate through the card-line grammar, mutate
+     * `doc.cards[index]`, write via `deckStore.put` — the moon's seam,
+     * no new write path. Invalid lines never persist — the mapped
+     * German sentences return to the caller (the updateRaw pattern);
+     * an out-of-range index (the deck changed under the dialog)
+     * no-ops with no write.
+     */
+    async updateCard(slug: string, index: number, line: string): Promise<string[]> {
+        await this.init();
+        const entry = this.#bySlug.get(slug as Slug);
+        if (!entry || !Number.isInteger(index) || index < 0 || index >= entry.doc.cards.length) {
+            return [];
+        }
+        const parsed = parseCardLine(line);
+        if (parsed.errors) return parsed.errors.map((e) => errorMessage(e.code));
+        const cards = entry.doc.cards.map((card, i) => (i === index ? parsed.card : card));
+        await deckStore.put({ ...entry, doc: { ...entry.doc, cards } });
+        return [];
     }
 
     /** Toggles the `#pinned` tag of a deck (pin survives folder moves). */

@@ -27,6 +27,7 @@
     import {
         AppFooter,
         AppHeader,
+        CardEditDialog,
         DialogHost,
         ImpersistentToast,
         PrivacyToast,
@@ -190,6 +191,10 @@
         <!-- Renders all active toasts and the active dialog. -->
         <ToastHost />
         <DialogHost />
+
+        <!-- The quick card edit (#62): one app-wide instance, driven by
+             the cardEditStore's open state (the DialogHost family). -->
+        <CardEditDialog />
     </div>
 </ReadyGate>
 

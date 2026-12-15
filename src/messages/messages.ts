@@ -55,6 +55,10 @@ export interface Messages {
         mooned: string;
         wake: string;
         moonBox: string;
+        /** Quick-edit dialog (#62): title of the card-line dialog. */
+        editCardTitle: string;
+        /** Quick-edit dialog (#62): label of the card-line input. */
+        editCardLineLabel: string;
         pairingConsentTitle: string;
         pairingConsentBody: string;
         pairingConsentConfirm: string;
