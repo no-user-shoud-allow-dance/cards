@@ -46,6 +46,22 @@ class FoldersStore {
     }
 
     /**
+     * Expands one folder section when it is collapsed — the
+     * drop-to-move feedback (#63's D4: a deck dropped onto a collapsed
+     * section must appear, not silently vanish). No-op for an open
+     * section; unknown names get an opened entry (they read closed by
+     * default).
+     */
+    async open(name: string): Promise<void> {
+        await this.init();
+        if (this.list.find((f) => f.name === name)?.opened) return;
+        const next = this.list.some((f) => f.name === name)
+            ? this.list.map((f) => (f.name === name ? { ...f, opened: true } : f))
+            : [...this.list, { name, opened: true }];
+        await this.#write(next);
+    }
+
+    /**
      * Migrates the expansion entry when a folder is renamed. Merging
      * onto an existing folder keeps the target's own entry (the
      * source's dies — the same rule the deck moves follow).

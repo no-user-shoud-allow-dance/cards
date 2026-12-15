@@ -143,10 +143,11 @@ src/
 │   │                        #   SectionToggle (collapsible section headers), …
 │   ├── layout/              # AppHeader/Footer, Breadcrumbs, ToastHost, DialogHost,
 │   │                        #   PrivacyToast, ImpersistentToast
-│   ├── home/ decks/ print/ sharing/ sync/             # feature components; the shared
+│   ├── home/ decks/ sets/ print/ sharing/ sync/        # feature components; the shared
 │   │                                                    #   folder-choosing dialog lives in
 │   │                                                    #   decks/FolderPickerDialog.svelte, the
-│   │                                                    #   shared deck grid in home/DeckGrid.svelte
+│   │                                                    #   shared deck grid in home/DeckGrid.svelte, the
+│   │                                                    #   create-set dialog in sets/CreateSetDialog.svelte
 │   ├── learning/            # StudyHero (the deck/set pages' shared hero), study sessions
 │   └── docs/                # chapters/*.svx (German-only) + chapters.ts registry
 ├── routes/                  # see Routing
@@ -306,6 +307,8 @@ Link kinds — the path letter is the only version tag; bodies are unversioned (
 | problem cards                                   | Problemkarten / Problemkarten üben / Problemrunde                                                                                                                        | Problem cards / Practice problem cards / Remedial session                                                                              | shipped |
 | local images                                    | Lokale Bilder / Bild / Enthält lokale Bilder, die nicht mit übertragen werden.                                                                                           | Local images / Image / Contains local images, which are not transferred.                                                               | shipped |
 | move-dialog hint (deck page)                    | „${deckName}“ wird in diesen Ordner verschoben.                                                                                                                          | “${deckName}” will be moved to this folder.                                                                                            | shipped |
+| moved toast (home drop)                         | „${deck}“ wurde nach „${folder}“ verschoben.                                                                                                                             | “${deck}” was moved to “${folder}”.                                                                                                    | shipped |
+| drop-target hint (aria, folder section)         | Zum Verschieben hier ablegen                                                                                                                                             | Drop here to move                                                                                                                      | shipped |
 | set kind label (Continue cards)                 | Set                                                                                                                                                                      | Set                                                                                                                                    | shipped |
 | unsaved-changes dialog (editor)                 | Ungespeicherte Änderungen / Deine Änderungen sind noch nicht gespeichert. Wenn du den Editor verlässt, gehen sie verloren. / Verwerfen und verlassen / Weiter bearbeiten | Unsaved changes / Your changes haven't been saved. Leaving the editor will discard them. / Discard and leave / Keep editing            | shipped |
 | folder page                                     | Ordner-Seite                                                                                                                                                             | folder page                                                                                                                            | shipped |

@@ -6,28 +6,31 @@
     // page's folder sections, the folder pages and the special
     // sections' pages. Rows are the facade-compiled deck infos;
     // per-card actions dispatch upward. Pages whose rows can never
-    // carry the pin (the special sections) pass no handler.
+    // carry the pin (the special sections) pass no handler; sections
+    // that are no drop territory (drafts, archive) pass no drop
+    // handler either (#63's D3).
     let {
         decks,
         onTogglePin,
+        onDeckDrop,
     }: {
         decks: DeckInfo[];
         onTogglePin?: (slug: string) => void;
+        /**
+         * Deck-on-deck drops (the home folder sections): the dragged
+         * slug plus the target row's — the caller opens the
+         * create-set dialog with the pair.
+         */
+        onDeckDrop?: (source: string, target: string) => void;
     } = $props();
 </script>
 
 <div class="deck-grid">
     {#each decks as deck (deck.slug)}
         <DeckCard
-            slug={deck.slug}
-            name={deck.name}
-            count={deck.count}
-            deckType={deck.deckType}
-            pinned={deck.pinned}
-            excluded={deck.excluded}
-            draft={deck.draft}
-            archived={deck.archived}
+            {deck}
             onTogglePin={onTogglePin ? () => onTogglePin?.(deck.slug) : undefined}
+            onDeckDrop={onDeckDrop ? (source) => onDeckDrop?.(source, deck.slug) : undefined}
         />
     {/each}
 </div>

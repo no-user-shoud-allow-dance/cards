@@ -38,6 +38,16 @@ export {
 export type { DeckInfo, SpecialFolderKey } from "#components/model/folderMembers";
 export { groupDecksByFolder } from "#components/model/deckGroups";
 export type { DeckGroup, DeckGroups } from "#components/model/deckGroups";
+export {
+    carriesDeckDrag,
+    DECK_DRAG_MIME,
+    draggedSlugOf,
+    isSameFolderDrop,
+    normalizePrechecked,
+    setDropPair,
+} from "#components/model/homeDnd";
+export { createSetDialog } from "#components/model/createSet.svelte";
+export type { CreateSetRequest } from "#components/model/createSet.svelte";
 export { provideSettingsReady, useSettingsReady } from "#components/model/settingsReady.svelte";
 export type { SettingsReady } from "#components/model/settingsReady.svelte";
 export * from "#components/model/studyActions";
@@ -95,6 +105,7 @@ export { default as FolderSection } from "#components/home/FolderSection.svelte"
 export { default as SetCard } from "#components/home/SetCard.svelte";
 export { default as SetsSection } from "#components/home/SetsSection.svelte";
 export { default as SetDeckPicker } from "#components/sets/SetDeckPicker.svelte";
+export { default as CreateSetDialog } from "#components/sets/CreateSetDialog.svelte";
 export { default as SetManager } from "#components/sets/SetManager.svelte";
 export { default as AppFooter } from "#components/layout/AppFooter.svelte";
 export { default as AppHeader } from "#components/layout/AppHeader.svelte";

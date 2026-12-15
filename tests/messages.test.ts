@@ -61,6 +61,7 @@ describe("messages locale parity", () => {
             expect(locale.UI.deckCountLabel(3).length).toBeGreaterThan(0);
             expect(locale.UI.uploadBatchSummary(3).length).toBeGreaterThan(0);
             expect(locale.UI.tagSessionOf("verb").length).toBeGreaterThan(0);
+            expect(locale.UI.deckMoved("A", "Eigene").length).toBeGreaterThan(0);
             expect(locale.SYNC.applied(1, 2, 3).length).toBeGreaterThan(0);
             expect(locale.SYNC.doneMany(3).length).toBeGreaterThan(0);
             expect(locale.SHARE.serverError(500).length).toBeGreaterThan(0);

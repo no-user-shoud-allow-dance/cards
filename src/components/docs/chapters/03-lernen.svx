@@ -36,7 +36,7 @@ Ist ein Stapel komplett gelernt, kannst du den Fortschritt zurücksetzen und von
 
 ## Sets
 
-Ein **Set** ist eine benannte Sammlung bestehender Stapel – etwa „Buch: Lektion 1“ und „Buch: Lektion 2“ –, die wie ein einzelner Stapel gelernt wird. Auf der Startseite legst du ein Set an und wählst seine Stapel aus; die Set-Seite verwaltet Name und Mitglieder.
+Ein **Set** ist eine benannte Sammlung bestehender Stapel – etwa „Buch: Lektion 1“ und „Buch: Lektion 2“ –, die wie ein einzelner Stapel gelernt wird. Auf der Startseite öffnet die Schaltfläche „Neues Set“ ein Fenster, in dem du Name und Stapel des Sets wählst; dasselbe Fenster öffnet sich, wenn du auf der Startseite eine Stapel-Karte auf eine andere ziehst – beide Stapel sind dann bereits angewählt. Die Set-Seite verwaltet Name und Mitglieder.
 
 - **Übersicht und Lernrunde** gibt es auch für Sets: Die Warteschlange mischt die Karten aller Mitglieder-Stapel, bewertet wird wie gewohnt.
 - Die Set-Seite zeigt eine **Box-Übersicht** wie die Stapel-Seite: alle Karten der Mitglieder, nach Boxen sortiert, zum Durchsehen und Schlafenlegen.

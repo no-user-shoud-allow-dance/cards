@@ -4,6 +4,8 @@
         BoxIcon,
         Card,
         ContinueCard,
+        CreateSetDialog,
+        createSetDialog,
         sets,
         EmptyState,
         FlashCard,
@@ -17,6 +19,7 @@
         decks,
         folderLabel,
         groupDecksByFolder,
+        setDropPair,
     } from "#components";
     import { UI } from "#messages/locale.svelte";
     import { canonicalUrl } from "#messages/seo";
@@ -210,6 +213,31 @@
     function hideFromContinue(slug: string): void {
         void decks.toggleHiddenFromContinue(slug);
     }
+
+    // A deck dropped onto a folder section (#63's D2a): the same move
+    // write the deck page's dialog performs, then the D4 feedback —
+    // the target section expands so the deck appears in place, and
+    // the toast confirms the move.
+    async function moveDeckToFolder(folder: string, slug: string): Promise<void> {
+        const deck = decks.get(slug);
+        if (!deck) return;
+        try {
+            await decks.update(slug, { folder });
+        } catch (error) {
+            if (core.isNscError(error)) toastStore.errorCode(error.code);
+            return;
+        }
+        await foldersStore.open(folder);
+        toastStore.success(UI.deckMoved(deck.name, folder));
+    }
+
+    // A deck dropped onto another deck (#63's D2b): the create-set
+    // dialog opens with the pair prechecked — dropping a deck onto
+    // itself opens nothing (D6, resolved in setDropPair).
+    function openSetFromDrop(source: string, target: string): void {
+        const pair = setDropPair(source, target);
+        if (pair) createSetDialog.open(pair);
+    }
 </script>
 
 <svelte:head>
@@ -296,6 +324,12 @@
         {/if}
 
         {#each groups.folders as folder (folder.folder)}
+            <!-- Real folder sections are the drag & drop territory
+                 (#63): dropping a deck moves it here (D2a, feedback per
+                 D4), dropping it onto a member card opens the set
+                 dialog with the pair (D2b). The special sections below
+                 pass neither handler — drafts and archived decks do
+                 not take part (D3). -->
             <FolderSection
                 folder={folder.folder}
                 href={resolve("/folder/[name]", { name: encodeURIComponent(folder.folder) })}
@@ -303,6 +337,8 @@
                 onTogglePin={togglePin}
                 opened={foldersStore.openedOf(folder.folder)}
                 onToggle={() => void foldersStore.toggle(folder.folder)}
+                onDropDeck={(slug) => void moveDeckToFolder(folder.folder, slug)}
+                onDeckDrop={openSetFromDrop}
             />
         {/each}
 
@@ -323,8 +359,15 @@
         {/if}
 
         <!-- Sets: named collections of the user's decks, studied like
-             one deck. The section appears once any deck exists. -->
-        <SetsSection />
+             one deck. The section appears once any deck exists;
+             creation lives in the CreateSetDialog below — the button
+             opens it empty (#63's D5). -->
+        <SetsSection onCreateSet={() => createSetDialog.open()} />
+
+        <!-- The create-set dialog: one instance, driven by the
+             open-state (the #62 form-dialog pattern) — the »Sets«
+             button and the deck-on-deck drop are its two entrances. -->
+        <CreateSetDialog />
 
         <!-- H4: the docs card sits below the user's own decks. -->
         <Card
