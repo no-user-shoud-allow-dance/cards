@@ -24,3 +24,6 @@ vite.config.ts.timestamp-*
 
 # IDEs
 .vscode
+
+# Local agent scratch (audit artifacts, evidence dumps — never committed)
+.local/
