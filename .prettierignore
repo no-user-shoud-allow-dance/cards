@@ -7,3 +7,6 @@ bun.lockb
 
 # Vendored agent skills (managed by the skill tooling, not this repo's style)
 .vibe/
+
+# Agent-generated audit artifacts (evidence dumps, not project code)
+.local/

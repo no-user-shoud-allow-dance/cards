@@ -145,7 +145,8 @@ export default defineConfig(
     // mdsvex compiles .svx/.md pages into Svelte components at build time, so the
     // raw markdown cannot be parsed by ESLint and is excluded from linting.
     // .vibe/ holds vendored agent skills, not project code.
-    globalIgnores(["**/*.svx", "**/*.md", ".vibe/**"]),
+    // .local/ holds agent-generated audit artifacts, not project code.
+    globalIgnores(["**/*.svx", "**/*.md", ".vibe/**", ".local/**"]),
 
     // JS/TS
     js.configs.recommended,
