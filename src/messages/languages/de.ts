@@ -244,6 +244,29 @@ export const de: Messages = {
         renameSaveAll: "Alle Änderungen speichern",
         renameSaved: "Gespeichert.",
 
+        /* ── Stapel verwalten (/manage) ── */
+        manageTitle: "Stapel verwalten",
+        manageSubtitle:
+            "Stapel auswählen und gemeinsam umbenennen, verschieben, archivieren oder löschen.",
+        manageSelectAll: "Alle auswählen",
+        manageClearSelection: "Auswahl aufheben",
+        manageSelectedCount: (n) => `${n} ausgewählt`,
+        manageRenamePattern: "Umbenennen nach Muster",
+        managePatternPrefix: "Präfix",
+        managePatternSuffix: "Suffix",
+        managePatternFind: "Ersetzen",
+        managePatternReplace: "Ersetzen durch",
+        manageMoveHint: (n) =>
+            n === 1
+                ? "Dieser Stapel wird in diesen Ordner verschoben."
+                : `Diese ${n} Stapel werden in diesen Ordner verschoben.`,
+        manageDraftHint: "Entwürfe können nicht verschoben oder archiviert werden.",
+        manageArchivedHint:
+            "Archivierte Stapel können nicht verschoben werden – hole sie vorher aus dem Archiv.",
+        manageDeleteTitle: (n) => `${n} Stapel löschen?`,
+        manageDeleteBody:
+            "Das Löschen lässt sich nicht rückgängig machen. Stapel, die in Sets Mitglied sind, verschwinden aus ihren Sets.",
+
         /* ── Sets ── */
         setsHeading: "Sets",
         setsSubtitle: "Mehrere Stapel zu einem Set bündeln und gemeinsam lernen.",

@@ -20,6 +20,7 @@ export type RouteKind =
     | "docs"
     | "account"
     | "rename"
+    | "manage"
     | "stats"
     | "statsProblem"
     | "io"
@@ -56,6 +57,7 @@ const kind = $derived.by((): RouteKind => {
     if (path.startsWith("/legal/")) return "legal";
     if (path === "/account") return "account";
     if (path === "/rename") return "rename";
+    if (path === "/manage") return "manage";
     if (path === "/stats/problem") return "statsProblem";
     if (path === "/stats") return "stats";
     // (io) routes: create/upload/import — the group name is not in the URL.

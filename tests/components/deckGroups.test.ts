@@ -15,9 +15,9 @@ function deck(overrides: Partial<Deck> & Pick<Deck, "slug" | "folders">): Deck {
     };
 }
 
-// The deck library's grouping (home and the batch rename page):
-// folder groups with the »Eigene« fallback, the fixed drafts and
-// archive groups, and both sort orders.
+// The deck library's grouping (home, the batch rename page and the bulk
+// management page): folder groups with the »Eigene« fallback, the fixed
+// drafts and archive groups, and both sort orders.
 describe("groupDecksByFolder", () => {
     test("decks group under their first simple folder, special tags do not become folders", () => {
         const groups = groupDecksByFolder([
@@ -65,6 +65,27 @@ describe("groupDecksByFolder", () => {
         ]);
         expect(groups.archived.map((d) => d.slug)).toEqual(["r"]);
         expect(groups.folders[0]?.decks.map((d) => d.slug)).toEqual(["a"]);
+    });
+
+    test("archive rows sort newest first, archived flag set", () => {
+        const groups = groupDecksByFolder([
+            deck({ slug: "r-old", folders: [SPECIAL_FOLDERS.archive], createdAt: 100 }),
+            deck({ slug: "r-new", folders: [SPECIAL_FOLDERS.archive, "Latein"], createdAt: 200 }),
+        ]);
+        expect(groups.archived.map((d) => d.slug)).toEqual(["r-new", "r-old"]);
+        expect(groups.archived.every((d) => d.archived === true)).toBe(true);
+    });
+
+    test("a mixed library groups into folders, drafts and the archive", () => {
+        const groups = groupDecksByFolder([
+            deck({ slug: "f", folders: ["Latein"], createdAt: 300 }),
+            deck({ slug: "d", folders: [DRAFT_FOLDER], createdAt: 200 }),
+            deck({ slug: "r", folders: [SPECIAL_FOLDERS.archive], createdAt: 100 }),
+        ]);
+        expect(groups.folders.map((g) => g.folder)).toEqual(["Latein"]);
+        expect(groups.folders[0]?.decks.map((d) => d.slug)).toEqual(["f"]);
+        expect(groups.drafts.map((d) => d.slug)).toEqual(["d"]);
+        expect(groups.archived.map((d) => d.slug)).toEqual(["r"]);
     });
 
     test("rows carry the grid fields, flags included", () => {

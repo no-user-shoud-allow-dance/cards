@@ -473,6 +473,90 @@ class DecksFacade {
         this.errors = next;
     }
 
+    // ── Bulk operations (/manage) ────────────────────────────────────
+
+    /**
+     * The management page's bulk actions: thin loops over the
+     * single-deck primitives — one write path per action, bun-testable
+     * at this seam while the page stays a renderer. Every helper
+     * constructs its own homogeneous subset (drafts never move or
+     * archive; archived decks never move — they would land invisible)
+     * and drops stale slugs: a deck deleted in another tab
+     * mid-selection is skipped by the live-entries guard, never by a
+     * silent repository no-op. The first `NscError` aborts the action
+     * and surfaces once; the returned count says how many decks the
+     * action actually wrote.
+     */
+
+    /** Whether the slug still has a live entry (the stale-selection guard). */
+    #exists(slug: string): boolean {
+        return deckStore.entries.some((entry) => entry.slug === slug);
+    }
+
+    /** The folders of a still-existing deck, or null for a stale slug. */
+    #liveFolders(slug: string): FolderName[] | null {
+        return this.#exists(slug) ? this.foldersOf(slug) : null;
+    }
+
+    /** Saved, non-archived deck — the bulk move and archive subset. */
+    #savedUnarchived(slug: string): boolean {
+        const folders = this.#liveFolders(slug);
+        return (
+            folders !== null &&
+            !folders.includes(DRAFT_FOLDER) &&
+            !folders.includes(SPECIAL_FOLDERS.archive)
+        );
+    }
+
+    /** Bulk delete — loops the deck-page delete; drafts included. */
+    async removeAll(slugs: readonly string[]): Promise<number> {
+        await this.init();
+        let removed = 0;
+        for (const slug of slugs) {
+            if (!this.#exists(slug)) continue;
+            await this.remove(slug);
+            removed++;
+        }
+        return removed;
+    }
+
+    /** Bulk move to one folder — saved, non-archived decks only. */
+    async moveAll(slugs: readonly string[], folder: string): Promise<number> {
+        await this.init();
+        let moved = 0;
+        for (const slug of slugs) {
+            if (!this.#savedUnarchived(slug)) continue;
+            await this.update(slug, { folder });
+            moved++;
+        }
+        return moved;
+    }
+
+    /** Bulk archive — saved, currently unarchived decks only. */
+    async archiveAll(slugs: readonly string[]): Promise<number> {
+        await this.init();
+        let archived = 0;
+        for (const slug of slugs) {
+            if (!this.#savedUnarchived(slug)) continue;
+            await this.toggleArchived(slug);
+            archived++;
+        }
+        return archived;
+    }
+
+    /** Bulk unarchive — currently archived decks only. */
+    async unarchiveAll(slugs: readonly string[]): Promise<number> {
+        await this.init();
+        let unarchived = 0;
+        for (const slug of slugs) {
+            const folders = this.#liveFolders(slug);
+            if (folders === null || !folders.includes(SPECIAL_FOLDERS.archive)) continue;
+            await this.toggleArchived(slug);
+            unarchived++;
+        }
+        return unarchived;
+    }
+
     /** Drops every deck and all learning state (study times included). */
     async clearAll(): Promise<void> {
         await this.init();

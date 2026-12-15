@@ -243,6 +243,27 @@ export const en: Messages = {
         renameSaveAll: "Save all changes",
         renameSaved: "Saved.",
 
+        /* ── Manage decks (/manage) ── */
+        manageTitle: "Manage decks",
+        manageSubtitle: "Select decks and rename, move, archive or delete them together.",
+        manageSelectAll: "Select all",
+        manageClearSelection: "Clear selection",
+        manageSelectedCount: (n) => `${n} selected`,
+        manageRenamePattern: "Rename by pattern",
+        managePatternPrefix: "Prefix",
+        managePatternSuffix: "Suffix",
+        managePatternFind: "Find",
+        managePatternReplace: "Replace",
+        manageMoveHint: (n) =>
+            n === 1
+                ? "This deck will be moved to this folder."
+                : `These ${n} decks will be moved to this folder.`,
+        manageDraftHint: "Drafts cannot be moved or archived.",
+        manageArchivedHint: "Archived decks cannot be moved — unarchive them first.",
+        manageDeleteTitle: (n) => (n === 1 ? "Delete 1 deck?" : `Delete ${n} decks?`),
+        manageDeleteBody:
+            "Deleting cannot be undone. Decks that are members of sets vanish from them.",
+
         /* ── Sets ── */
         setsHeading: "Sets",
         setsSubtitle: "Bundle several decks into a set and study them together.",

@@ -304,10 +304,14 @@
                     {/each}
                 </ul>
 
-                <!-- Batch rename entry (plan #53): the storage card is the
-                     data-management desk — renames keep slugs, so the
-                     data outline below stays untouched by them. -->
-                <a class="to-rename" href={resolve("/rename")}>{UI.renameTitle}</a>
+                <!-- Batch rename entry (plan #53) and the bulk management
+                     page (plan #61): the storage card is the data-management
+                     desk — both keep slugs, so the data outline above stays
+                     untouched by them. -->
+                <div class="storage-links">
+                    <a class="to-rename" href={resolve("/rename")}>{UI.renameTitle}</a>
+                    <a class="to-manage" href={resolve("/manage")}>{UI.manageTitle}</a>
+                </div>
             </Card>
         </section>
         <section class="desk-col" aria-label={UI.sectionSyncSettings}>
@@ -462,14 +466,14 @@
     }
 
     /* Secondary page links at a card's floor: the statistics history
-       lives on /stats, the batch rename page on /rename. */
+       lives on /stats, the batch rename page on /rename and the bulk
+       management page on /manage. */
     .to-stats,
-    .to-rename {
+    .to-rename,
+    .to-manage {
         display: inline-flex;
         align-items: center;
         gap: 0.3rem;
-
-        margin-top: 1.1rem;
 
         color: var(--primary);
         font-size: var(--fs-4);
@@ -479,6 +483,18 @@
         &:hover {
             text-decoration: underline;
         }
+    }
+
+    .to-stats {
+        margin-top: 1.1rem;
+    }
+
+    .storage-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 1.4rem;
+
+        margin-top: 1.1rem;
     }
 
     .charts {

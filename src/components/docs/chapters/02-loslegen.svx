@@ -30,6 +30,19 @@ Auch die Bereiche „Entwürfe“ und „Archiv“ haben eigene Seiten: Ihre Tit
 
 Einen einzelnen Stapel benennst du auf seiner Stapel-Seite um; mehrere auf einmal geht über **„Stapel umbenennen“** auf der Kontoseite: Dort stehen alle Stapel nach Ordnern gruppiert (Entwürfe separat) in einer Liste mit einem Eingabefeld pro Stapel, und **„Alle Änderungen speichern“** übernimmt alle neuen Namen gemeinsam. Das Umbenennen ändert nie den internen Schlüssel eines Stapels – Fortschritt, Ordner und Set-Mitgliedschaften bleiben erhalten.
 
+## Stapel verwalten
+
+Wenn du nicht nur umbenennen willst, öffne **„Stapel verwalten“** auf der Kontoseite (direkt neben „Stapel umbenennen“). Dort stehen alle Stapel in einer Liste nach Ordnern gruppiert – „Entwürfe“ und „Archiv“ sind eigene Bereiche – und jede Zeile trägt einen Auswahlkasten.
+
+Setze die Haken der Stapel, mit denen du arbeiten willst; **„Alle auswählen“** übernimmt eine ganze Gruppe. Mit der ersten Auswahl erscheint unten eine Aktionsleiste: Sie zählt die Auswahl (etwa „5 ausgewählt“) und bietet die gemeinsamen Aktionen an:
+
+- **„Umbenennen nach Muster“** – setzt einen Präfix davor oder einen Suffix dahinter oder ersetzt Text überall im Namen. Eine Vorschau zeigt die neuen Namen sofort an; wird ein Ergebnis ungültig (leer oder länger als 100 Zeichen), ist es in der Vorschau markiert und „Umbenennen“ bleibt gesperrt – halbfertig wird nichts.
+- **„Ordner ändern“** – verschiebt die Auswahl in einen Ordner deiner Wahl (vorhandenen antippen oder neuen eintippen).
+- **„Archivieren“** und **„Aus dem Archiv holen“** – beide Schaltflächen stehen nebeneinander, jede zählt nur ihren Teil der Auswahl.
+- **„Löschen“** – fragt einmal nach, nennt die Anzahl und weist darauf hin, dass die Stapel aus ihren Sets verschwinden.
+
+**Entwürfe können nicht verschoben oder archiviert werden.** Bei „Umbenennen“ und „Löschen“ sind sie trotzdem dabei; bei den anderen Aktionen zählt die Leiste nur die geeigneten Stapel – der Zähler an der Schaltfläche zeigt es, und ein Hinweis nennt den Ausschluss. Archivierte Stapel lassen sich erst verschieben, wenn du sie vorher aus dem Archiv geholt hast. Mit **Esc** hebst du die Auswahl auf. Die Auswahl bleibt ansonsten nur auf dieser Seite und wird nicht gespeichert.
+
 ## Archiv
 
 Stapel, die du gerade nicht brauchst, legst du auf der Stapel-Seite über die Schaltfläche **„Archivieren“** ins **Archiv**: Sie verschwinden von der Startseite, aus »Weiter lernen« und aus den Sets – Karten, Fortschritt und Lernzeit bleiben aber unangetastet. Archivierte Stapel stehen auf der Startseite im eigenen, einklappbaren Bereich „Archiv“ unter den Ordnern; mit **„Aus dem Archiv holen“** auf der Stapel-Seite ist alles zurück wie vorher – auch die Set-Mitgliedschaften.
