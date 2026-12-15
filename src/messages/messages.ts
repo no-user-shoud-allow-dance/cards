@@ -315,6 +315,12 @@ export interface Messages {
         /** Empty folder page message. */
         emptyFolderPage: string;
 
+        /* ── Home drag & drop (#63) ── */
+        /** Success toast after a deck moved folders via a section drop. */
+        deckMoved: (deck: string, folder: string) => string;
+        /** Drop-target hint (aria) while a deck drag hovers a folder section. */
+        dropMoveHint: string;
+
         /* ── Study controls & flashcard arias ── */
         flip: string;
         next: string;

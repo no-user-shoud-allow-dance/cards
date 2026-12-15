@@ -290,6 +290,10 @@ export const en: Messages = {
         deleteFolderBody: (n) => `All ${n} decks move to "Eigene".`,
         emptyFolderPage: "No deck in this folder.",
 
+        /* ── Home drag & drop ── */
+        deckMoved: (deck, folder) => `“${deck}” was moved to “${folder}”.`,
+        dropMoveHint: "Drop here to move",
+
         /* ── Study controls & flashcard arias ── */
         flip: "Flip",
         next: "Next",

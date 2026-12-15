@@ -293,6 +293,10 @@ export const de: Messages = {
         deleteFolderBody: (n) => `Alle ${n} Stapel wandern in den Ordner „Eigene“.`,
         emptyFolderPage: "Kein Stapel in diesem Ordner.",
 
+        /* ── Drag & Drop auf der Startseite ── */
+        deckMoved: (deck, folder) => `„${deck}“ wurde nach „${folder}“ verschoben.`,
+        dropMoveHint: "Zum Verschieben hier ablegen",
+
         /* ── Study controls & flashcard arias ── */
         flip: "Umdrehen",
         next: "Weiter",

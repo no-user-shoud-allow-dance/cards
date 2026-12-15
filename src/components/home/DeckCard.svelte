@@ -1,72 +1,116 @@
 <script lang="ts">
     import { resolve } from "$app/paths";
-    import type { DeckType } from "#lib/core/deck/document";
     import Card from "#components/shared/ui/Card.svelte";
     import Chip from "#components/shared/ui/Chip.svelte";
     import LanguageIcon from "#components/icons/LanguageIcon.svelte";
     import PinIcon from "#components/icons/PinIcon.svelte";
     import EyeOffIcon from "#components/icons/EyeOffIcon.svelte";
+    import { DECK_DRAG_MIME, carriesDeckDrag, draggedSlugOf } from "#components/model/homeDnd";
+    import type { DeckInfo } from "#components/model/folderMembers";
     import { UI } from "#messages/locale.svelte";
 
     let {
-        slug,
-        name,
-        count,
-        deckType,
-        pinned = false,
-        excluded = false,
-        draft = false,
-        archived = false,
+        deck,
         onTogglePin,
+        onDeckDrop,
     }: {
-        slug: string;
-        name: string;
-        count: number;
-        deckType: DeckType;
-        pinned?: boolean;
-        excluded?: boolean;
-        /** Drafts preview on /(deck)/draft/[slug] and cannot be pinned. */
-        draft?: boolean;
-        /** Archived decks render in the home archive section; the pin has no effect while archived. */
-        archived?: boolean;
+        /** The row this card renders — the shared deck grid's shape. */
+        deck: DeckInfo;
         onTogglePin?: () => void;
+        /**
+         * Receives another deck dropped onto this card (the dragged
+         * slug) — the caller opens the create-set dialog with the pair.
+         */
+        onDeckDrop?: (source: string) => void;
     } = $props();
 
-    function togglePin(): void {
-        onTogglePin?.();
+    // D3: only simple-folder decks drag and receive — drafts (the save
+    // flow owns their folder) and archived decks (a move would land
+    // them invisible) keep their buttons as the correct paths.
+    const canDrag = $derived(!deck.draft && !deck.archived);
+    const canReceive = $derived(canDrag && onDeckDrop !== undefined);
+
+    let dropping = $state(false);
+
+    function handleDragStart(event: DragEvent): void {
+        event.dataTransfer?.setData(DECK_DRAG_MIME, deck.slug);
+        if (!event.dataTransfer) return;
+        event.dataTransfer.effectAllowed = "move";
+        // The card's stretched link is the UA's drag source (links
+        // drag by default) and would ghost as an empty overlay — the
+        // card itself is the drag image (still the native mechanism).
+        event.dataTransfer.setDragImage(event.currentTarget as HTMLElement, 24, 24);
+    }
+
+    // The card is the finer target than its folder section: it stops
+    // the drop from bubbling, so a deck-on-deck drop opens the set
+    // dialog instead of also moving the deck (D2b beats D2a).
+    function handleDragOver(event: DragEvent): void {
+        if (!canReceive) return;
+        // Protected mode: dragover sees the token's types, not its data.
+        if (!carriesDeckDrag(event.dataTransfer?.types ?? [])) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+        dropping = true;
+    }
+
+    function handleDragLeave(event: DragEvent): void {
+        // Transitions between the card's children fire dragleave on
+        // the card, too; only leaving the card clears the highlight.
+        const card = event.currentTarget as HTMLElement | null;
+        if (card?.contains(event.relatedTarget as Node | null)) return;
+        dropping = false;
+    }
+
+    function handleDrop(event: DragEvent): void {
+        dropping = false;
+        const source = draggedSlugOf(event.dataTransfer);
+        if (!source) return;
+        event.preventDefault();
+        event.stopPropagation();
+        onDeckDrop?.(source);
     }
 </script>
 
 <Card
-    href={resolve(draft ? "/(deck)/draft/[slug]" : "/(deck)/deck/[slug]", { slug })}
-    linkLabel={name}
+    href={resolve(deck.draft ? "/(deck)/draft/[slug]" : "/(deck)/deck/[slug]", {
+        slug: deck.slug,
+    })}
+    linkLabel={deck.name}
     hover
     padding="md"
-    class="deck-card"
+    class={dropping ? "deck-card drop-target" : "deck-card"}
+    draggable={canDrag}
+    ondragstart={canDrag ? handleDragStart : undefined}
+    ondragover={canReceive ? handleDragOver : undefined}
+    ondragleave={canReceive ? handleDragLeave : undefined}
+    ondrop={canReceive ? handleDrop : undefined}
 >
     <div class="deck-body">
-        <span class="deck-name">{name}</span>
+        <span class="deck-name">{deck.name}</span>
         <span class="deck-meta">
-            <LanguageIcon type={deckType} />
-            {UI.deckTypeLabel(deckType)}
-            {#if excluded}
+            <LanguageIcon type={deck.deckType} />
+            {UI.deckTypeLabel(deck.deckType)}
+            {#if deck.excluded}
                 <Chip tone="moon" size="sm">
                     <EyeOffIcon filled={true} size={15} />
                 </Chip>
             {/if}
         </span>
-        <span class="deck-count" class:empty={count === 0}>{UI.countCards(count)}</span>
-        {#if !draft && !archived && onTogglePin}
+        <span class="deck-count" class:empty={deck.count === 0}>
+            {UI.countCards(deck.count)}
+        </span>
+        {#if !deck.draft && !deck.archived && onTogglePin}
             <button
                 type="button"
                 class="pin-button"
-                class:pinned
-                title={pinned ? UI.unpin : UI.pin}
-                aria-label="{pinned ? UI.unpin : UI.pin}: {name}"
-                aria-pressed={pinned}
-                onclick={togglePin}
+                class:pinned={deck.pinned}
+                title={deck.pinned ? UI.unpin : UI.pin}
+                aria-label="{deck.pinned ? UI.unpin : UI.pin}: {deck.name}"
+                aria-pressed={deck.pinned}
+                onclick={onTogglePin}
             >
-                <PinIcon filled={pinned} />
+                <PinIcon filled={deck.pinned} />
             </button>
         {/if}
     </div>
@@ -144,6 +188,17 @@
         text-decoration-color: var(--danger);
         text-decoration-thickness: 1px;
         text-underline-offset: 3px;
+    }
+
+    /* The deck-on-deck drop state (D2b): the same dashed-primary
+       outline that marks a folder section — the pair target is the
+       finer zone inside the territory. The classes land on the Card
+       root (a child component), so :global; outline, not border: the
+       highlight neither fights Card's own hover cascade nor shifts
+       the grid's layout. */
+    :global(.card.deck-card.drop-target) {
+        outline: 2px dashed var(--primary);
+        outline-offset: 2px;
     }
 
     /* Bottom-right corner: the pin action rides the card floor next to
