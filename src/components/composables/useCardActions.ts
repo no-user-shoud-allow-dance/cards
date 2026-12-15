@@ -1,5 +1,10 @@
 import { decks } from "#components/model/decks.svelte";
-import { isEditableTarget, isOnControl } from "#components/model/studyActions";
+import {
+    gradingKeyOf,
+    isEditableTarget,
+    isOnControl,
+    type KeyEventLike,
+} from "#components/model/studyActions";
 import type { FlashCard } from "#components/model/deckView";
 
 /**
@@ -37,13 +42,22 @@ export interface StudyKeymap {
     right?: () => void;
 }
 
+/** A study keydown the shared surface may prevent — real `KeyboardEvent`s
+ * satisfy this structural view; tests build fakes (bun has no DOM).
+ */
+export interface PreventableKeyEvent extends KeyEventLike {
+    preventDefault(): void;
+}
+
 /**
  * Shared keydown surface of the study sessions: ignores typing and
  * native control activation, maps Space (and optionally ArrowRight),
- * and gates the grading keys on the revealed state. The queue
- * logic behind the actions stays in the sessions.
+ * and gates the grading keys on the revealed state. The grading
+ * dispatch goes through the pure `gradingKeyOf` matcher (position or
+ * label — every keyboard layout, plan #57). The queue logic behind
+ * the actions stays in the sessions.
  */
-export function handleStudyKeydown(event: KeyboardEvent, keymap: StudyKeymap): void {
+export function handleStudyKeydown(event: PreventableKeyEvent, keymap: StudyKeymap): void {
     if (!keymap.currentCard) return;
 
     // Do not intercept typing or native keyboard activation.
@@ -64,20 +78,12 @@ export function handleStudyKeydown(event: KeyboardEvent, keymap: StudyKeymap): v
 
     if (keymap.revealed === false) return;
 
-    const key = event.key.toLowerCase();
-
-    switch (key) {
-        case "w":
-            if (keymap.wrong) {
-                event.preventDefault();
-                keymap.wrong();
-            }
-            break;
-        case "r":
-            if (keymap.right) {
-                event.preventDefault();
-                keymap.right();
-            }
-            break;
+    const grading = gradingKeyOf(event);
+    if (grading === "wrong" && keymap.wrong) {
+        event.preventDefault();
+        keymap.wrong();
+    } else if (grading === "right" && keymap.right) {
+        event.preventDefault();
+        keymap.right();
     }
 }

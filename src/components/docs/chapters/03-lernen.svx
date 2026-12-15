@@ -11,6 +11,8 @@ Es gibt zwei Arten, einen Stapel anzusehen:
 
 Der Text auf der Karte ist **markier- und kopierbar**: Eine Markierung dreht die Karte nicht um und blättert nicht weiter. Umdrehen und Weiterblättern passiert per Klick, mit der Leertaste oder mit Enter.
 
+Im Lernmodus bewertest du die aufgedeckte Karte auch mit den Tasten **W** („Falsch“) und **R** („Richtig“): Die Tasten greifen auf jedem Tastaturlayout an ihrer Position auf der Tastatur – zusätzlich über die Taste mit der W- beziehungsweise R-Beschriftung.
+
 ## Das Leitner-System
 
 Beim Bewerten landet jede Karte in einer von **6 Boxen**:
