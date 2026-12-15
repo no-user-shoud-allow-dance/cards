@@ -276,7 +276,7 @@ class DecksFacade {
         changes: { folder?: string; name?: string; dropFolders?: string[] }
     ): Promise<void> {
         await this.init();
-        const entry = this.#bySlug.get(slug as Slug);
+        const entry = this.#entryOf(slug);
         if (!entry) return;
         const name = changes.name?.trim();
         if (name && name !== entry.doc.title) {
@@ -310,7 +310,7 @@ class DecksFacade {
     /** Toggles the moon (anti-star `*`) of one card; progress survives. */
     async toggleCardHidden(slug: string, cardId: string): Promise<void> {
         await this.init();
-        const entry = this.#bySlug.get(slug as Slug);
+        const entry = this.#entryOf(slug);
         if (!entry) return;
         const index = Number(cardId.split("/").pop());
         if (!Number.isInteger(index) || index < 0 || index >= entry.doc.cards.length) return;
@@ -326,7 +326,7 @@ class DecksFacade {
      * index is unknown (the deck changed under the dialog).
      */
     cardLine(slug: string, index: number): string | null {
-        const entry = this.#bySlug.get(slug as Slug);
+        const entry = this.#entryOf(slug);
         const card = entry?.doc.cards[index];
         return card ? serializeCard(card) : null;
     }
@@ -342,7 +342,7 @@ class DecksFacade {
      */
     async updateCard(slug: string, index: number, line: string): Promise<string[]> {
         await this.init();
-        const entry = this.#bySlug.get(slug as Slug);
+        const entry = this.#entryOf(slug);
         if (!entry || !Number.isInteger(index) || index < 0 || index >= entry.doc.cards.length) {
             return [];
         }
@@ -532,6 +532,17 @@ class DecksFacade {
     /** Whether the slug still has a live entry (the stale-selection guard). */
     #exists(slug: string): boolean {
         return deckStore.entries.some((entry) => entry.slug === slug);
+    }
+
+    /**
+     * The live entry of a slug, read from the store at call time. The
+     * write seams use this instead of the `#bySlug` derived map: in the
+     * browser both are equivalent (the map is derived from exactly
+     * these entries), but under Bun's identity runes polyfill the map
+     * snapshots once at import — a seam must never act on a stale view.
+     */
+    #entryOf(slug: string): DeckEntry | undefined {
+        return deckStore.entries.find((entry) => (entry.slug as string) === slug);
     }
 
     /** The folders of a still-existing deck, or null for a stale slug. */

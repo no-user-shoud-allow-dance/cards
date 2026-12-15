@@ -17,9 +17,10 @@ import type { DeckEntry } from "#lib/repositories/decksRepository";
  * The facade is a runes module (.svelte.ts): under Bun the Svelte
  * compiler does not run, so `$state`/`$derived` get identity polyfills
  * (the pattern of tests/components/setsFacade.test.ts). The identity
- * `$derived` snapshots at construction make the ORDER matter: the
- * entry is seeded through the REAL deck store before the facade
- * module is first imported. The real stores are used on purpose —
+ * `$derived` snapshots at construction make the ORDER matter for the
+ * view maps: the entry is seeded through the REAL deck store before
+ * the facade module is first imported (the write seams read the store
+ * live via `#entryOf`). The real stores are used on purpose —
  * Bun runs every test file in one process, so `mock.module` here
  * would leak the stub into `src/lib/sync/peer.ts` and break the sync
  * suites; `afterAll` removes the seed so later suites start clean.
@@ -62,6 +63,20 @@ afterAll(async () => {
     await deckStore.remove(SLUG);
 });
 
+// The read suite runs first: the updateCard tests below mutate the
+// shared store (one seeded world, declaration order is load-bearing).
+describe("decks.cardLine — the dialog's input pre-fill (#62)", () => {
+    test("returns the canonical line of the stored card", () => {
+        expect(decks.cardLine(SLUG, 0)).toBe(serializeCard(entry.doc.cards[0]!));
+        expect(decks.cardLine(SLUG, 1)).toBe(serializeCard(entry.doc.cards[1]!));
+    });
+
+    test("null for unknown slug or index", () => {
+        expect(decks.cardLine(SLUG, 2)).toBeNull();
+        expect(decks.cardLine(UNKNOWN_SLUG as string, 0)).toBeNull();
+    });
+});
+
 describe("decks.updateCard — the quick-edit write seam (#62)", () => {
     test("replaces doc.cards[index] with the parsed card, written via put", async () => {
         const line = "novus - neu :: frisch #neu";
@@ -102,17 +117,5 @@ describe("decks.updateCard — the quick-edit write seam (#62)", () => {
     test("editing content mints a fresh CardId — the progress starts fresh", async () => {
         await decks.updateCard(SLUG, 0, "amo alius - lieben");
         expect(storedCards()[0]!.id).not.toBe(entry.doc.cards[0]!.id);
-    });
-});
-
-describe("decks.cardLine — the dialog's input pre-fill (#62)", () => {
-    test("returns the canonical line of the stored card", () => {
-        expect(decks.cardLine(SLUG, 0)).toBe(serializeCard(entry.doc.cards[0]!));
-        expect(decks.cardLine(SLUG, 1)).toBe(serializeCard(entry.doc.cards[1]!));
-    });
-
-    test("null for unknown slug or index", () => {
-        expect(decks.cardLine(SLUG, 2)).toBeNull();
-        expect(decks.cardLine(UNKNOWN_SLUG as string, 0)).toBeNull();
     });
 });
