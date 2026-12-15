@@ -3,6 +3,8 @@ export { decks } from "#components/model/decks.svelte";
 export type { AddDeckResult } from "#components/model/decks.svelte";
 export { sets } from "#components/model/sets.svelte";
 export type { SetListItem, SetPickerRow } from "#components/model/sets.svelte";
+export { cardEditStore } from "#components/model/cardEdit.svelte";
+export type { CardEditTarget } from "#components/model/cardEdit.svelte";
 export { compileLoadedSet, setSectionKey } from "#components/model/setView";
 export type { LoadedSet, SetDeckSummary, StudySource } from "#components/model/setView";
 // NOTE: the `FlashCard` type is not re-exported flat — it would clash with the
@@ -87,6 +89,7 @@ export { default as DeckMeta } from "#components/decks/DeckMeta.svelte";
 export { default as DeckPreview } from "#components/decks/DeckPreview.svelte";
 export { default as DeckSourceEditor } from "#components/decks/DeckSourceEditor.svelte";
 export { default as FolderPickerDialog } from "#components/decks/FolderPickerDialog.svelte";
+export { default as CardEditDialog } from "#components/decks/CardEditDialog.svelte";
 export { default as TagSection } from "#components/decks/TagSection.svelte";
 export { default as ContinueCard } from "#components/home/ContinueCard.svelte";
 export { default as DeckCard } from "#components/home/DeckCard.svelte";

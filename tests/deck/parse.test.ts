@@ -1,6 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { ErrorCode, NscError } from "#lib/core/errors";
-import { makeRawMarkdown, parse, parseCollect, validate, makeTag } from "#lib/core/deck/parse";
+import {
+    makeRawMarkdown,
+    parse,
+    parseCardLine,
+    parseCollect,
+    validate,
+    makeTag,
+} from "#lib/core/deck/parse";
+import { serializeCard } from "#lib/core/deck/serialize";
 import { isCardId } from "#lib/core/deck/ids";
 
 const CANONICAL =
@@ -250,6 +258,68 @@ describe("makeTag", () => {
             } catch (e) {
                 expect(e instanceof NscError && e.code === ErrorCode.PARSE_TAG_TOO_LONG).toBe(true);
             }
+        }
+    });
+});
+
+describe("parseCardLine (single-card seam, #62)", () => {
+    test("a valid line compiles to the card", () => {
+        const result = parseCardLine("amo - lieben");
+        expect(result.errors).toBeUndefined();
+        expect(result.card!.front.plain).toBe("amo");
+        expect(result.card!.back.plain).toBe("lieben");
+        expect(isCardId(result.card!.id)).toBe(true);
+    });
+
+    test("context, tags and the moon marker round trip through serializeCard", () => {
+        const line = "amo - lieben :: ich liebe dich #verb *";
+        const result = parseCardLine(line);
+        expect(result.errors).toBeUndefined();
+        expect(result.card!.context!.plain).toBe("ich liebe dich");
+        expect(result.card!.tags).toEqual(["verb"]);
+        expect(result.card!.hidden).toBe(true);
+        expect(serializeCard(result.card!)).toBe(line);
+    });
+
+    test("a styled side and a trailing image round trip", () => {
+        const line = "**amo** - lieben ![Herz](https://x.de/herz.jpg) *";
+        const result = parseCardLine(line);
+        expect(result.errors).toBeUndefined();
+        expect(result.card!.front.spans).toHaveLength(1);
+        expect(result.card!.image!.url).toBe("https://x.de/herz.jpg");
+        expect(serializeCard(result.card!)).toBe(line);
+    });
+
+    test("the line is trimmed before parsing", () => {
+        const result = parseCardLine("  amo - lieben  ");
+        expect(result.errors).toBeUndefined();
+        expect(result.card!.front.plain).toBe("amo");
+    });
+
+    test("an invalid line yields the mapped codes, never a throw", () => {
+        const missing = parseCardLine("amo lieben");
+        expect(missing.card).toBeUndefined();
+        expect(missing.errors!.map((e) => e.code)).toEqual([ErrorCode.PARSE_MISSING_SEPARATOR]);
+
+        const empty = parseCardLine(" - back");
+        expect(empty.errors!.map((e) => e.code)).toEqual([ErrorCode.PARSE_EMPTY_SIDE]);
+
+        const tag = parseCardLine(`a - b #${"x".repeat(25)}`);
+        expect(tag.errors!.map((e) => e.code)).toEqual([ErrorCode.PARSE_TAG_TOO_LONG]);
+
+        const images = parseCardLine("a - b ![x](https://x.de/1.png) ![y](https://x.de/2.png)");
+        expect(images.errors!.map((e) => e.code)).toEqual([ErrorCode.PARSE_TOO_MANY_IMAGES]);
+
+        const url = parseCardLine("a - b ![x](http://x.de/1.png)");
+        expect(url.errors!.map((e) => e.code)).toEqual([ErrorCode.PARSE_INVALID_IMAGE_URL]);
+    });
+
+    test("every card of a parsed deck round trips through the seam", () => {
+        const doc = parse(makeRawMarkdown(CANONICAL));
+        for (const card of doc.cards) {
+            const result = parseCardLine(serializeCard(card));
+            expect(result.errors).toBeUndefined();
+            expect(serializeCard(result.card!)).toBe(serializeCard(card));
         }
     });
 });

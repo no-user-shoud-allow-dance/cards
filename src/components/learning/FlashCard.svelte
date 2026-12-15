@@ -6,6 +6,7 @@
     import Button from "#components/shared/ui/Button.svelte";
     import Chip from "#components/shared/ui/Chip.svelte";
     import MoonIcon from "#components/icons/MoonIcon.svelte";
+    import PencilIcon from "#components/icons/PencilIcon.svelte";
     import CardImages from "#components/shared/ui/CardImages.svelte";
     import RichText from "#components/shared/ui/RichText.svelte";
     import type { CardImage } from "#lib/core/deck/document";
@@ -19,8 +20,8 @@
      *   once, clicking advances to the next card.
      *
      * The props union makes the modes compile-time exclusive: exactly
-     * one of `onFlip` or `onclick` must be defined. The moon button
-     * only renders when `onMoon` is defined.
+     * one of `onFlip` or `onclick` must be defined. The overlay buttons
+     * (moon, quick edit) only render when their handler is defined.
      *
      * The click surface is a `div role="button" tabindex="0"`, not a
      * native button: native buttons block drag-text-selection in
@@ -33,11 +34,12 @@
      * and still fires exactly once.
      *
      * Accepted deviation from the HTML spec (nested interactive
-     * elements): the moon buttons sit inside the role-button card
-     * surface. The 3D flip is load-bearing — both faces must live
-     * inside the single transforming surface — so the overlay is
-     * patched behaviorally instead: `moonClick` stops the propagation,
-     * and the overlay buttons stay above the card's own click surface.
+     * elements): the overlay buttons (moon, quick edit) sit inside the
+     * role-button card surface. The 3D flip is load-bearing — both
+     * faces must live inside the single transforming surface — so the
+     * overlay is patched behaviorally instead: `overlayClick` stops
+     * the propagation, and the overlay buttons stay above the card's
+     * own click surface.
      */
 
     interface CommonProps {
@@ -52,6 +54,8 @@
         /** Moon button overlaid at the card's top-right corner; hidden when undefined. */
         onMoon?: () => void;
         mooned?: boolean;
+        /** Quick-edit pencil next to the moon (opens the card-line dialog, #62). */
+        onEditCard?: () => void;
         /** Compact variant for the home hero (H2). */
         compact?: boolean;
         /** Grading flash on the card edge (H16): "right" | "wrong" | null. */
@@ -82,18 +86,20 @@
         onclick,
         onMoon,
         mooned = false,
+        onEditCard,
         compact = false,
         flash = null,
     }: FlipProps | OverviewProps = $props();
 
     const images = $derived(image ? [image] : []);
 
-    // The moon overlay sits above the card's own click surface (flip /
-    // advance). One wrapper for all three moon buttons: mooning a card
-    // must never also flip or advance it (bug: cram mode flipped on moon).
-    function moonClick(event: MouseEvent): void {
+    // The overlay buttons sit above the card's own click surface (flip /
+    // advance). Their clicks stop the propagation — mooning or editing a
+    // card must never also flip or advance it (bug: cram mode flipped on
+    // moon).
+    function overlayClick(event: MouseEvent, action?: () => void): void {
         event.stopPropagation();
-        onMoon?.();
+        action?.();
     }
 
     /** The card's single activation: flip (cram) or advance (overview). */
@@ -130,6 +136,33 @@
     }
 </script>
 
+{#snippet overlayActions()}
+    <!-- The moon keeps its corner slot; the quick-edit pencil joins it
+         one slot to the left (same overlay geometry, #62). -->
+    {#if onEditCard}
+        <Button
+            variant="moon-overlay"
+            class="edit-overlay"
+            onclick={(event) => overlayClick(event, onEditCard)}
+            aria-label={UI.edit}
+            title={UI.edit}
+        >
+            <PencilIcon size={15} />
+        </Button>
+    {/if}
+    {#if onMoon}
+        <Button
+            variant="moon-overlay"
+            class={mooned ? "mooned" : ""}
+            onclick={(event) => overlayClick(event, onMoon)}
+            aria-label={mooned ? UI.wake : UI.moonButton}
+            title={mooned ? UI.wake : UI.moonButton}
+        >
+            <MoonIcon size={15} />
+        </Button>
+    {/if}
+{/snippet}
+
 {#if onFlip}
     <div
         class="card-wrap"
@@ -159,17 +192,7 @@
                             {/each}
                         </span>
                     {/if}
-                    {#if onMoon}
-                        <Button
-                            variant="moon-overlay"
-                            class={mooned ? "mooned" : ""}
-                            onclick={moonClick}
-                            aria-label={mooned ? UI.wake : UI.moonButton}
-                            title={mooned ? UI.wake : UI.moonButton}
-                        >
-                            <MoonIcon size={15} />
-                        </Button>
-                    {/if}
+                    {@render overlayActions()}
                 </div>
                 <div class="card-face card-back-face">
                     <span class="hint"><RichText text={frontText} /></span>
@@ -178,17 +201,7 @@
                     {#if contextText}
                         <span class="context"><RichText text={contextText} /></span>
                     {/if}
-                    {#if onMoon}
-                        <Button
-                            variant="moon-overlay"
-                            class={mooned ? "mooned" : ""}
-                            onclick={moonClick}
-                            aria-label={mooned ? UI.wake : UI.moonButton}
-                            title={mooned ? UI.wake : UI.moonButton}
-                        >
-                            <MoonIcon size={15} />
-                        </Button>
-                    {/if}
+                    {@render overlayActions()}
                 </div>
             </div>
         </div>
@@ -218,17 +231,7 @@
             {#if contextText}
                 <span class="context"><RichText text={contextText} /></span>
             {/if}
-            {#if onMoon}
-                <Button
-                    variant="moon-overlay"
-                    class={mooned ? "mooned" : ""}
-                    onclick={moonClick}
-                    aria-label={mooned ? UI.wake : UI.moonButton}
-                    title={mooned ? UI.wake : UI.moonButton}
-                >
-                    <MoonIcon size={15} />
-                </Button>
-            {/if}
+            {@render overlayActions()}
         </div>
     </div>
 {/if}
@@ -270,9 +273,16 @@
         margin: 0;
     }
 
-    /* The moon button floats at the card's top-right corner via
-       Button's moon-overlay variant; it sits outside the flipping
-       .card-inner, so it stays in place during the flip. */
+    /* The overlay buttons (moon, quick-edit pencil) float at the card's
+       top-right corner via Button's moon-overlay variant; they sit
+       above the card's own click surface and stop the propagation. */
+
+    /* The quick-edit pencil joins the moon cluster: the same overlay
+       geometry, one slot to the left of the moon (0.6rem inset + 2rem
+       button + 0.4rem gap). */
+    :global(.moon-overlay.edit-overlay) {
+        right: calc(0.6rem + 2rem + 0.4rem);
+    }
 
     .card {
         position: relative;
@@ -438,9 +448,9 @@
 
     /* ── Overview mode ────────────────────────────────────────────── */
 
-    /* The moon button floats at the card's top-right corner via
-       Button's moon-overlay variant (it stays a sibling of the card
-       content, so it stops propagation to not advance). */
+    /* The overlay cluster (moon + quick-edit pencil) floats at the
+       card's top-right corner via Button's moon-overlay variant; the
+       buttons stop the propagation so they never advance the card. */
 
     .overview-card {
         display: flex;

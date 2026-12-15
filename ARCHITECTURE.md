@@ -136,7 +136,7 @@ src/
 ├── components/
 │   ├── model/               # ui-model layer: decks facade, deckView (L2), route classifier,
 │   │                        #   flows (draftFlow, handoffFlow), studyActions, display
-│   │                        #   (boxGroupsOf), print
+│   │                        #   (boxGroupsOf), print, cardEdit (the quick-edit open state)
 │   ├── composables/         # useCramSession, useOverviewSession, useCardActions,
 │   │                        #   useStudyTime, useMediaQuery, useLeaveGuard
 │   ├── shared/ui/           # primitives: Button, Card, Dialog, Toast, TextInput, Spinner,
@@ -146,7 +146,10 @@ src/
 │   ├── home/ decks/ print/ sharing/ sync/             # feature components; the shared
 │   │                                                    #   folder-choosing dialog lives in
 │   │                                                    #   decks/FolderPickerDialog.svelte, the
-│   │                                                    #   shared deck grid in home/DeckGrid.svelte
+│   │                                                    #   quick-edit card dialog in
+│   │                                                    #   decks/CardEditDialog.svelte (one app-wide
+│   │                                                    #   instance, driven by model/cardEdit.svelte),
+│   │                                                    #   the shared deck grid in home/DeckGrid.svelte
 │   ├── learning/            # StudyHero (the deck/set pages' shared hero), study sessions
 │   └── docs/                # chapters/*.svx (German-only) + chapters.ts registry
 ├── routes/                  # see Routing
@@ -228,7 +231,7 @@ Repositories (one per aggregate; interface convention `get / list / put / remove
 - `foldersRepository` — one versioned `kk-folders` record: section-expansion state (home-page folders, drafts/archive sections, set-page sections). Unknown keys read closed.
 - `setsRepository` — one versioned `kk-sets` record: the list of sets (name + ordered deck-slug list + `updatedAt`, the sync LWW clock). Set records travel on the device-sync wire (never in share links); learning progress stays in the member decks' `kk-state` records.
 
-State stores are Svelte 5 runes modules (.svelte.ts): `deckStore`, `learningStore`, `settingsStore`, `foldersStore`, `setsStore`, plus session-only `dialogStore` (one dialog at a time; `open()` resolves with confirm/cancel) and `toastStore` (maps `ErrorCode` → text). `deckStore`/`learningStore` are deliberately not re-exported by the barrel: the UI works on the `decks` facade and compiled deck views (`src/components/model/`), never on stores or records.
+State stores are Svelte 5 runes modules (.svelte.ts): `deckStore`, `learningStore`, `settingsStore`, `foldersStore`, `setsStore`, plus session-only `dialogStore` (one dialog at a time; `open()` resolves with confirm/cancel) and `toastStore` (maps `ErrorCode` → text). The quick-edit open state `cardEditStore` (`src/components/model/cardEdit.svelte.ts`, #62 — a ui-model store, since its open shape is the `FlashCard` view) lives outside `src/lib/state/` and respects the same one-modal rule: opening the card dialog dismisses a pending confirm dialog, a confirm dialog opened later closes the card dialog. `deckStore`/`learningStore` are deliberately not re-exported by the barrel: the UI works on the `decks` facade and compiled deck views (`src/components/model/`), never on stores or records.
 
 Store-vs-facade conventions (the pattern `src/components/model/decks.svelte.ts` established):
 
@@ -323,6 +326,9 @@ Link kinds — the path letter is the only version tag; bodies are unversioned (
 | batch rename page                               | Stapel umbenennen                                                                                                                                                        | Rename decks                                                                                                                           | shipped |
 | save-all action                                 | Alle Änderungen speichern                                                                                                                                                | Save all changes                                                                                                                       | shipped |
 | rename-row error (reuses the title error texts) | Der Titel darf nicht leer sein. / Der Titel ist zu lang (maximal 100 Zeichen).                                                                                           | The title must not be empty. / The title is too long (100 characters max).                                                             | shipped |
+| quick-edit dialog (#62)                         | Karte bearbeiten                                                                                                                                                         | Edit card                                                                                                                              | shipped |
+| card line (quick-edit input label, #62)         | Kartenzeile                                                                                                                                                              | Card line                                                                                                                              | shipped |
+| preview label (quick-edit dialog, #62)          | Vorschau                                                                                                                                                                 | Preview                                                                                                                                | shipped |
 
 ## Routing
 

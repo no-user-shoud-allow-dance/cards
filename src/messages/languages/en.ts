@@ -84,6 +84,8 @@ export const en: Messages = {
         mooned: "This card is asleep now.",
         wake: "Wake up",
         moonBox: "Moon box",
+        editCardTitle: "Edit card",
+        editCardLineLabel: "Card line",
         pairingConsentTitle: "Really connect to this device?",
         pairingConsentBody:
             "Only connect if you created the link yourself. A foreign link can pair devices that then send each other all decks.",
