@@ -9,10 +9,10 @@ import { deckInfoOf, type DeckInfo } from "#components/model/folderMembers";
 
 /**
  * The deck library's grouping — one derivation for every surface that
- * lists the decks by folder (the home page and the batch rename page,
- * the `folderMembers.ts` pattern). Pure companion of the pages'
- * `derived` (runes modules are not bun-testable — this module is the
- * test surface).
+ * lists the decks by folder (the home page, the batch rename page and
+ * the bulk management page, the `folderMembers.ts` pattern). Pure
+ * companion of the pages' `derived` (runes modules are not
+ * bun-testable — this module is the test surface).
  */
 
 /** One folder group: the simple folder's name (»Eigene« fallback) and its rows. */

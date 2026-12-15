@@ -240,6 +240,38 @@ export interface Messages {
         /** Success toast after the save-all. */
         renameSaved: string;
 
+        /* ── Bulk management page (/manage) ── */
+        /** Page title („Stapel verwalten“). */
+        manageTitle: string;
+        /** Page subtitle: select decks, then act on them together. */
+        manageSubtitle: string;
+        /** Per-group action: select every deck of the group. */
+        manageSelectAll: string;
+        /** Action bar: drop the whole selection. */
+        manageClearSelection: string;
+        /** Action bar count, e.g. „3 ausgewählt“. */
+        manageSelectedCount: (n: number) => string;
+        /** Action bar: open the pattern-rename dialog. */
+        manageRenamePattern: string;
+        /** Pattern dialog input label: the new prefix. */
+        managePatternPrefix: string;
+        /** Pattern dialog input label: the new suffix. */
+        managePatternSuffix: string;
+        /** Pattern dialog input label: the substring to replace. */
+        managePatternFind: string;
+        /** Pattern dialog input label: the replacement text. */
+        managePatternReplace: string;
+        /** Bulk move dialog hint: the selection moves to the chosen folder. */
+        manageMoveHint: (n: number) => string;
+        /** Bar hint: drafts are excluded from move and archive. */
+        manageDraftHint: string;
+        /** Bar hint: archived decks are excluded from move. */
+        manageArchivedHint: string;
+        /** Bulk delete confirm title, naming the count. */
+        manageDeleteTitle: (n: number) => string;
+        /** Bulk delete confirm body: irreversibility + set consequence. */
+        manageDeleteBody: string;
+
         /* ── Sets (home section, set page, set sessions) ── */
         /** Home section label. */
         setsHeading: string;

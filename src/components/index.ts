@@ -38,6 +38,8 @@ export {
 export type { DeckInfo, SpecialFolderKey } from "#components/model/folderMembers";
 export { groupDecksByFolder } from "#components/model/deckGroups";
 export type { DeckGroup, DeckGroups } from "#components/model/deckGroups";
+export { applyRenamePattern } from "#components/model/renamePattern";
+export type { RenamePattern } from "#components/model/renamePattern";
 export { provideSettingsReady, useSettingsReady } from "#components/model/settingsReady.svelte";
 export type { SettingsReady } from "#components/model/settingsReady.svelte";
 export * from "#components/model/studyActions";

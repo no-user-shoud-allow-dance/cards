@@ -78,6 +78,8 @@
                 return UI.accountTitle;
             case "rename":
                 return UI.renameTitle;
+            case "manage":
+                return UI.manageTitle;
             case "stats":
                 return UI.statsHeading;
             case "statsProblem":
@@ -165,6 +167,11 @@
             <li>
                 <span class="separator" aria-hidden="true">/</span>
                 <span aria-current="page">{UI.renameTitle}</span>
+            </li>
+        {:else if route.kind === "manage"}
+            <li>
+                <span class="separator" aria-hidden="true">/</span>
+                <span aria-current="page">{UI.manageTitle}</span>
             </li>
         {:else if route.kind === "stats"}
             <li>
